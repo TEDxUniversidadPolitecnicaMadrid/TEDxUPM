@@ -51,7 +51,10 @@ Antes de lanzar cualquier formulario real:
 - Opt-in y recíproco: `visible` empieza en false; solo quien es visible ve a los demás (si no, 403 `NOT_VISIBLE`). Se sale desde «Mi cuenta».
 - Solo devuelve los campos de `PublicProfile` (nombre, escuela, ocupación, intereses y opcionales). Nunca correo ni rol de permisos. Quien pierde el acceso deja de aparecer.
 - Listas cerradas y longitudes comprobadas en la API y, las longitudes, también en la base. Charla solo para ponentes y de `speakers`. PUT con `Origin` del mismo host y cuerpo ≤ 4 KB. `cache-control: no-store`. Sin datos personales en logs.
-- Borrar la cuenta borra la ficha (`on delete cascade`).
+- Borrar la cuenta borra la ficha (`on delete cascade`). «Borrar mi ficha» (`DELETE /api/directory/me`) la borra sola.
+- Sin texto libre que suplante funciones: la etiqueta visible es de lista cerrada y según el rol (`roleLabelsFor`); cada charla, en una sola ficha (índice único). Sin caracteres de control ni de formato (la bio admite saltos de línea).
+- Aviso de finalidad, base (consentimiento), quién lo ve y conservación junto al formulario, en «Mi cuenta».
+- **Purga**: en marzo de 2027 (un mes después del evento) se borran todas las fichas con `delete from profiles`. Queda pendiente de hacer a mano; apuntarlo en el calendario del equipo.
 
 ## Pagos y entradas (futuro, WP-05/06)
 

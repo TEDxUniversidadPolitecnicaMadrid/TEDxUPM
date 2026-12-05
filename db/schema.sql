@@ -39,3 +39,5 @@ create table if not exists profiles (
   talk_slug text check (char_length(talk_slug) <= 100),
   updated_at timestamptz not null default now()
 );
+-- Una charla solo puede estar enlazada a una ficha (los null no cuentan).
+create unique index if not exists profiles_talk_slug_key on profiles (talk_slug);

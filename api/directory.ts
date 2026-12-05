@@ -1,22 +1,21 @@
-// Directorio de participantes (WP-07). Contrato en src/data/directory.ts. Misma sesión que /api/auth (currentUser).
+// Directorio de participantes (WP-07). Contrato en src/data/directory.ts. Misma sesión, base y respuestas que /api/auth.
 // vercel.json reescribe /api/directory/* a esta función. Nunca se devuelven ni se registran correos.
-import { Pool } from '@neondatabase/serverless';
-import { currentUser } from './auth.js';
-import { clean, profileError } from './_directory.js';
+import type { RoleLabel } from '../src/data/directory.js';
+import { currentUser, query, reply } from './auth.js';
+import { clean, profileError, roleLabelsFor } from './_directory.js';
 import { resolveRole, type Role } from './_roles.js';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const query = async <T>(text: string, params: unknown[] = []) => (await pool.query(text, params)).rows as T[];
-const reply = (status: number, body: object = {}) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-
-// Campos de la ficha con los nombres del contrato.
+// Campos de la ficha con los nombres del contrato. Ninguno existe en "user" ni en invitations: no hace falta prefijo.
 const FIELDS = 'school, affiliation, occupation, interests, company, bio, role_label as "roleLabel", talk_slug as "talkSlug"';
 
 async function me(request: Request, user: { id: string; name: string; role: Role }) {
   if (request.method === 'GET') {
     const [profile] = await query(`select visible, ${FIELDS} from profiles where user_id = $1`, [user.id]);
     return reply(200, { profile: profile ?? null });
+  }
+  if (request.method === 'DELETE') {
+    await query('delete from profiles where user_id = $1', [user.id]);
+    return reply(200);
   }
   if (request.method !== 'PUT') return reply(405);
   const raw = await request.text();
@@ -27,27 +26,34 @@ async function me(request: Request, user: { id: string; name: string; role: Role
   const d = data as Record<string, unknown>;
   const error = profileError(d, user.role) ?? (d.visible === true && !user.name.trim() ? 'name' : null); // sin nombre no se aparece
   if (error) return reply(400, { error });
-  const [profile] = await query(`insert into profiles (user_id, visible, school, affiliation, occupation, interests, company, bio, role_label, talk_slug)
+  const rows = await query(`insert into profiles (user_id, visible, school, affiliation, occupation, interests, company, bio, role_label, talk_slug)
     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
     on conflict (user_id) do update set visible = excluded.visible, school = excluded.school, affiliation = excluded.affiliation,
       occupation = excluded.occupation, interests = excluded.interests, company = excluded.company, bio = excluded.bio,
       role_label = excluded.role_label, talk_slug = excluded.talk_slug, updated_at = now()
     returning visible, ${FIELDS}`,
-  [user.id, d.visible, d.school, clean(d.affiliation), clean(d.occupation), d.interests, clean(d.company), clean(d.bio), clean(d.roleLabel), clean(d.talkSlug)]);
-  return reply(200, { profile });
+  [user.id, d.visible, d.school, clean(d.affiliation), clean(d.occupation), d.interests, clean(d.company), clean(d.bio), clean(d.roleLabel), clean(d.talkSlug)])
+    // 23505: otra ficha ya enlaza esa charla (índice único profiles_talk_slug_key).
+    .catch((e: { code?: string }) => { if (e?.code === '23505') return null; throw e; });
+  return rows ? reply(200, { profile: rows[0] }) : reply(400, { error: 'talkSlug' });
 }
 
 // Recíproco: solo ve el directorio quien aparece en él.
 async function list(userId: string) {
   const [self] = await query<{ visible: boolean }>('select visible from profiles where user_id = $1', [userId]);
   if (!self?.visible) return reply(403, { error: 'NOT_VISIBLE' });
-  // Quien ha perdido el acceso (invitación revocada o fuera de ADMIN_EMAILS) ya no puede entrar a retirarse: deja de aparecer.
-  // El correo solo se lee para esa comprobación (misma regla que el login) y se quita antes de responder.
-  // Los campos de FIELDS no existen en "user" ni en invitations: no hace falta el prefijo p.
-  const rows = await query<{ email: string; access: Role | null }>(`select u.email, i.role as access, u.id, u.name, ${FIELDS}
+  // El rol se recalcula como en el login: quien ha perdido el acceso ya no puede entrar a retirarse, así que deja de aparecer.
+  // El correo solo se lee para esa comprobación y se quita antes de responder.
+  const rows = await query<{ email: string; access: Role | null; roleLabel: RoleLabel | null; talkSlug: string | null }>(
+    `select u.email, i.role as access, u.id, u.name, ${FIELDS}
     from profiles p join "user" u on u.id = p.user_id left join invitations i on i.email = u.email and i.revoked_at is null
-    where p.visible order by u.name`);
-  const people = rows.filter(r => resolveRole(r.email, process.env.ADMIN_EMAILS, r.access)).map(({ email, access, ...person }) => person);
+    where p.visible and btrim(u.name) <> '' order by u.name`);
+  const people = rows.flatMap(({ email, access, ...person }) => {
+    const role = resolveRole(email, process.env.ADMIN_EMAILS, access);
+    // Si el rol cambió desde que guardó la ficha, no se muestra lo que ya no le corresponde.
+    return role ? [{ ...person, roleLabel: person.roleLabel && roleLabelsFor(role).includes(person.roleLabel) ? person.roleLabel : null,
+      talkSlug: role === 'speaker' ? person.talkSlug : null }] : [];
+  });
   return reply(200, { people });
 }
 

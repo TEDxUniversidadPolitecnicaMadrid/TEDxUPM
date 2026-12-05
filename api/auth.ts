@@ -10,7 +10,7 @@ import { invitationError, isEmail, normalizeEmail, resolveRole, type Role } from
 
 // ponytail: un Pool global por instancia; si Neon se queda sin conexiones, cerrar el pool por petición o usar attachDatabasePool.
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const query = async <T>(text: string, params: unknown[] = []) => (await pool.query(text, params)).rows as T[];
+export const query = async <T>(text: string, params: unknown[] = []) => (await pool.query(text, params)).rows as T[];
 
 const invitationOf = async (email: string) =>
   (await query<{ role: Role; name: string | null }>('select role, name from invitations where email = $1 and revoked_at is null', [email]))[0] ?? null;
@@ -65,7 +65,7 @@ export const auth = betterAuth({
 // Las únicas rutas de Better Auth que se exponen; el resto (contraseñas, cambio de correo, borrado propio…) responde 404.
 const AUTH_PATHS = ['/api/auth/get-session', '/api/auth/sign-out', '/api/auth/email-otp/send-verification-otp', '/api/auth/sign-in/email-otp'];
 
-const reply = (status: number, body: object = {}) =>
+export const reply = (status: number, body: object = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 async function readJson(request: Request): Promise<Record<string, unknown> | null> {
