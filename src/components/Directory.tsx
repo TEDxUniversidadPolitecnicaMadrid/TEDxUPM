@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { INTERESTS, SCHOOLS, type Interest, type PublicProfile, type School } from '../data/directory';
+import { INTERESTS, ROLE_LABELS, SCHOOLS, type Interest, type PublicProfile, type School } from '../data/directory';
 import { href, type Locale } from '../data/event';
 import { DirectoryCard } from './DirectoryCard';
 import { DirectoryGraph } from './DirectoryGraph';
@@ -22,6 +22,7 @@ const t = {
     count: (n: number) => n === 1 ? '1 participante' : `${n} participantes`,
     empty: 'No hay participantes que coincidan con los filtros.',
     emptyDirectory: 'Todavía no hay fichas en el directorio.',
+    pickSchool: 'Elige una escuela para ver el mapa.',
   },
   en: {
     title: 'Participant directory',
@@ -39,16 +40,18 @@ const t = {
     count: (n: number) => n === 1 ? '1 participant' : `${n} participants`,
     empty: 'No participants match the filters.',
     emptyDirectory: 'There are no profiles in the directory yet.',
+    pickSchool: 'Choose a school to see the map.',
   },
 };
 
 type DirectoryState = 'loading' | 'login' | 'hidden' | 'error' | PublicProfile[];
 
-function isProfile(value: unknown): value is PublicProfile {
+export function isProfile(value: unknown): value is PublicProfile {
   if (!value || typeof value !== 'object') return false;
   const person = value as Record<string, unknown>;
   return ['id', 'name', 'occupation'].every(key => typeof person[key] === 'string')
-    && ['affiliation', 'company', 'bio', 'roleLabel', 'talkSlug'].every(key => person[key] === null || typeof person[key] === 'string')
+    && ['affiliation', 'company', 'bio', 'talkSlug'].every(key => person[key] === null || typeof person[key] === 'string')
+    && (person.roleLabel === null || typeof person.roleLabel === 'string' && Object.hasOwn(ROLE_LABELS, person.roleLabel))
     && typeof person.school === 'string' && Object.hasOwn(SCHOOLS, person.school)
     && Array.isArray(person.interests)
     && person.interests.every(interest => typeof interest === 'string' && Object.hasOwn(INTERESTS, interest));
@@ -74,7 +77,7 @@ export function Directory({ locale }: { locale: Locale }) {
       if (response.status === 403 && (await response.json())?.error === 'NOT_VISIBLE') return 'hidden';
       if (!response.ok) return 'error';
       const people: unknown = (await response.json())?.people;
-      return Array.isArray(people) && people.every(isProfile) ? people : 'error';
+      return Array.isArray(people) ? people.filter(isProfile) : 'error';
     }
     load().then(result => {
       if (!controller.signal.aborted) setState(result);
@@ -105,10 +108,13 @@ export function Directory({ locale }: { locale: Locale }) {
         </label>
       </div>}
       <p className="dir-muted" role="status">{status}</p>
-      {state === 'login' && <a className="ac-link dir-link" href={href(locale, 'login')}>{p.loginLink}</a>}
-      {state === 'hidden' && <a className="ac-link dir-link" href={href(locale, 'cuenta')}>{p.accountLink}</a>}
+      {state === 'login' && <a className="ac-link" href={href(locale, 'login')}>{p.loginLink}</a>}
+      {state === 'hidden' && <a className="ac-link" href={href(locale, 'cuenta')}>{p.accountLink}</a>}
       {matches.length > 0 && <>
-        <DirectoryGraph key={`${school}:${interest}`} locale={locale} people={matches} />
+        {/* ponytail: con más de 60 nodos el mapa no se lee en móvil; por encima pide una escuela. Si hace falta, zoom/paginado. */}
+        {matches.length <= 60 || school
+          ? <DirectoryGraph key={`${school}:${interest}`} locale={locale} people={matches} />
+          : <p className="dir-muted">{p.pickSchool}</p>}
         <section className="dir-results" aria-labelledby="dir-results-title">
           <h2 id="dir-results-title">{p.results}</h2>
           <ul className="dir-profiles" role="list">

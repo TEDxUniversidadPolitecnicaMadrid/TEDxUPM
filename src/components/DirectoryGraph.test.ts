@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { PublicProfile } from '../data/directory';
+import { isProfile } from './Directory';
 import { layoutDirectory, sharedInterests } from './DirectoryGraph';
 
 test('groups people in a stable layout and finds shared interests', () => {
@@ -15,4 +16,7 @@ test('groups people in a stable layout and finds shared interests', () => {
   expect(layout.map(group => group.nodes.map(node => node.person.id))).toEqual([['a', 'b'], ['c']]);
   expect(layout[0].nodes[0].y).not.toBe(layout[0].nodes[1].y);
   expect(sharedInterests(first, second)).toEqual(['energy']);
+  expect(isProfile(first)).toBe(true);
+  expect(isProfile({ ...first, school: 'nope' })).toBe(false);
+  expect(isProfile({ ...first, roleLabel: 'ceo' })).toBe(false);
 });

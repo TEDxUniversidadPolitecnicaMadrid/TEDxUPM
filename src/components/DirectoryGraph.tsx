@@ -74,8 +74,8 @@ export function DirectoryGraph({ locale, people }: { locale: Locale; people: Pub
     <h2 id="dir-graph-title">{p.title}</h2>
     <p id="dir-graph-hint" className="dir-muted">{p.hint}</p>
     <div className="dir-graph-layout">
-      <svg className="dir-map" viewBox={`${left} ${top} ${right - left} ${bottom - top}`}
-        role="group" aria-labelledby="dir-graph-title" aria-describedby="dir-graph-hint">
+      <svg className="dir-map" viewBox={`${left} ${top} ${right - left} ${bottom - top}`} width={right - left}
+        role="group" aria-describedby="dir-graph-hint">
         <g aria-hidden="true">
           {groups.map(({ school, center, radius }) =>
             <g key={school}>
