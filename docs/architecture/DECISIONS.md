@@ -2,10 +2,16 @@
 
 Registro breve. Una entrada por decisión: fecha, qué, por qué, consecuencia. Las nuevas van arriba.
 
-## 2026-11-28 · Backend con Convex + Next.js en `app/`
-Un segundo proyecto (`app/`, Convex + Next.js) separado de la web Vite, que sigue intacta. Convex da base de datos, funciones y auth sin servidor propio, con región UE. Consecuencia: dos proyectos de Vercel (el de `app/` aún no existe) y una dependencia nueva de Convex y Resend. Cuentas provisionales personales: migrar a cuentas de TEDx antes de producción. Adaptamos el patrón de roles de HackSpain (MIT, ver `THIRD_PARTY_NOTICES.md`).
+## 2026-12-05 · Proyecto de Vercel en la cuenta de Hammad; boletín en Neon
+Jorge transfirió el proyecto `tedxupm` (dominio incluido). El Upstash del boletín se quedó en su cuenta, así que el boletín pasa a la tabla `subscribers` de Neon. Los correos que quedaron en Upstash no se migran. Arreglo de las rutas `/api/auth/*` con barra final (PR #42 y #43).
 
-## 2026-11-28 · Login con enlace mágico (Convex Auth 2.x), no con código OTP
+## 2026-11-30 · Backend en `api/` del mismo proyecto (opción A); se retira `app/`
+Dos proyectos de Vercel y Convex eran demasiada configuración para el equipo. Se borra `app/` (recuperable del historial) y el backend pasa a funciones de Vercel en `api/`, junto a la web, con Neon (Postgres), Better Auth (código por email en vez de enlace mágico) y Resend. Sustituye a las dos entradas del 2026-11-28 sobre Convex. Ya no se adapta código de HackSpain, así que sobra su aviso de licencia; se repondrá si un WP vuelve a copiar algo suyo.
+
+## 2026-11-28 · Backend con Convex + Next.js en `app/` (retirado el 2026-11-30)
+Un segundo proyecto (`app/`, Convex + Next.js) separado de la web Vite, que sigue intacta. Convex da base de datos, funciones y auth sin servidor propio, con región UE. Consecuencia: dos proyectos de Vercel (el de `app/` aún no existe) y una dependencia nueva de Convex y Resend. Cuentas provisionales personales: migrar a cuentas de TEDx antes de producción. Adaptamos el patrón de roles de HackSpain (MIT).
+
+## 2026-11-28 · Login con enlace mágico (Convex Auth 2.x), no con código OTP (retirado el 2026-11-30)
 La 2.x solo ofrece enlace mágico por correo (10 min, un solo uso, mismo navegador); el texto del correo es fijo y en inglés. Se acepta: es más simple y sin contraseñas. El acceso se limita por elegibilidad (admin, invitación o entrada pagada).
 
 ## 2026-11-28 · Pasarela de pago sin decidir

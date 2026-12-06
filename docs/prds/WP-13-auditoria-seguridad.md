@@ -16,7 +16,7 @@ subtitle: OWASP + pentest con CVP
 
 ## Qué es
 
-Antes de abrir la venta: `/security-audit-owasp` sobre todo `app/`, revisión del agente `security-auditor`, una prueba de intrusión sobre un despliegue de preview (agente `penetration-tester`, con el CVP de la cuenta) y la corrección de todo lo que salga. Cada WP anterior ya pasa su propio `/security-review`.
+Antes de abrir la venta: `/security-audit-owasp` sobre `api/`, `db/` y las páginas con datos, revisión del agente `security-auditor`, una prueba de intrusión sobre un despliegue de preview (agente `penetration-tester`, con el CVP de la cuenta) y la corrección de todo lo que salga. Cada WP anterior ya pasa su propio `/security-review`.
 
 ## Por qué depende de WP-06, WP-08, WP-11 y WP-12
 

@@ -28,11 +28,11 @@ Antes de lanzar cualquier formulario real:
 
 ### Lista de novedades (activa)
 
-- Formulario en la home → `POST /api/subscribe` (`api/subscribe.ts`). Guarda el correo en minúsculas en el conjunto ordenado `subscribers` de Upstash Redis (integración de Vercel Marketplace); la puntuación es la fecha de consentimiento.
-- Variables de entorno (las crea la integración, nunca en el repo): `KV_REST_API_URL` y `KV_REST_API_TOKEN`. Sin ellas el endpoint responde 503 y no guarda nada. Elegir región UE al crear la base.
+- Formulario en la home → `POST /api/subscribe` (`api/subscribe.ts`). Guarda el correo en minúsculas en la tabla `subscribers` de Neon (`db/schema.sql`), con `consented_at` como fecha de consentimiento.
+- Variable de entorno (la crea la integración de Neon, nunca en el repo): `DATABASE_URL`. Si la base falla, el endpoint responde 503.
 - Consentimiento expreso (casilla) y aviso de privacidad junto al formulario. Pendiente: política de privacidad completa en una página propia, revisada por el equipo.
 - Defensas: solo mismo origen, cuerpo ≤ 2 KB, casilla obligatoria, campo trampa para bots. El correo no se registra en logs. Sin límite por IP (usar Vercel Firewall si hay abuso).
-- Baja y supresión: se piden a tedxupm@upm.es y se borran con `ZREM subscribers <correo>`.
+- Baja y supresión: se piden a tedxupm@upm.es y se borran con `delete from subscribers where email = '<correo>'`.
 - Los códigos de acceso (login) se envían desde `api/auth.ts` con Resend. El envío de newsletter aún no existe; cuando llegue, cada envío llevará enlace de baja.
 
 ## Acceso y cuenta (`api/auth.ts`, Better Auth + Neon)

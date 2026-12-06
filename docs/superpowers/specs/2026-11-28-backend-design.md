@@ -1,6 +1,8 @@
 # Backend de asistentes · diseño
 
-Fecha: 2026-11-28 · Autor: Hammad (backend / sistemas) con Claude · Estado: borrador para aprobar
+Fecha: 2026-11-28 · Autor: Hammad (backend / sistemas) con Claude · Estado: **histórico**
+
+> El stack de este borrador (Convex + Next.js en `app/`, enlace mágico) se retiró el 2026-11-30. El backend real (`api/` + Neon + Better Auth + Resend) está en `docs/architecture/SYSTEM.md`. Las secciones de funcionalidades (compra, pase y check-in, perfil y directorio, feed, acreditaciones, RGPD) siguen como referencia de diseño para sus WP; lo que nombran de Convex hay que trasladarlo a Postgres.
 
 ## Por qué
 

@@ -16,12 +16,12 @@ subtitle: Reconfigurar el alta y las bajas
 
 ## Qué es
 
-El formulario de novedades de la web (`api/subscribe.ts`) guarda emails en Upstash Redis, pero no está configurado de punta a punta: faltan la base de datos y las variables en Vercel, y no se envía ningún email. Este WP lo reconfigura:
+El formulario de novedades (`api/subscribe.ts`) ya guarda los correos en Neon (tabla `subscribers`) y Resend ya envía los códigos de login. Falta:
 
-- **Almacén:** provisionarlo en la UE.
-- **Resend:** dominio verificado y la clave que también usará el login de WP-10 (enlaces mágicos).
+- **Doble confirmación:** correo con enlace para confirmar el alta; solo cuentan los confirmados.
+- **Límite por IP** en `/api/subscribe`.
 - **Bajas:** enlace de baja en cada envío.
-- **Comprobación:** confirmar que el alta funciona en producción.
+- **Envío:** cómo se manda el boletín a los confirmados.
 
 ## Por qué es raíz
 
