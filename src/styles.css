@@ -328,7 +328,3 @@ a.wf-card:focus-visible .wf-photo>*{scale:1.06}
 .ac-policy h2{margin-top:16px}
 .cs-policy-link{text-decoration:underline;text-underline-offset:.18em}
 .cs-policy-link:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-@media(prefers-color-scheme:light){
-  .ac-info{--bg:#fff;--fg:#000;--muted:#6b6b6b;--line:#dedede;color-scheme:light}
-  .ac-info .cs-foot{--glow:rgba(235,0,40,.07)}
-}

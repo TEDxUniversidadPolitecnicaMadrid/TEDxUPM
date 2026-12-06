@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { event, type Locale } from '../data/event';
 import { SiteFooter, SiteHeader } from './Site';
 
@@ -25,9 +26,11 @@ export function Newsletter({ locale }: { locale: Locale }) {
   const p = t[locale];
   const [link, setLink] = useState<{ token: string; action: Action } | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'sending' | 'done' | 'invalid' | 'error'>('loading');
+  const messageRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
+    // El token va en el fragmento (#t= o #baja=): el navegador no lo envía al servidor.
+    const params = new URLSearchParams(location.hash.slice(1));
     const confirmation = params.get('t'), unsubscribe = params.get('baja');
     const token = confirmation || unsubscribe;
     if (!token || (confirmation && unsubscribe)) {
@@ -48,25 +51,27 @@ export function Newsletter({ locale }: { locale: Locale }) {
         body: JSON.stringify({ token: link.token }),
       });
       if (result.ok) history.replaceState(null, '', location.pathname);
-      setStatus(result.ok ? 'done' : result.status === 400 ? 'invalid' : 'error');
-    } catch { setStatus('error'); }
+      flushSync(() => setStatus(result.ok ? 'done' : result.status === 400 ? 'invalid' : 'error'));
+    } catch { flushSync(() => setStatus('error')); }
+    // Al terminar, el foco pasa al mensaje: el botón puede desaparecer y el foco se perdería.
+    messageRef.current?.focus();
   };
 
   const action = link?.action === 'unsubscribe' ? 'unsubscribe' : 'confirm';
   const langPath = link && status !== 'done' && status !== 'invalid'
-    ? `boletin/?${new URLSearchParams({ [action === 'confirm' ? 't' : 'baja']: link.token })}`
+    ? `boletin/#${new URLSearchParams({ [action === 'confirm' ? 't' : 'baja']: link.token })}`
     : undefined;
   const message = status === 'loading' ? p.loading : status === 'invalid' ? p.invalid : status === 'error' ? p.error
     : status === 'done' ? (action === 'confirm' ? p.confirmed : p.unsubscribed) : '';
 
-  return <main id="main" className="cs ac ac-info">
+  return <main id="main" className="cs ac">
     <SiteHeader locale={locale} page="boletin" langPath={langPath} />
     <section className="cs-sub" aria-labelledby="newsletter-title">
       <h1 id="newsletter-title">{p.title}</h1>
       {link && status !== 'done' && status !== 'invalid' && <form onSubmit={submit}>
         <div className="cs-sub-row"><button type="submit" disabled={status === 'sending'}>{p[action]}</button></div>
       </form>}
-      <p className="ac-msg" role="status">{message}</p>
+      <p className="ac-msg" role="status" tabIndex={-1} ref={messageRef}>{message}</p>
     </section>
     <SiteFooter locale={locale} />
   </main>;
