@@ -11,7 +11,7 @@ import { canManageRoles, invitationError, isEmail, normalizeEmail, resolveRole, 
 
 // ponytail: un Pool global por instancia; si Neon se queda sin conexiones, cerrar el pool por petición o usar attachDatabasePool.
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const query = async <T>(text: string, params: unknown[] = []) => (await pool.query(text, params)).rows as T[];
+export const query = async <T>(text: string, params: unknown[] = []) => (await pool.query(text, params)).rows as T[];
 
 const invitationOf = async (email: string) =>
   (await query<{ role: Role; name: string | null }>('select role, name from invitations where email = $1 and revoked_at is null', [email]))[0] ?? null;
@@ -85,7 +85,7 @@ const otpSendsToday = async (email: string) => (await query<{ count: number }>(
   returning count`,
   [createHmac('sha256', process.env.BETTER_AUTH_SECRET ?? '').update(email).digest('hex')]))[0].count;
 
-const reply = (status: number, body: object = {}) =>
+export const reply = (status: number, body: object = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 async function readJson(request: Request): Promise<Record<string, unknown> | null> {
@@ -95,7 +95,7 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
 }
 
 // Persona con sesión y su rol recalculado. Si ya no tiene acceso, se cierran sus sesiones.
-async function currentUser(request: Request) {
+export async function currentUser(request: Request) {
   const s = await auth.api.getSession({ headers: request.headers });
   if (!s) return null;
   const role = await roleOf(s.user.email);

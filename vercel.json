@@ -16,6 +16,10 @@
     {
       "source": "/api/auth/(.+)",
       "destination": "/api/auth/"
+    },
+    {
+      "source": "/api/directory/(.+)",
+      "destination": "/api/directory/"
     }
   ],
   "headers": [
