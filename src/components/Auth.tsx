@@ -271,7 +271,7 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
       <Status msg={msg} id="ac-dir-msg" />
       <div className="ac-actions">
         {/* La página del directorio la hace otra persona (WP-07); aquí solo se enlaza. */}
-        <a className="ac-link" href={`/${locale}/directorio/`}>{p.goDir}</a>
+        <a className="ac-link" href={href(locale, 'directorio')}>{p.goDir}</a>
         {profile && <button type="button" className="ac-link" onClick={removeProfile}>{p.removeProfile}</button>}
       </div>
     </>}

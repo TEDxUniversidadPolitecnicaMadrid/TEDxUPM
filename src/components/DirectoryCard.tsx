@@ -32,7 +32,7 @@ export function DirectoryCard({ person, locale }: { person: PublicProfile; local
     <ul className="dir-tags" role="list">
       {person.interests.map(interest => <li key={interest}>{INTERESTS[interest][locale]}</li>)}
     </ul>
-    {person.bio && <p>{person.bio}</p>}
-    {talk && <a className="ac-link dir-link" href={`${href(locale, 'preview')}ponentes/${talk.slug}/`}>{t[locale].talk} ↗</a>}
+    {person.bio && <p className="dir-bio">{person.bio}</p>}
+    {talk && <a className="ac-link" href={`${href(locale, 'preview')}ponentes/${talk.slug}/`}>{t[locale].talk} ↗</a>}
   </article>;
 }
