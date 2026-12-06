@@ -49,6 +49,7 @@ describe('profileError', () => {
     expect(err({ company: 'ACME‮' })).toBe('company');
     expect(err({ school: 'other', affiliation: 'UCM\t' })).toBe('affiliation');
     expect(err({ bio: 'Hola\nmundo' })).toBeNull();
+    expect(err({ bio: 'Ingeniera \u{1F469}\u200d\u{1F52C}' })).toBeNull(); // emoji compuesto con ZWJ
     expect(err({ bio: 'Hola\r\nmundo' })).toBe('bio');
     expect(err({ bio: 'Hola​mundo' })).toBe('bio');
   });

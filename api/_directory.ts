@@ -6,7 +6,8 @@ import type { Role } from './_roles.js';
 // Texto recortado; vacío o lo que no es texto queda en null.
 export const clean = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 // Caracteres de control y de formato (saltos, tabuladores, marcas invisibles de dirección…): falsean cómo se ve un nombre o un texto.
-const CONTROL = /[\p{Cc}\p{Cf}]/u;
+// Menos el ZWJ (U+200D), que une emojis compuestos (familias, profesiones…).
+const CONTROL = /(?!\u200d)[\p{Cc}\p{Cf}]/u;
 // Campo opcional: ausente o texto de como mucho `max` caracteres (sin contar espacios de los extremos), sin controles.
 // Con `multiline` (la bio) se admite el salto de línea \n.
 const fits = (v: unknown, max: number, multiline = false) =>
