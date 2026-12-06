@@ -2,6 +2,9 @@
 
 Registro breve. Una entrada por decisión: fecha, qué, por qué, consecuencia. Las nuevas van arriba.
 
+## 2026-12-06 · Boletín con doble confirmación y purga a 30 días (WP-17)
+El alta queda pendiente hasta que la persona pulsa el botón del enlace del correo (token en el fragmento `#t=`, 48 h, un solo uso). Cada alta purga las pendientes cuyo enlace caducó hace más de 30 días, y como mucho se envían 50 correos de confirmación por hora en total (cuota de Resend compartida con el login). Pendiente del equipo: (1) qué hacer con las filas anteriores a WP-17, sin confirmar y sin caducidad, que la purga no toca; (2) firmar las bajas con un `NEWSLETTER_SECRET` propio en vez de `BETTER_AUTH_SECRET`, para que rotar el secreto del login no rompa los enlaces de baja ya enviados.
+
 ## 2026-12-05 · Proyecto de Vercel en la cuenta de Hammad; boletín en Neon
 Jorge transfirió el proyecto `tedxupm` (dominio incluido). El Upstash del boletín se quedó en su cuenta, así que el boletín pasa a la tabla `subscribers` de Neon. Los correos que quedaron en Upstash no se migran. Arreglo de las rutas `/api/auth/*` con barra final (PR #42 y #43).
 

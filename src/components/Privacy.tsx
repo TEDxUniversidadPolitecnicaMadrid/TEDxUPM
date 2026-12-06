@@ -4,10 +4,11 @@ import { SiteFooter, SiteHeader } from './Site';
 const t = {
   es: {
     title: 'Política de privacidad',
-    controller: `${event.name} trata los datos de la cuenta del evento y del boletín. Puedes escribirnos a`,
-    purposes: 'Cuenta y boletín',
-    account: 'Usamos tu correo y tu nombre, si consta, para gestionar tu cuenta invitada y enviarte el código de acceso. La sesión registra tu dirección IP y los datos de tu navegador (user-agent). También usamos la IP temporalmente para limitar intentos.',
+    controller: `${event.name} trata los datos de la cuenta del evento, del directorio de participantes y del boletín. Puedes escribirnos a`,
+    purposes: 'Cuenta, directorio y boletín',
+    account: 'Usamos tu correo y tu nombre, si consta, para gestionar tu cuenta invitada y enviarte el código de acceso. La sesión registra tu dirección IP y los datos de tu navegador (user-agent). También usamos la IP para limitar intentos. Los datos de la cuenta (correo y, si constan, nombre y rol) los introduce la organización al invitarte; no los recogemos de ti directamente.',
     accountBasis: '[PENDIENTE: confirmar la base jurídica aplicable a la cuenta por invitación y al límite de intentos.]',
+    directory: 'La ficha del directorio de participantes es opcional. Con tu consentimiento, que das al activarla y puedes retirar cuando quieras, mostramos tu nombre y lo que rellenes en ella, nunca tu correo. Solo la ven quienes también aparecen en el directorio. Se borra al borrar tu ficha o tu cuenta y, como mucho, un mes después del evento.',
     newsletter: 'Con tu consentimiento, usamos tu correo para enviarte un enlace de confirmación y, una vez que confirmes, novedades sobre el evento. Registramos cuándo consentiste y qué versión del texto aceptaste.',
     providers: 'Proveedores y transferencias',
     processors: 'Vercel aloja la web, Neon presta el servicio de base de datos y Resend envía los correos.',
@@ -22,10 +23,11 @@ const t = {
   },
   en: {
     title: 'Privacy policy',
-    controller: `${event.name} processes data for event accounts and the newsletter. You can contact us at`,
-    purposes: 'Event account and newsletter',
-    account: 'We use your email address and your name, if available, to manage your invited account and send your sign-in code. Sessions store your IP address and browser details (user agent). We also use your IP address temporarily to limit sign-in attempts.',
+    controller: `${event.name} processes data for event accounts, the participant directory and the newsletter. You can contact us at`,
+    purposes: 'Event account, directory and newsletter',
+    account: 'We use your email address and your name, if available, to manage your invited account and send your sign-in code. Sessions store your IP address and browser details (user agent). We also use your IP address to limit sign-in attempts. Your account data (email address and, if available, name and role) is entered by the organisers when they invite you; we do not collect it from you directly.',
     accountBasis: '[PENDING: confirm the legal basis for invitation-based accounts and for limiting sign-in attempts.]',
+    directory: 'Your participant directory profile is optional. With your consent, which you give by turning it on and can withdraw at any time, we show your name and what you fill in, never your email address. Only people who also appear in the directory can see it. It is deleted when you delete your profile or your account and, at the latest, one month after the event.',
     newsletter: 'With your consent, we use your email address to send a confirmation link. After you confirm, we send event updates. We record when you consented and which version of the wording you accepted.',
     providers: 'Service providers and transfers',
     processors: 'Vercel hosts the website, Neon provides the database and Resend sends emails.',
@@ -42,7 +44,7 @@ const t = {
 
 export function Privacy({ locale }: { locale: Locale }) {
   const p = t[locale];
-  return <main id="main" className="cs ac ac-info">
+  return <main id="main" className="cs ac">
     <SiteHeader locale={locale} page="privacidad" />
     <section className="cs-sub ac-policy" aria-labelledby="privacy-title">
       <h1 id="privacy-title">{p.title}</h1>
@@ -51,6 +53,7 @@ export function Privacy({ locale }: { locale: Locale }) {
       <h2>{p.purposes}</h2>
       <p>{p.account}</p>
       <p>{p.accountBasis}</p>
+      <p>{p.directory}</p>
       <p>{p.newsletter}</p>
       <h2>{p.providers}</h2>
       <p>{p.processors}</p>
@@ -59,7 +62,7 @@ export function Privacy({ locale }: { locale: Locale }) {
       <p>{p.periods}</p>
       <p>{p.retentionPending}</p>
       <h2>{p.rights}</h2>
-      <p>{p.exercise} <a className="cs-policy-link" href="https://www.aepd.es/" target="_blank" rel="noreferrer">{p.authority}</a>.</p>
+      <p>{p.exercise} <a className="cs-policy-link" href="https://www.aepd.es/" target="_blank" rel="noreferrer">{p.authority} ↗︎</a>.</p>
     </section>
     <SiteFooter locale={locale} />
   </main>;

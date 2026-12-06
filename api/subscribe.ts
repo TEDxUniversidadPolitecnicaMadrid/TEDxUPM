@@ -1,3 +1,6 @@
+// Boletín con doble confirmación: alta (POST /api/subscribe), confirmación (/confirm) y baja (/unsubscribe).
+// vercel.json reescribe /api/subscribe/* a esta función. Variables: DATABASE_URL, RESEND_API_KEY, SENDER_EMAIL, BETTER_AUTH_SECRET,
+// VERCEL_ENV y VERCEL_URL (origen de los enlaces). Nunca se registran correos ni tokens en logs.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Pool } from '@neondatabase/serverless';
 import { Resend } from 'resend';
@@ -15,13 +18,9 @@ const reply = (status: number) =>
 
 export const confirmationToken = () => randomBytes(32).toString('hex');
 export const confirmationHash = (token: string) => createHash('sha256').update(token).digest('hex');
-export const resendCutoff = (now: number) => new Date(now - 24 * 60 * 60 * 1000);
 
 const sameHash = (left: string, right: string) =>
   TOKEN_HEX.test(left) && TOKEN_HEX.test(right) && timingSafeEqual(Buffer.from(left, 'hex'), Buffer.from(right, 'hex'));
-
-export const verifyConfirmationToken = (token: string, hash: string) =>
-  TOKEN_HEX.test(token) && sameHash(confirmationHash(token), hash);
 
 const unsubscribeHash = (id: string, secret: string) =>
   createHmac('sha256', secret).update(`newsletter-unsubscribe:${id}`).digest('hex');
@@ -37,16 +36,11 @@ export function verifyUnsubscribeToken(token: string, secret: string) {
 
 async function confirm(token: unknown) {
   if (typeof token !== 'string' || !TOKEN_HEX.test(token)) return reply(400);
-  const hash = confirmationHash(token);
-  const { rows: [subscriber] } = await pool.query<{ unsubscribe_id: string; confirmation_token_hash: string }>(
-    'select unsubscribe_id, confirmation_token_hash from subscribers where confirmation_token_hash = $1', [hash],
-  );
-  if (!subscriber || !verifyConfirmationToken(token, subscriber.confirmation_token_hash)) return reply(400);
-  // Solo gana el primer POST y la comparación sigue siendo válida si se reemitió el enlace en paralelo.
+  // Una sola sentencia: solo gana el primer POST con un token vigente.
   const result = await pool.query(`
     update subscribers set confirmed_at = now(), confirmation_token_hash = null, confirmation_expires_at = null
-    where unsubscribe_id = $1 and confirmation_token_hash = $2 and confirmed_at is null and confirmation_expires_at > now()
-  `, [subscriber.unsubscribe_id, hash]);
+    where confirmation_token_hash = $1 and confirmed_at is null and confirmation_expires_at > now()
+  `, [confirmationHash(token)]);
   return reply(result.rowCount ? 200 : 400);
 }
 
@@ -60,6 +54,12 @@ async function unsubscribe(token: unknown) {
   return reply(200);
 }
 
+// Mínimo, no exacto (como en api/auth.ts): igual haya envío o no, para que el tiempo no delate si el correo ya estaba.
+const RESPONSE_MS = 1500;
+// ponytail: tope global de correos de confirmación por hora; protege la cuota de Resend que comparte el login. Superado, nadie
+// recibe el enlace en esa hora (misma respuesta). Antes de main hace falta la regla de Vercel Firewall por IP (SECURITY_POLICY.md).
+const CONFIRMATIONS_PER_HOUR = 50;
+
 async function subscribe(data: { email?: unknown; consent?: unknown; website?: unknown }) {
   if (data.website) return reply(200); // trampa para bots
   const email = normalizeEmail(data.email);
@@ -67,23 +67,31 @@ async function subscribe(data: { email?: unknown; consent?: unknown; website?: u
   const apiKey = process.env.RESEND_API_KEY, from = process.env.SENDER_EMAIL;
   if (!apiKey || !from) return reply(503);
 
+  // Purga las altas sin confirmar caducadas hace más de 30 días (las anteriores a WP-17, sin caducidad, no se tocan) y cuenta los envíos de la última hora.
+  const { rows: [sent] } = await pool.query<{ count: number }>(`
+    with purge as (delete from subscribers where confirmed_at is null and confirmation_expires_at is not null
+      and confirmation_expires_at < now() - interval '30 days')
+    select count(*)::int as count from subscribers where confirmation_sent_at > now() - interval '1 hour'
+  `);
+  if (sent.count > CONFIRMATIONS_PER_HOUR) return reply(200);
+
   const token = confirmationToken();
-  const now = Date.now();
   // Reservar el envío en una sola operación limita también las peticiones simultáneas.
   const result = await pool.query(`
     insert into subscribers (email, consented_at, consent_version, confirmation_token_hash, confirmation_expires_at, confirmation_sent_at)
-    values ($1, $4, $2, $3, $4::timestamptz + interval '48 hours', $4)
+    values ($1, now(), $2, $3, now() + interval '48 hours', now())
     on conflict (email) do update set
       consented_at = excluded.consented_at, consent_version = excluded.consent_version,
       confirmation_token_hash = excluded.confirmation_token_hash, confirmation_expires_at = excluded.confirmation_expires_at,
       confirmation_sent_at = excluded.confirmation_sent_at
     where subscribers.confirmed_at is null
-      and (subscribers.confirmation_sent_at is null or subscribers.confirmation_sent_at <= $5)
-  `, [email, CONSENT_VERSION, confirmationHash(token), new Date(now), resendCutoff(now)]);
+      and (subscribers.confirmation_sent_at is null or subscribers.confirmation_sent_at <= now() - interval '24 hours')
+  `, [email, CONSENT_VERSION, confirmationHash(token)]);
   if (result.rowCount) {
-    const host = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL || event.domain;
-    const es = `https://${host}${href('es', 'boletin')}?t=${token}`;
-    const en = `https://${host}${href('en', 'boletin')}?t=${token}`;
+    // Token en el fragmento (#): no llega a servidores ni a logs de acceso.
+    const host = process.env.VERCEL_ENV === 'production' ? event.domain : process.env.VERCEL_URL;
+    const es = `https://${host}${href('es', 'boletin')}#t=${token}`;
+    const en = `https://${host}${href('en', 'boletin')}#t=${token}`;
     try {
       const { error } = await new Resend(apiKey).emails.send({
         from: `${event.name} <${from}>`, to: email,
@@ -113,7 +121,12 @@ export default {
     try {
       if (path === '/api/subscribe/confirm') return await confirm(data.token);
       if (path === '/api/subscribe/unsubscribe') return await unsubscribe(data.token);
-      if (path === '/api/subscribe') return await subscribe(data);
+      if (path === '/api/subscribe') {
+        const started = Date.now();
+        try { return await subscribe(data); } finally {
+          await new Promise(resolve => setTimeout(resolve, RESPONSE_MS - (Date.now() - started)));
+        }
+      }
       return reply(404);
     } catch {
       console.error('newsletter: database operation failed');
