@@ -322,3 +322,89 @@ a.wf-card:focus-visible .wf-photo>*{scale:1.06}
 .ac-table table{width:100%;border-collapse:collapse;font-size:14px}
 .ac-table th,.ac-table td{padding:10px 12px 10px 0;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
 .ac-table th{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Directorio (/directorio). Comparte cabecera, pie y controles de cuenta. */
+.dir-content {
+  display: grid;
+  align-content: start;
+  flex: 1;
+  gap: 20px;
+  padding: clamp(32px, 5vw, 72px) var(--g);
+}
+.dir-content h2 { font-size: clamp(24px, 2.5vw, 34px); font-weight: 600; }
+.dir-muted { color: var(--muted); }
+.dir-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  width: min(100%, 720px);
+}
+.dir-filters label { display: grid; gap: 6px; min-width: 0; }
+.dir-filters select { width: 100%; }
+.dir .dir-link { display: inline-flex; align-items: center; gap: 8px; }
+.dir-graph, .dir-results { display: grid; gap: 12px; }
+.dir-graph-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: clamp(16px, 3vw, 48px);
+}
+.dir-map {
+  display: block;
+  width: 100%;
+  max-height: 640px;
+  background: color-mix(in srgb, var(--fg) 3%, var(--bg));
+}
+.dir-group {
+  fill: color-mix(in srgb, var(--fg) 5%, var(--bg));
+  stroke: var(--line);
+}
+.dir-map text { text-anchor: middle; pointer-events: none; }
+.dir-school { fill: var(--muted); font-size: 15px; font-weight: 600; }
+.dir-edge { stroke: var(--muted); pointer-events: none; }
+.dir-node { cursor: pointer; transition: opacity .2s ease; }
+.dir-node circle { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; transition: fill .2s ease; }
+.dir-node text { fill: var(--fg); font-size: 13px; font-weight: 700; }
+.dir-node[data-dimmed] { opacity: .48; }
+.dir-node:hover, .dir-node:focus-visible { opacity: 1; }
+.dir-node:focus-visible { outline: none; }
+.dir-node:focus-visible circle { stroke: var(--fg); stroke-width: 3; }
+.dir-node[aria-pressed=true] circle { fill: var(--red); }
+.dir-node[aria-pressed=true] text { fill: #fff; }
+.dir-selection, .dir-profile { display: grid; justify-items: start; gap: 14px; }
+.dir-selection, .dir-profiles > li {
+  padding: clamp(16px, 2vw, 26px);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+}
+.dir-profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.dir-profile { width: 100%; overflow-wrap: anywhere; }
+.dir-profile h3, .dir-selection > h3 { font-size: 20px; font-weight: 600; letter-spacing: -.025em; }
+.dir-profile-head { display: flex; align-items: center; gap: 12px; }
+.dir-initials {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  background: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  font-size: 14px;
+  font-weight: 700;
+}
+.dir-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.dir-tags li { padding: 3px 8px; border: 1px solid var(--line); font-size: 13px; }
+.dir-connections { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.dir-connections strong { font-weight: 600; }
+@media (max-width: 760px) {
+  .dir-graph-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .dir-selection { margin-top: 12px; }
+}
+@media (prefers-color-scheme: light) {
+  .dir { --bg: #fff; --fg: #000; --muted: #6b6b6b; --line: #dedede; color-scheme: light; }
+  .dir .cs-foot { --glow: rgba(235, 0, 40, .07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dir-node, .dir-node circle { transition: none; }
+}
