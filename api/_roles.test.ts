@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { invitationError, normalizeEmail, resolveRole } from './_roles.js';
+import { canManageRoles, invitationError, normalizeEmail, resolveRole } from './_roles.js';
 
 describe('normalizeEmail', () => {
   it('quita espacios y pasa a minúsculas', () => expect(normalizeEmail('  Ana@UPM.es ')).toBe('ana@upm.es'));
@@ -23,4 +23,15 @@ describe('invitationError', () => {
   it('no deja cambiarse el rol a uno mismo', () => expect(invitationError(self, { email: 'jefa@upm.es', role: 'attendee' }, 'invite')).toBe('SELF'));
   it('no deja revocarse a uno mismo', () => expect(invitationError(self, { email: 'jefa@upm.es' }, 'revoke')).toBe('SELF'));
   it('deja revocar a otra persona', () => expect(invitationError(self, { email: 'ana@upm.es' }, 'revoke')).toBeNull());
+  it('no deja revocar a quien está en ADMIN_EMAILS', () => expect(invitationError(self, { email: 'otro@upm.es' }, 'revoke', 'jefa@upm.es,Otro@upm.es')).toBe('ADMIN_ENV'));
+  it('revocar a quien no está en ADMIN_EMAILS sigue permitido', () => expect(invitationError(self, { email: 'ana@upm.es' }, 'revoke', 'jefa@upm.es')).toBeNull());
+});
+
+describe('canManageRoles', () => {
+  const admins = 'jefa@upm.es';
+  it('ADMIN_EMAILS puede dar y quitar admin', () => expect(canManageRoles('Jefa@upm.es', admins, 'admin', 'admin')).toBe(true));
+  it('un admin invitado no puede invitar como admin', () => expect(canManageRoles('ana@upm.es', admins, 'admin', null)).toBe(false));
+  it('un admin invitado no puede revocar ni rebajar a un admin', () => expect(canManageRoles('ana@upm.es', admins, 'staff', 'admin')).toBe(false));
+  it('un admin invitado gestiona el resto de roles', () => expect(canManageRoles('ana@upm.es', admins, 'staff', undefined)).toBe(true));
+  it('sin ADMIN_EMAILS nadie toca el rol admin', () => expect(canManageRoles('ana@upm.es', undefined, 'admin')).toBe(false));
 });

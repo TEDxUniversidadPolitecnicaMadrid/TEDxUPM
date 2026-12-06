@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ROLES, type Role } from '../../api/_roles';
+import { roleLabelsFor } from '../../api/_directory';
+import { INTERESTS, ROLE_LABELS, SCHOOLS, type Interest, type ProfileInput, type School } from '../data/directory';
 import { event, href, type Locale } from '../data/event';
+import { speakers } from '../data/final';
 import { SiteFooter, SiteHeader } from './Site';
 
 // Acceso con código por correo (/:lang/login/) y cuenta (/:lang/cuenta/). La página se prerenderiza vacía de datos:
@@ -9,7 +12,7 @@ const t = {
   es: {
     login: 'Acceso', loginTitle: 'Entra en tu cuenta',
     loginIntro: 'Solo para personas invitadas. Te enviaremos un código a tu correo.',
-    email: 'Correo electrónico', send: 'Enviar código', code: 'Código de 6 cifras', enter: 'Entrar', other: 'Usar otro correo',
+    email: 'Correo electrónico', send: 'Enviar código', code: 'Código de 8 cifras', enter: 'Entrar', other: 'Usar otro correo',
     sent: 'Si tu correo tiene acceso, te hemos enviado un código. Caduca en 10 minutos.',
     wrong: 'El código no es correcto.', expired: 'El código ha caducado o has agotado los intentos. Pide otro.',
     tooMany: 'Demasiados intentos. Espera un minuto y vuelve a probar.', error: 'No se ha podido completar. Inténtalo de nuevo.',
@@ -20,12 +23,27 @@ const t = {
     roles: { attendee: 'Asistente', speaker: 'Ponente', staff: 'Organización', admin: 'Administración' } as Record<Role, string>,
     invites: 'Invitaciones', invite: 'Invitar', invited: 'Invitación guardada.', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
     active: 'Activa', inactive: 'Revocada', none: 'Todavía no hay invitaciones.', optional: 'Nombre (opcional)',
-    errors: { SELF: 'No puedes cambiar tu propio rol ni revocarte.', INVALID_EMAIL: 'El correo no es válido.', INVALID_ROLE: 'Elige un rol.', INVALID_NAME: 'El nombre es demasiado largo.' } as Record<string, string>,
+    errors: { SELF: 'No puedes cambiar tu propio rol ni revocarte.', INVALID_EMAIL: 'El correo no es válido.', INVALID_ROLE: 'Elige un rol.', INVALID_NAME: 'El nombre es demasiado largo.', ADMIN_ONLY: 'Solo la administración principal puede dar o quitar el rol de administración.', ADMIN_ENV: 'Esta persona es de la administración principal: su acceso no se revoca desde la web.' } as Record<string, string>,
+    dir: 'Perfil del directorio', goDir: 'Ver el directorio',
+    dirIntro: 'Tu ficha en el directorio de participantes, para conocer a otras personas del evento. Se muestran tu nombre y lo que rellenes aquí; nunca tu correo. Solo la ven quienes también aparecen. Aparece solo si lo activas (tu consentimiento), y puedes retirarlo cuando quieras. Se guarda hasta que borres tu ficha o tu cuenta, y como mucho hasta un mes después del evento. No pongas datos sensibles (salud, ideología, religión…) en el texto sobre ti.',
+    visible: 'Aparecer en el directorio',
+    visibleHint: 'Es recíproco: solo si apareces puedes ver a las demás personas que también aparecen. Desactívalo cuando quieras para salir.',
+    school: 'Escuela o afiliación', choose: 'Elige una opción', affiliation: 'Universidad, empresa u organización',
+    occupation: 'Ocupación (p. ej. «Estudiante de 3.º de Industriales»)', interests: 'Intereses (de 1 a 5)', company: 'Empresa (opcional)',
+    bio: 'Sobre ti (opcional, 500 caracteres)', roleLabel: 'Función que quieres mostrar (opcional)', noLabel: 'Ninguna',
+    talk: 'Tu charla', noTalk: 'Sin enlazar',
+    removeProfile: 'Borrar mi ficha', confirmRemoveProfile: '¿Borrar tu ficha? Saldrás del directorio y se borrarán estos datos.', removedProfile: 'Ficha borrada.',
+    dirErrors: {
+      name: 'Escribe tu nombre arriba y guárdalo antes de aparecer en el directorio.', school: 'Elige una escuela o «Otra afiliación».',
+      affiliation: 'Indica tu universidad, empresa u organización (una línea, 100 caracteres como mucho).', occupation: 'Indica tu ocupación (una línea, 100 caracteres como mucho).',
+      interests: 'Elige entre 1 y 5 intereses.', company: 'La empresa tiene que ser una línea de 100 caracteres como mucho.', bio: 'El texto sobre ti es demasiado largo o tiene caracteres no válidos.',
+      roleLabel: 'Elige una función de la lista.', talkSlug: 'Esa charla ya está enlazada a otra ficha.',
+    } as Record<string, string>,
   },
   en: {
     login: 'Sign in', loginTitle: 'Sign in to your account',
     loginIntro: 'For invited people only. We will email you a code.',
-    email: 'Email', send: 'Send code', code: '6-digit code', enter: 'Sign in', other: 'Use another email',
+    email: 'Email', send: 'Send code', code: '8-digit code', enter: 'Sign in', other: 'Use another email',
     sent: 'If your email has access, we have sent you a code. It expires in 10 minutes.',
     wrong: 'The code is not correct.', expired: 'The code has expired or you have used all attempts. Ask for a new one.',
     tooMany: 'Too many attempts. Wait a minute and try again.', error: 'Something went wrong. Please try again.',
@@ -36,17 +54,32 @@ const t = {
     roles: { attendee: 'Attendee', speaker: 'Speaker', staff: 'Staff', admin: 'Admin' } as Record<Role, string>,
     invites: 'Invitations', invite: 'Invite', invited: 'Invitation saved.', revoke: 'Revoke', revoked: 'Invitation revoked.', status: 'Status',
     active: 'Active', inactive: 'Revoked', none: 'No invitations yet.', optional: 'Name (optional)',
-    errors: { SELF: 'You cannot change your own role or revoke yourself.', INVALID_EMAIL: 'The email is not valid.', INVALID_ROLE: 'Choose a role.', INVALID_NAME: 'The name is too long.' } as Record<string, string>,
+    errors: { SELF: 'You cannot change your own role or revoke yourself.', INVALID_EMAIL: 'The email is not valid.', INVALID_ROLE: 'Choose a role.', INVALID_NAME: 'The name is too long.', ADMIN_ONLY: 'Only the main admins can grant or remove the admin role.', ADMIN_ENV: 'This person is a main admin: their access cannot be revoked from the website.' } as Record<string, string>,
+    dir: 'Directory profile', goDir: 'Open the directory',
+    dirIntro: 'Your card in the participant directory, to meet other people at the event. It shows your name and what you fill in here; never your email. Only people who also appear can see it. You only appear if you turn it on (your consent), and you can withdraw at any time. It is kept until you delete your card or your account, and at most until one month after the event. Do not put sensitive data (health, beliefs, religion…) in the text about you.',
+    visible: 'Appear in the directory',
+    visibleHint: 'It works both ways: you can only see the other people who appear if you appear too. Turn it off at any time to leave.',
+    school: 'School or affiliation', choose: 'Choose an option', affiliation: 'University, company or organisation',
+    occupation: 'Occupation (e.g. "3rd-year Industrial Engineering student")', interests: 'Interests (1 to 5)', company: 'Company (optional)',
+    bio: 'About you (optional, 500 characters)', roleLabel: 'Role you want to show (optional)', noLabel: 'None',
+    talk: 'Your talk', noTalk: 'Not linked',
+    removeProfile: 'Delete my profile', confirmRemoveProfile: 'Delete your profile? You will leave the directory and this data will be deleted.', removedProfile: 'Profile deleted.',
+    dirErrors: {
+      name: 'Write your name above and save it before appearing in the directory.', school: 'Choose a school or "Other affiliation".',
+      affiliation: 'Enter your university, company or organisation (one line, 100 characters max).', occupation: 'Enter your occupation (one line, 100 characters max).',
+      interests: 'Choose between 1 and 5 interests.', company: 'The company must be one line of 100 characters max.', bio: 'The text about you is too long or has invalid characters.',
+      roleLabel: 'Choose a role from the list.', talkSlug: 'That talk is already linked to another profile.',
+    } as Record<string, string>,
   },
 };
 
-// Mismo origen: la cookie de sesión (httpOnly) viaja sola.
+// Mismo origen: la cookie de sesión (httpOnly) viaja sola. Rutas relativas a /api/auth/, o absolutas (/api/directory/me).
 const api = (path: string, method = 'GET', body?: object) =>
-  fetch(`/api/auth/${path}`, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body && JSON.stringify(body) });
+  fetch(path.startsWith('/') ? path : `/api/auth/${path}`, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body && JSON.stringify(body) });
 
 // Región de estado siempre presente para que los lectores de pantalla anuncien cada cambio.
-const Status = ({ msg }: { msg: { text: string; error?: boolean } | null }) =>
-  <p className="ac-msg" role="status" data-error={msg?.error || undefined}>{msg?.text}</p>;
+const Status = ({ msg, id }: { msg: { text: string; error?: boolean } | null; id?: string }) =>
+  <p id={id} className="ac-msg" role="status" data-error={msg?.error || undefined}>{msg?.text}</p>;
 
 export function Login({ locale }: { locale: Locale }) {
   const p = t[locale];
@@ -92,7 +125,7 @@ export function Login({ locale }: { locale: Locale }) {
         <form onSubmit={e => run(e, verify)}>
           <label htmlFor="ac-otp">{p.code}</label>
           <div className="cs-sub-row">
-            <input id="ac-otp" name="otp" type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required autoComplete="one-time-code" autoFocus />
+            <input id="ac-otp" name="otp" type="text" inputMode="numeric" pattern="[0-9]{8}" maxLength={8} required autoComplete="one-time-code" autoFocus />
             <button type="submit" disabled={busy}>{p.enter}</button>
           </div>
           <button type="button" className="ac-link" onClick={() => { setEmail(null); setMsg(null); }}>{p.other}</button>
@@ -151,9 +184,98 @@ export function Account({ locale }: { locale: Locale }) {
         </div>
       </>}
     </section>
+    {user && <DirectoryProfile locale={locale} role={user.role} />}
     {user?.role === 'admin' && <Invitations locale={locale} />}
     <SiteFooter locale={locale} />
   </main>;
+}
+
+// Ficha del directorio (WP-07). Los name de los campos son los del contrato: la API devuelve en `error` el campo que falla.
+function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
+  const p = t[locale];
+  const [profile, setProfile] = useState<ProfileInput | null | undefined>(undefined); // undefined: cargando; null: aún sin ficha
+  const [school, setSchool] = useState('');
+  const [invalid, setInvalid] = useState<string | null>(null);
+  const [resets, setResets] = useState(0); // al borrar la ficha, el formulario vuelve a empezar vacío
+  const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  useEffect(() => {
+    api('/api/directory/me').then(r => r.ok ? r.json() : Promise.reject()).then(d => { setProfile(d.profile); setSchool(d.profile?.school ?? ''); })
+      .catch(() => setMsg({ text: p.error, error: true }));
+  }, []);
+  // El campo con error queda marcado y descrito por el mensaje de estado.
+  const bad = (k: string, hint?: string) =>
+    ({ 'aria-invalid': invalid === k || undefined, 'aria-describedby': [hint, invalid === k && 'ac-dir-msg'].filter(Boolean).join(' ') || undefined });
+
+  const save = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget), s = (k: string) => String(f.get(k) ?? '').replace(/\r\n?/g, '\n').trim() || null;
+    const r = await api('/api/directory/me', 'PUT', {
+      visible: f.has('visible'), school: f.get('school'), affiliation: s('affiliation'), occupation: s('occupation'), interests: f.getAll('interests'),
+      company: s('company'), bio: s('bio'), roleLabel: s('roleLabel'), talkSlug: s('talkSlug'),
+    }).catch(() => null);
+    if (r?.ok) { setProfile((await r.json()).profile); setInvalid(null); setMsg({ text: p.saved }); return; }
+    const field = r ? (await r.json().catch(() => ({}))).error : undefined;
+    setInvalid(field ?? null);
+    setMsg({ text: p.dirErrors[field] ?? p.error, error: true });
+    if (field) (document.getElementsByName(field)[0] as HTMLElement | undefined)?.focus();
+  };
+  const removeProfile = async () => {
+    if (!confirm(p.confirmRemoveProfile)) return;
+    const r = await api('/api/directory/me', 'DELETE').catch(() => null);
+    if (!r?.ok) { setMsg({ text: p.error, error: true }); return; }
+    setProfile(null); setSchool(''); setInvalid(null); setResets(n => n + 1); setMsg({ text: p.removedProfile });
+  };
+
+  return <section className="cs-sub" aria-labelledby="ac-dir-title">
+    <h2 id="ac-dir-title">{p.dir}</h2>
+    <p className="ac-intro">{p.dirIntro}</p>
+    {profile === undefined ? <p role="status">{msg?.text ?? p.loading}</p> : <>
+      <form key={resets} onSubmit={save}>
+        <label className="cs-sub-consent"><input type="checkbox" role="switch" name="visible" defaultChecked={profile?.visible ?? false} {...bad('visible', 'ac-dir-hint')} />{p.visible}</label>
+        <p id="ac-dir-hint" className="ac-intro">{p.visibleHint}</p>
+        <label htmlFor="ac-dir-school">{p.school}</label>
+        <select id="ac-dir-school" name="school" required value={school} onChange={e => setSchool(e.target.value)} {...bad('school')}>
+          <option value="" disabled>{p.choose}</option>
+          {(Object.keys(SCHOOLS) as School[]).map(k => <option key={k} value={k}>{SCHOOLS[k][locale]}</option>)}
+        </select>
+        {school === 'other' && <>
+          <label htmlFor="ac-dir-affiliation">{p.affiliation}</label>
+          <input id="ac-dir-affiliation" name="affiliation" type="text" required maxLength={100} defaultValue={profile?.affiliation ?? ''} {...bad('affiliation')} />
+        </>}
+        <label htmlFor="ac-dir-occupation">{p.occupation}</label>
+        <input id="ac-dir-occupation" name="occupation" type="text" required maxLength={100} defaultValue={profile?.occupation ?? ''} {...bad('occupation')} />
+        <fieldset {...bad('interests')}>
+          <legend>{p.interests}</legend>
+          <div className="ac-checks">{(Object.keys(INTERESTS) as Interest[]).map(k =>
+            <label key={k} className="cs-sub-consent"><input type="checkbox" name="interests" value={k} defaultChecked={profile?.interests.includes(k)} />{INTERESTS[k][locale]}</label>)}
+          </div>
+        </fieldset>
+        <label htmlFor="ac-dir-company">{p.company}</label>
+        <input id="ac-dir-company" name="company" type="text" maxLength={100} autoComplete="organization" defaultValue={profile?.company ?? ''} {...bad('company')} />
+        <label htmlFor="ac-dir-bio">{p.bio}</label>
+        <textarea id="ac-dir-bio" name="bio" maxLength={500} rows={4} defaultValue={profile?.bio ?? ''} {...bad('bio')} />
+        <label htmlFor="ac-dir-role">{p.roleLabel}</label>
+        <select id="ac-dir-role" name="roleLabel" defaultValue={profile?.roleLabel ?? ''} {...bad('roleLabel')}>
+          <option value="">{p.noLabel}</option>
+          {roleLabelsFor(role).map(l => <option key={l} value={l}>{ROLE_LABELS[l][locale]}</option>)}
+        </select>
+        {role === 'speaker' && <>
+          <label htmlFor="ac-dir-talk">{p.talk}</label>
+          <select id="ac-dir-talk" name="talkSlug" defaultValue={profile?.talkSlug ?? ''} {...bad('talkSlug')}>
+            <option value="">{p.noTalk}</option>
+            {speakers.map(s => <option key={s.slug} value={s.slug}>{s.name}</option>)}
+          </select>
+        </>}
+        <button type="submit">{p.save}</button>
+      </form>
+      <Status msg={msg} id="ac-dir-msg" />
+      <div className="ac-actions">
+        {/* La página del directorio la hace otra persona (WP-07); aquí solo se enlaza. */}
+        <a className="ac-link" href={`/${locale}/directorio/`}>{p.goDir}</a>
+        {profile && <button type="button" className="ac-link" onClick={removeProfile}>{p.removeProfile}</button>}
+      </div>
+    </>}
+  </section>;
 }
 
 type Invitation = { email: string; role: Role; name: string | null; revoked_at: string | null };

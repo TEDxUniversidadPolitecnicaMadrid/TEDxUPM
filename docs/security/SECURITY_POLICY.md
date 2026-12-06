@@ -1,6 +1,6 @@
 # Seguridad y datos
 
-La web utiliza datos personales para el acceso al evento y para el boletín. Este documento recoge los controles de ambos flujos y los criterios para futuras funciones, como entradas, pagos y el directorio de asistentes.
+La web utiliza datos personales para el acceso al evento, el boletín y el directorio de asistentes. Este documento recoge los controles de estos flujos y los criterios para futuras funciones, como entradas y pagos.
 
 ## Permisos para agentes
 
@@ -39,14 +39,27 @@ Antes de lanzar cualquier formulario real:
 
 ## Acceso y cuenta (`api/auth.ts`, Better Auth + Neon)
 
-- Login con código de 6 cifras por correo (plugin `emailOTP`): caduca a los 10 min, 3 intentos, guardado con hash. La respuesta al pedir código es la misma tenga o no acceso; solo se envía a quien lo tiene.
+- Login con código de 8 cifras por correo (plugin `emailOTP`): caduca a los 10 min, 3 intentos, guardado con hash; en la tabla `verification` el identificador (lleva el correo) también va con hash. La respuesta al pedir código es la misma tenga o no acceso y tarda como mínimo 1,5 s (si Resend tarda más, se nota); solo se envía a quien lo tiene. Solo se acepta `type: sign-in` con un correo válido (si no, 400).
+- Tope de 30 códigos al día por correo con acceso (tabla `otp_sends`, correo como HMAC-SHA256 con `BETTER_AUTH_SECRET`). Los correos sin acceso no se cuentan ni se guardan, así que hay como mucho una fila por persona invitada; la ventana se reinicia en su siguiente petición pasado un día y no hay purga automática. Superado, la respuesta es la misma y no se envía nada.
+- Riesgo aceptado: quien conozca el correo de alguien con acceso puede bloquearle el código un día con 31 peticiones. Salida manual: `delete from otp_sends` (todos) o esperar al día siguiente. Si pasa, añadir una regla de límite en Vercel Firewall para `/api/auth/email-otp/*`.
 - Sesión en cookie httpOnly, SameSite=Lax, `Secure` (prefijo `__Secure-`) en previews y producción. Dura 7 días.
 - Elegibilidad: `ADMIN_EMAILS` > invitación activa (tabla `invitations`). Sin ninguna, no se crea cuenta ni sesión. El rol se recalcula en cada petición a `/api/auth/me` y `/api/auth/invitations`; si ya no hay acceso, se borran sus sesiones.
-- Admin: invitar, revocar, listar. Nadie se cambia el rol ni se revoca a sí mismo. Borrar cuenta elimina usuario, sesiones e invitación.
-- Solo se exponen 4 rutas de Better Auth (get-session, sign-out, enviar código, entrar con código); el resto responde 404. Todo POST/PATCH/DELETE exige `Origin` del mismo host.
+- Admin: invitar, revocar, listar. Nadie se cambia el rol ni se revoca a sí mismo. Dar o quitar el rol admin (o tocar a quien está en `ADMIN_EMAILS`) solo lo hace quien está en `ADMIN_EMAILS` (403 si no). A quien está en `ADMIN_EMAILS` no se le revoca desde la web (400; se quita de la variable). Revocar cierra sus sesiones en el acto. Registro en logs: acción, ids y rol, nunca correos. Borrar cuenta elimina usuario, sesiones e invitación en una sola sentencia.
+- Solo se exponen 3 rutas de Better Auth (sign-out, enviar código, entrar con código); la sesión se consulta con `/api/auth/me`; el resto responde 404. Todo POST/PATCH/DELETE exige `Origin` del mismo host.
+- Cabeceras (`vercel.json`): CSP en modo `Report-Only`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` y `Permissions-Policy`.
 - Límite de peticiones de Better Auth guardado en la base (IP de `x-real-ip`): 3 por minuto en envío y verificación de código.
 - Correos y nombres nunca en logs. Secretos (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`) solo en Vercel.
 - El aviso de `/login/` enlaza la política de `/{lang}/privacidad/`. Revisar sus campos pendientes con el equipo antes de publicarla.
+
+## Directorio (`api/directory.ts`, WP-07)
+
+- Opt-in y recíproco: `visible` empieza en false; solo quien es visible ve a los demás (si no, 403 `NOT_VISIBLE`). Se sale desde «Mi cuenta».
+- Solo devuelve los campos de `PublicProfile` (nombre, escuela, ocupación, intereses y opcionales). Nunca correo ni rol de permisos. Quien pierde el acceso deja de aparecer.
+- Listas cerradas y longitudes comprobadas en la API y, las longitudes, también en la base. Charla solo para ponentes y de `speakers`. PUT con `Origin` del mismo host y cuerpo ≤ 4 KB. `cache-control: no-store`. Sin datos personales en logs.
+- Borrar la cuenta borra la ficha (`on delete cascade`). «Borrar mi ficha» (`DELETE /api/directory/me`) la borra sola.
+- Sin texto libre que suplante funciones: la etiqueta visible es de lista cerrada y según el rol (`roleLabelsFor`); cada charla, en una sola ficha (índice único). Sin caracteres de control ni de formato (la bio admite saltos de línea).
+- Aviso de finalidad, base (consentimiento), quién lo ve y conservación junto al formulario, en «Mi cuenta».
+- **Purga**: en marzo de 2027 (un mes después del evento) se borran todas las fichas con `delete from profiles`. Queda pendiente de hacer a mano; apuntarlo en el calendario del equipo.
 
 ## Pagos y entradas (futuro, WP-05/06)
 
