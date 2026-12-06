@@ -1,12 +1,12 @@
 ---
 id: WP-17
 title: Newsletter y emails (Resend)
-status: skeleton
+status: in_progress
 size: S
 depends_on: []
 owner: null
 external: false
-tasks_done: 0
+tasks_done: 2
 tasks_total: 4
 issue: null
 subtitle: Reconfigurar el alta y las bajas
@@ -16,12 +16,12 @@ subtitle: Reconfigurar el alta y las bajas
 
 ## Qué es
 
-El formulario de novedades (`api/subscribe.ts`) ya guarda los correos en Neon (tabla `subscribers`) y Resend ya envía los códigos de login. Falta:
+El formulario de novedades recoge el consentimiento y registra el alta como pendiente en Neon. Resend envía un enlace que pide confirmar mediante un botón antes de incorporar la dirección al boletín.
 
-- **Doble confirmación:** correo con enlace para confirmar el alta; solo cuentan los confirmados.
-- **Límite por IP** en `/api/subscribe`.
-- **Bajas:** enlace de baja en cada envío.
-- **Envío:** cómo se manda el boletín a los confirmados.
+- [x] **Doble confirmación.** Enlace ES/EN, caducidad de 48 horas y límite de reenvío de 24 horas por correo. Las altas previas quedan pendientes y no reciben un envío automático.
+- [ ] **Límite por IP.** Configurar la regla de Vercel Firewall descrita en la política de seguridad.
+- [x] **Bajas.** Token firmado reproducible para enlaces futuros y borrado del registro al pulsar el botón de baja.
+- [ ] **Envío del boletín.** Definir el envío a los confirmados e incluir el enlace de baja en cada correo.
 
 ## Por qué es raíz
 
@@ -34,4 +34,4 @@ Afecta a la web que ya está publicada y no necesita el backend nuevo.
 
 ## Estado
 
-Esqueleto sin especificar.
+Implementados el flujo de alta y baja y la página de privacidad en español e inglés. Antes de publicar, aplicar el esquema de `db/schema.sql`, completar y revisar los pendientes de privacidad, configurar el Firewall y verificar en preview el envío, los rewrites y ambos POST. Consultar [Seguridad y datos](../security/SECURITY_POLICY.md) para el procedimiento y las variables.

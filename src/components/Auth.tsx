@@ -16,8 +16,8 @@ const t = {
     sent: 'Si tu correo tiene acceso, te hemos enviado un código. Caduca en 10 minutos.',
     wrong: 'El código no es correcto.', expired: 'El código ha caducado o has agotado los intentos. Pide otro.',
     tooMany: 'Demasiados intentos. Espera un minuto y vuelve a probar.', error: 'No se ha podido completar. Inténtalo de nuevo.',
-    privacy: 'Política de privacidad',
-    privacyText: `Responsable: TEDxUniversidad Politécnica Madrid. Finalidad: darte acceso a tu cuenta del evento. Datos: tu correo y, si lo indicas, tu nombre. Conservación: hasta que borres tu cuenta. Acceso, rectificación y supresión desde tu cuenta o en ${event.email}.`,
+    privacy: 'Política de privacidad', privacyLink: 'Leer la política completa',
+    privacyText: `${event.name} usa tu correo y, si consta, tu nombre para darte acceso a tu cuenta. La sesión registra tu IP y los datos de tu navegador. Usamos la IP temporalmente para limitar intentos. Puedes ejercer tus derechos en ${event.email}.`,
     account: 'Cuenta', loading: 'Cargando…', role: 'Rol', name: 'Nombre', save: 'Guardar', saved: 'Guardado.',
     signOut: 'Cerrar sesión', remove: 'Borrar mi cuenta', confirmRemove: '¿Borrar tu cuenta y tus datos? No se puede deshacer.',
     roles: { attendee: 'Asistente', speaker: 'Ponente', staff: 'Organización', admin: 'Administración' } as Record<Role, string>,
@@ -47,8 +47,8 @@ const t = {
     sent: 'If your email has access, we have sent you a code. It expires in 10 minutes.',
     wrong: 'The code is not correct.', expired: 'The code has expired or you have used all attempts. Ask for a new one.',
     tooMany: 'Too many attempts. Wait a minute and try again.', error: 'Something went wrong. Please try again.',
-    privacy: 'Privacy policy',
-    privacyText: `Controller: TEDxUniversidad Politécnica Madrid. Purpose: giving you access to your event account. Data: your email and, if you add it, your name. Retention: until you delete your account. Access, rectification and erasure from your account or at ${event.email}.`,
+    privacy: 'Privacy policy', privacyLink: 'Read the full policy',
+    privacyText: `${event.name} uses your email address and your name, if available, to give you access to your account. Your session records your IP address and browser details. We use your IP address temporarily to limit sign-in attempts. You can exercise your rights at ${event.email}.`,
     account: 'Account', loading: 'Loading…', role: 'Role', name: 'Name', save: 'Save', saved: 'Saved.',
     signOut: 'Sign out', remove: 'Delete my account', confirmRemove: 'Delete your account and your data? This cannot be undone.',
     roles: { attendee: 'Attendee', speaker: 'Speaker', staff: 'Staff', admin: 'Admin' } as Record<Role, string>,
@@ -120,7 +120,7 @@ export function Login({ locale }: { locale: Locale }) {
             <input id="ac-email" name="email" type="email" required maxLength={254} autoComplete="email" />
             <button type="submit" disabled={busy}>{p.send}</button>
           </div>
-          <details className="ac-privacy"><summary>{p.privacy}</summary><p>{p.privacyText}</p></details>
+          <details className="ac-privacy"><summary>{p.privacy}</summary><p>{p.privacyText} <a className="cs-policy-link" href={href(locale, 'privacidad')}>{p.privacyLink}</a></p></details>
         </form> :
         <form onSubmit={e => run(e, verify)}>
           <label htmlFor="ac-otp">{p.code}</label>

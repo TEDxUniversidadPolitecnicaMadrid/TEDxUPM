@@ -20,6 +20,10 @@
     {
       "source": "/api/directory/(.+)",
       "destination": "/api/directory/"
+    },
+    {
+      "source": "/api/subscribe/(.+)",
+      "destination": "/api/subscribe/"
     }
   ],
   "headers": [

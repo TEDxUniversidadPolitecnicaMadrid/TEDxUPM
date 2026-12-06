@@ -1,6 +1,6 @@
 # Seguridad y datos
 
-Hoy la web recoge un único dato personal (el correo de la lista de novedades, ver abajo) y su único secreto es el token del almacén. Este documento fija las reglas para cuando los tenga (entradas, pagos, directorio de asistentes), porque esos sistemas manejarán pagos y datos personales de estudiantes y asistentes.
+La web utiliza datos personales para el acceso al evento, el boletín y el directorio de asistentes. Este documento recoge los controles de estos flujos y los criterios para futuras funciones, como entradas y pagos.
 
 ## Permisos para agentes
 
@@ -26,14 +26,16 @@ Antes de lanzar cualquier formulario real:
 - Derecho de acceso y borrado con un proceso definido.
 - El directorio de asistentes (WP-07) es opt-in y cada persona controla qué es visible.
 
-### Lista de novedades (activa)
+### Lista de novedades (WP-17)
 
-- Formulario en la home → `POST /api/subscribe` (`api/subscribe.ts`). Guarda el correo en minúsculas en la tabla `subscribers` de Neon (`db/schema.sql`), con `consented_at` como fecha de consentimiento.
-- Variable de entorno (la crea la integración de Neon, nunca en el repo): `DATABASE_URL`. Si la base falla, el endpoint responde 503.
-- Consentimiento expreso (casilla) y aviso de privacidad junto al formulario. Pendiente: política de privacidad completa en una página propia, revisada por el equipo.
-- Defensas: solo mismo origen, cuerpo ≤ 2 KB, casilla obligatoria, campo trampa para bots. El correo no se registra en logs. Sin límite por IP (usar Vercel Firewall si hay abuso).
-- Baja y supresión: se piden a tedxupm@upm.es y se borran con `delete from subscribers where email = '<correo>'`.
-- Los códigos de acceso (login) se envían desde `api/auth.ts` con Resend. El envío de newsletter aún no existe; cuando llegue, cada envío llevará enlace de baja.
+- La home envía `POST /api/subscribe/`. El mismo origen, el límite de 2 KB, la casilla de consentimiento y el campo trampa se comprueban en servidor. Neon guarda el correo normalizado, la fecha y la versión del consentimiento. El formulario enlaza la política de privacidad.
+- Resend envía un enlace sin correo en la URL. La página `/{lang}/boletin/` exige pulsar el botón, que envía el token por POST a `/api/subscribe/confirm/`. El token es aleatorio, se guarda su SHA-256, caduca a las 48 horas y se consume una vez.
+- Un alta confirmada no genera otro correo. Los intentos de envío para una dirección pendiente se reservan en Neon con un mínimo de 24 horas entre ellos, también si Resend falla. Un reenvío sustituye el token previo. La respuesta al alta válida es neutra y la API nunca registra direcciones ni tokens.
+- Los registros anteriores a WP-17 quedan sin confirmar y no reciben correos automáticos. Seleccionar solo `confirmed_at is not null` para futuros boletines.
+- Cada futuro envío debe incluir `/{lang}/boletin/?baja=<token>`. Se genera con `unsubscribeToken(unsubscribe_id, BETTER_AUTH_SECRET)`. El HMAC se puede volver a calcular con el identificador aleatorio del registro sin guardar otro secreto por suscriptor. La rotación de `BETTER_AUTH_SECRET` invalida los enlaces de baja ya enviados.
+- El botón de baja envía `POST /api/subscribe/unsubscribe/` y elimina el registro. Para una solicitud manual verificada en el correo de contacto, normaliza el correo y ejecuta `delete from subscribers where email = $1` con el correo como parámetro, sin pegarlo en el SQL ni registrarlo.
+- Antes de publicar, configurar en Vercel Firewall una regla de límite por IP para POST a `/api/subscribe` y sus subrutas, incluidas las variantes con barra final. Revisar el umbral con el equipo y validar en preview, junto con los rewrites de confirmación y baja.
+- Vercel debe tener `DATABASE_URL`, `RESEND_API_KEY`, `SENDER_EMAIL` y `BETTER_AUTH_SECRET`. El origen de los enlaces es el dominio público del evento y, en preview, el host de despliegue que proporciona Vercel.
 
 ## Acceso y cuenta (`api/auth.ts`, Better Auth + Neon)
 
@@ -47,7 +49,7 @@ Antes de lanzar cualquier formulario real:
 - Cabeceras (`vercel.json`): CSP en modo `Report-Only`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` y `Permissions-Policy`.
 - Límite de peticiones de Better Auth guardado en la base (IP de `x-real-ip`): 3 por minuto en envío y verificación de código.
 - Correos y nombres nunca en logs. Secretos (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`) solo en Vercel.
-- Pendiente: política de privacidad completa (hoy, aviso breve desplegable en /login).
+- El aviso de `/login/` enlaza la política de `/{lang}/privacidad/`. Revisar sus campos pendientes con el equipo antes de publicarla.
 
 ## Directorio (`api/directory.ts`, WP-07)
 

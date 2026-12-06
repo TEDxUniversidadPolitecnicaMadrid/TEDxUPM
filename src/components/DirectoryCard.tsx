@@ -1,4 +1,4 @@
-import { INTERESTS, SCHOOLS, type PublicProfile } from '../data/directory';
+import { INTERESTS, ROLE_LABELS, SCHOOLS, type PublicProfile } from '../data/directory';
 import { href, type Locale } from '../data/event';
 import { speakers } from '../data/final';
 
@@ -22,7 +22,7 @@ export function DirectoryCard({ person, locale }: { person: PublicProfile; local
       <span className="dir-initials" aria-hidden="true">{initialsOf(person.name)}</span>
       <div>
         <h3>{person.name}</h3>
-        {person.roleLabel && <p className="dir-muted">{person.roleLabel}</p>}
+        {person.roleLabel && <p className="dir-muted">{ROLE_LABELS[person.roleLabel][locale]}</p>}
       </div>
     </div>
     <div>

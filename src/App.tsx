@@ -3,6 +3,8 @@ import { Account, Login } from './components/Auth';
 import { ComingSoon } from './components/ComingSoon';
 import { Directory } from './components/Directory';
 import { FinalHome } from './components/FinalHome';
+import { Newsletter } from './components/Newsletter';
+import { Privacy } from './components/Privacy';
 import { Partners } from './components/Partners';
 import { SpeakerPage } from './components/SpeakerPage';
 
@@ -11,6 +13,8 @@ import { SpeakerPage } from './components/SpeakerPage';
 export function App({ initialPath }: { initialPath: string }) {
   const locale = localeOf(initialPath), page = pageOf(initialPath), slug = slugOf(initialPath);
   if (page === 'login') return <Login locale={locale} />;
+  if (page === 'boletin') return <Newsletter locale={locale} />;
+  if (page === 'privacidad') return <Privacy locale={locale} />;
   if (page === 'cuenta') return <Account locale={locale} />;
   if (page === 'directorio') return <Directory locale={locale} />;
   if (page === 'partners') return <Partners locale={locale} />;

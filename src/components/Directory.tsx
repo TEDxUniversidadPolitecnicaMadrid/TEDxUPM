@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { INTERESTS, SCHOOLS, type Interest, type PublicProfile, type School } from '../data/directory';
+import { INTERESTS, ROLE_LABELS, SCHOOLS, type Interest, type PublicProfile, type School } from '../data/directory';
 import { href, type Locale } from '../data/event';
 import { DirectoryCard } from './DirectoryCard';
 import { DirectoryGraph } from './DirectoryGraph';
@@ -48,7 +48,8 @@ function isProfile(value: unknown): value is PublicProfile {
   if (!value || typeof value !== 'object') return false;
   const person = value as Record<string, unknown>;
   return ['id', 'name', 'occupation'].every(key => typeof person[key] === 'string')
-    && ['affiliation', 'company', 'bio', 'roleLabel', 'talkSlug'].every(key => person[key] === null || typeof person[key] === 'string')
+    && ['affiliation', 'company', 'bio', 'talkSlug'].every(key => person[key] === null || typeof person[key] === 'string')
+    && (person.roleLabel === null || typeof person.roleLabel === 'string' && Object.hasOwn(ROLE_LABELS, person.roleLabel))
     && typeof person.school === 'string' && Object.hasOwn(SCHOOLS, person.school)
     && Array.isArray(person.interests)
     && person.interests.every(interest => typeof interest === 'string' && Object.hasOwn(INTERESTS, interest));

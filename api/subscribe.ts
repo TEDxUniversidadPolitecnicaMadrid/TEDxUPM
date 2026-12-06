@@ -1,29 +1,123 @@
-// Alta en la lista de novedades. Guarda el correo en Neon (tabla subscribers de db/schema.sql). Variable: DATABASE_URL.
-// ponytail: sin límite de peticiones por IP ni doble confirmación; llegan con WP-17 (o Vercel Firewall si hay abuso).
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Pool } from '@neondatabase/serverless';
+import { Resend } from 'resend';
+import { event, href } from '../src/data/event.js';
+import { isEmail, normalizeEmail } from './_roles.js';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const reply = (status: number, body: object = {}) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+// Cambia esta versión cuando cambie el consentimiento mostrado en ComingSoon.tsx.
+const CONSENT_VERSION = 'newsletter-v1';
+const TOKEN_HEX = /^[a-f0-9]{64}$/;
+const UNSUBSCRIBE_TOKEN = /^([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\.([a-f0-9]{64})$/;
+
+const reply = (status: number) =>
+  new Response('{}', { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+export const confirmationToken = () => randomBytes(32).toString('hex');
+export const confirmationHash = (token: string) => createHash('sha256').update(token).digest('hex');
+export const resendCutoff = (now: number) => new Date(now - 24 * 60 * 60 * 1000);
+
+const sameHash = (left: string, right: string) =>
+  TOKEN_HEX.test(left) && TOKEN_HEX.test(right) && timingSafeEqual(Buffer.from(left, 'hex'), Buffer.from(right, 'hex'));
+
+export const verifyConfirmationToken = (token: string, hash: string) =>
+  TOKEN_HEX.test(token) && sameHash(confirmationHash(token), hash);
+
+const unsubscribeHash = (id: string, secret: string) =>
+  createHmac('sha256', secret).update(`newsletter-unsubscribe:${id}`).digest('hex');
+
+export const unsubscribeToken = (id: string, secret: string) => `${id}.${unsubscribeHash(id, secret)}`;
+
+export function verifyUnsubscribeToken(token: string, secret: string) {
+  const match = UNSUBSCRIBE_TOKEN.exec(token);
+  if (!match) return null;
+  const [, id, hash] = match;
+  return sameHash(hash, unsubscribeHash(id, secret)) ? id : null;
+}
+
+async function confirm(token: unknown) {
+  if (typeof token !== 'string' || !TOKEN_HEX.test(token)) return reply(400);
+  const hash = confirmationHash(token);
+  const { rows: [subscriber] } = await pool.query<{ unsubscribe_id: string; confirmation_token_hash: string }>(
+    'select unsubscribe_id, confirmation_token_hash from subscribers where confirmation_token_hash = $1', [hash],
+  );
+  if (!subscriber || !verifyConfirmationToken(token, subscriber.confirmation_token_hash)) return reply(400);
+  // Solo gana el primer POST y la comparación sigue siendo válida si se reemitió el enlace en paralelo.
+  const result = await pool.query(`
+    update subscribers set confirmed_at = now(), confirmation_token_hash = null, confirmation_expires_at = null
+    where unsubscribe_id = $1 and confirmation_token_hash = $2 and confirmed_at is null and confirmation_expires_at > now()
+  `, [subscriber.unsubscribe_id, hash]);
+  return reply(result.rowCount ? 200 : 400);
+}
+
+async function unsubscribe(token: unknown) {
+  if (typeof token !== 'string' || !UNSUBSCRIBE_TOKEN.test(token)) return reply(400);
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (!secret) return reply(503);
+  const id = verifyUnsubscribeToken(token, secret);
+  if (!id) return reply(400);
+  await pool.query('delete from subscribers where unsubscribe_id = $1', [id]);
+  return reply(200);
+}
+
+async function subscribe(data: { email?: unknown; consent?: unknown; website?: unknown }) {
+  if (data.website) return reply(200); // trampa para bots
+  const email = normalizeEmail(data.email);
+  if (data.consent !== true || !isEmail(email)) return reply(400);
+  const apiKey = process.env.RESEND_API_KEY, from = process.env.SENDER_EMAIL;
+  if (!apiKey || !from) return reply(503);
+
+  const token = confirmationToken();
+  const now = Date.now();
+  // Reservar el envío en una sola operación limita también las peticiones simultáneas.
+  const result = await pool.query(`
+    insert into subscribers (email, consented_at, consent_version, confirmation_token_hash, confirmation_expires_at, confirmation_sent_at)
+    values ($1, $4, $2, $3, $4::timestamptz + interval '48 hours', $4)
+    on conflict (email) do update set
+      consented_at = excluded.consented_at, consent_version = excluded.consent_version,
+      confirmation_token_hash = excluded.confirmation_token_hash, confirmation_expires_at = excluded.confirmation_expires_at,
+      confirmation_sent_at = excluded.confirmation_sent_at
+    where subscribers.confirmed_at is null
+      and (subscribers.confirmation_sent_at is null or subscribers.confirmation_sent_at <= $5)
+  `, [email, CONSENT_VERSION, confirmationHash(token), new Date(now), resendCutoff(now)]);
+  if (result.rowCount) {
+    const host = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL || event.domain;
+    const es = `https://${host}${href('es', 'boletin')}?t=${token}`;
+    const en = `https://${host}${href('en', 'boletin')}?t=${token}`;
+    try {
+      const { error } = await new Resend(apiKey).emails.send({
+        from: `${event.name} <${from}>`, to: email,
+        subject: `Confirma tu alta · Confirm your subscription · ${event.name}`,
+        text: `Confirma tu alta en el boletín de ${event.name}:\n${es}\nEl enlace caduca en 48 horas. Si no pediste el alta, ignora este correo.\n\nConfirm your subscription to the ${event.name} newsletter:\n${en}\nThe link expires in 48 hours. If you did not sign up, ignore this email.`,
+      });
+      if (error) console.error('newsletter: confirmation delivery failed');
+    } catch { console.error('newsletter: confirmation delivery failed'); }
+  }
+  return reply(200);
+}
 
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method !== 'POST') return reply(405);
-    // Solo desde nuestras propias páginas (los navegadores siempre envían Origin en un POST con fetch).
+    const url = new URL(request.url);
     const origin = request.headers.get('origin');
-    if (!origin || !URL.canParse(origin) || new URL(origin).host !== new URL(request.url).host) return reply(403);
+    if (!origin || !URL.canParse(origin) || new URL(origin).origin !== url.origin) return reply(403);
 
     const raw = await request.text();
-    if (raw.length > 2048) return reply(413);
-    let data: { email?: unknown; consent?: unknown; website?: unknown };
+    if (Buffer.byteLength(raw) > 2048) return reply(413);
+    let data: { email?: unknown; consent?: unknown; website?: unknown; token?: unknown };
     try { data = JSON.parse(raw); } catch { return reply(400); }
+    if (data === null || typeof data !== 'object' || Array.isArray(data)) return reply(400);
 
-    if (data.website) return reply(200); // trampa para bots: se finge éxito y no se guarda
-    const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
-    if (data.consent !== true || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400);
-
-    // Un correo repetido no se duplica ni cambia su fecha de alta.
-    const ok = await pool.query('insert into subscribers (email) values ($1) on conflict do nothing', [email]).then(() => true, () => false);
-    return ok ? reply(200) : reply(503); // nunca se registra el correo en logs
+    const path = url.pathname.replace(/\/+$/, '');
+    try {
+      if (path === '/api/subscribe/confirm') return await confirm(data.token);
+      if (path === '/api/subscribe/unsubscribe') return await unsubscribe(data.token);
+      if (path === '/api/subscribe') return await subscribe(data);
+      return reply(404);
+    } catch {
+      console.error('newsletter: database operation failed');
+      return reply(503);
+    }
   },
 };
