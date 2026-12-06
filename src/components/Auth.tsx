@@ -9,7 +9,7 @@ const t = {
   es: {
     login: 'Acceso', loginTitle: 'Entra en tu cuenta',
     loginIntro: 'Solo para personas invitadas. Te enviaremos un código a tu correo.',
-    email: 'Correo electrónico', send: 'Enviar código', code: 'Código de 6 cifras', enter: 'Entrar', other: 'Usar otro correo',
+    email: 'Correo electrónico', send: 'Enviar código', code: 'Código de 8 cifras', enter: 'Entrar', other: 'Usar otro correo',
     sent: 'Si tu correo tiene acceso, te hemos enviado un código. Caduca en 10 minutos.',
     wrong: 'El código no es correcto.', expired: 'El código ha caducado o has agotado los intentos. Pide otro.',
     tooMany: 'Demasiados intentos. Espera un minuto y vuelve a probar.', error: 'No se ha podido completar. Inténtalo de nuevo.',
@@ -20,12 +20,12 @@ const t = {
     roles: { attendee: 'Asistente', speaker: 'Ponente', staff: 'Organización', admin: 'Administración' } as Record<Role, string>,
     invites: 'Invitaciones', invite: 'Invitar', invited: 'Invitación guardada.', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
     active: 'Activa', inactive: 'Revocada', none: 'Todavía no hay invitaciones.', optional: 'Nombre (opcional)',
-    errors: { SELF: 'No puedes cambiar tu propio rol ni revocarte.', INVALID_EMAIL: 'El correo no es válido.', INVALID_ROLE: 'Elige un rol.', INVALID_NAME: 'El nombre es demasiado largo.' } as Record<string, string>,
+    errors: { SELF: 'No puedes cambiar tu propio rol ni revocarte.', INVALID_EMAIL: 'El correo no es válido.', INVALID_ROLE: 'Elige un rol.', INVALID_NAME: 'El nombre es demasiado largo.', ADMIN_ONLY: 'Solo la administración principal puede dar o quitar el rol de administración.', ADMIN_ENV: 'Esta persona es de la administración principal: su acceso no se revoca desde la web.' } as Record<string, string>,
   },
   en: {
     login: 'Sign in', loginTitle: 'Sign in to your account',
     loginIntro: 'For invited people only. We will email you a code.',
-    email: 'Email', send: 'Send code', code: '6-digit code', enter: 'Sign in', other: 'Use another email',
+    email: 'Email', send: 'Send code', code: '8-digit code', enter: 'Sign in', other: 'Use another email',
     sent: 'If your email has access, we have sent you a code. It expires in 10 minutes.',
     wrong: 'The code is not correct.', expired: 'The code has expired or you have used all attempts. Ask for a new one.',
     tooMany: 'Too many attempts. Wait a minute and try again.', error: 'Something went wrong. Please try again.',
@@ -36,7 +36,7 @@ const t = {
     roles: { attendee: 'Attendee', speaker: 'Speaker', staff: 'Staff', admin: 'Admin' } as Record<Role, string>,
     invites: 'Invitations', invite: 'Invite', invited: 'Invitation saved.', revoke: 'Revoke', revoked: 'Invitation revoked.', status: 'Status',
     active: 'Active', inactive: 'Revoked', none: 'No invitations yet.', optional: 'Name (optional)',
-    errors: { SELF: 'You cannot change your own role or revoke yourself.', INVALID_EMAIL: 'The email is not valid.', INVALID_ROLE: 'Choose a role.', INVALID_NAME: 'The name is too long.' } as Record<string, string>,
+    errors: { SELF: 'You cannot change your own role or revoke yourself.', INVALID_EMAIL: 'The email is not valid.', INVALID_ROLE: 'Choose a role.', INVALID_NAME: 'The name is too long.', ADMIN_ONLY: 'Only the main admins can grant or remove the admin role.', ADMIN_ENV: 'This person is a main admin: their access cannot be revoked from the website.' } as Record<string, string>,
   },
 };
 
@@ -92,7 +92,7 @@ export function Login({ locale }: { locale: Locale }) {
         <form onSubmit={e => run(e, verify)}>
           <label htmlFor="ac-otp">{p.code}</label>
           <div className="cs-sub-row">
-            <input id="ac-otp" name="otp" type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required autoComplete="one-time-code" autoFocus />
+            <input id="ac-otp" name="otp" type="text" inputMode="numeric" pattern="[0-9]{8}" maxLength={8} required autoComplete="one-time-code" autoFocus />
             <button type="submit" disabled={busy}>{p.enter}</button>
           </div>
           <button type="button" className="ac-link" onClick={() => { setEmail(null); setMsg(null); }}>{p.other}</button>

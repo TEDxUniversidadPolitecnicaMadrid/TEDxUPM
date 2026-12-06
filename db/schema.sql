@@ -18,6 +18,13 @@ create table if not exists invitations (
   revoked_at timestamptz
 );
 
+-- Códigos de acceso pedidos en la ventana de un día, solo de correos con acceso (tope en api/auth.ts). Correo como HMAC-SHA256, nunca en claro.
+create table if not exists otp_sends (
+  email_hash text primary key,
+  count integer not null default 1,
+  window_start timestamptz not null default now()
+);
+
 -- Boletín (lista de novedades). consented_at = fecha del consentimiento; un correo repetido no cambia nada. Correo normalizado.
 create table if not exists subscribers (
   email text primary key check (email = lower(trim(email)) and char_length(email) <= 254),

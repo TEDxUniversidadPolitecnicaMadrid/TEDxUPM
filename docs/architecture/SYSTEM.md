@@ -41,7 +41,7 @@ El idioma sale del primer segmento de la URL (`localeOf` en `src/data/event.ts`)
 
 ## Despliegue
 
-Vercel (`vercel.json`: framework vite, `cleanUrls`, `trailingSlash`). `main` es producción; cualquier otra rama subida genera un preview. Ver `docs/workflows/GIT_WORKFLOW.md`.
+Vercel (`vercel.json`: framework vite, `cleanUrls`, `trailingSlash`, cabeceras de seguridad con CSP en `Report-Only`). `main` es producción; cualquier otra rama subida genera un preview. Ver `docs/workflows/GIT_WORKFLOW.md`.
 
 ## Dependencias
 
@@ -51,10 +51,10 @@ Producción: `react`, `react-dom`, `@fontsource/inter` (pesos 400–700), `three
 
 Funciones de Vercel en `api/` (firma `fetch`), desplegadas con la web en el único proyecto `tedxupm`. Base de datos: Postgres en Neon. Correo: Resend (remitente en el dominio del evento). Los archivos con guion bajo (`api/_roles.ts`) no se publican como función.
 
-- `api/auth.ts`: Better Auth 1.7 + `emailOTP` (código de 6 cifras, 10 min, 3 intentos, con hash). Solo expone 4 rutas suyas (get-session, sign-out, enviar código, entrar) más las propias `/api/auth/me` (GET, PATCH nombre, DELETE cuenta) y `/api/auth/invitations` (solo admin). `vercel.json` reescribe `/api/auth/*` a esta función.
+- `api/auth.ts`: Better Auth 1.7 + `emailOTP` (código de 8 cifras, 10 min, 3 intentos, con hash; tope de 30 al día por correo con acceso en `otp_sends`). Solo expone 3 rutas suyas (sign-out, enviar código, entrar) más las propias `/api/auth/me` (GET, PATCH nombre, DELETE cuenta) y `/api/auth/invitations` (solo admin). `vercel.json` reescribe `/api/auth/*` a esta función.
 - `api/_roles.ts`: roles `attendee | speaker | staff | admin`. `ADMIN_EMAILS` manda sobre la invitación activa; sin ninguna de las dos, no hay acceso. Pruebas en `api/_roles.test.ts`.
 - `api/subscribe.ts`: alta en el boletín (tabla `subscribers`).
-- `db/schema.sql`: tablas de Better Auth, `invitations` y `subscribers`. Se aplica con `npm run db:migrate` (repetible).
+- `db/schema.sql`: tablas de Better Auth, `invitations`, `otp_sends` (tope de códigos por correo) y `subscribers`. Se aplica con `npm run db:migrate` (repetible).
 
 Defensas y datos personales: `docs/security/SECURITY_POLICY.md`.
 
