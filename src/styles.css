@@ -302,9 +302,13 @@ a.wf-card:focus-visible .wf-photo>*{scale:1.06}
 /* Acceso y cuenta (/login, /cuenta). Reutiliza .cs-sub (formulario y botón sólido) y el botón subrayado de .cs-venue. */
 .ac>.cs-sub{flex:1;border-top:0}
 .ac h1{font-size:clamp(30px,3.4vw,48px);font-weight:600;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
-.ac label{font-size:14px;color:var(--muted)}
-.ac .cs-sub input:not([type=email]),.ac select{flex:1 1 240px;min-height:48px;padding:0 14px;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:0}
-.ac .cs-sub input:focus-visible,.ac select:focus-visible,.ac-privacy summary:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.ac label,.ac legend{font-size:14px;color:var(--muted)}
+.ac .cs-sub input:not([type=email],[type=checkbox]),.ac select,.ac textarea{flex:1 1 240px;min-height:48px;padding:0 14px;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:0}
+.ac textarea{padding-block:12px;resize:vertical}
+.ac .cs-sub input:focus-visible,.ac select:focus-visible,.ac textarea:focus-visible,.ac-privacy summary:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+/* Ficha del directorio: casillas con objetivo táctil de 44px */
+.ac .cs-sub-consent{min-height:44px;align-items:center;color:var(--fg)}.ac .cs-sub-consent input{margin-top:0}
+.ac legend{margin-bottom:6px}.ac-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:16px}
 .ac-intro{font-size:16px;color:var(--muted);max-width:46ch}
 .ac .ac-link{justify-self:start;min-height:44px;padding-inline:8px;margin-inline:-8px;font-family:inherit;color:var(--fg);background:linear-gradient(var(--red),var(--red)) 0 100%/100% 2px no-repeat;border:0;cursor:pointer}
 .ac .ac-link:hover,.ac .ac-link:focus-visible{background-size:100% 100%;color:#fff;outline:2px solid var(--red);outline-offset:2px}
