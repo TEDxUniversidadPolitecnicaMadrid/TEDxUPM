@@ -43,8 +43,17 @@ export const INTERESTS = {
   impact: { es: 'Impacto social', en: 'Social impact' },
 } satisfies Record<string, Record<Locale, string>>;
 
+// Etiqueta visible de la ficha (no da permisos). Cuál puede elegir cada rol: api/_directory.ts (roleLabelsFor).
+export const ROLE_LABELS = {
+  attendee: { es: 'Asistente', en: 'Attendee' },
+  speaker: { es: 'Ponente', en: 'Speaker' },
+  volunteer: { es: 'Voluntariado', en: 'Volunteer' },
+  organizer: { es: 'Organización', en: 'Organizing team' },
+} satisfies Record<string, Record<Locale, string>>;
+
 export type School = keyof typeof SCHOOLS;
 export type Interest = keyof typeof INTERESTS;
+export type RoleLabel = keyof typeof ROLE_LABELS;
 
 // Lo que la persona edita en «Mi cuenta». `visible` empieza en false (opt-in).
 export type ProfileInput = {
@@ -55,7 +64,7 @@ export type ProfileInput = {
   interests: Interest[]; // 1–5, sin repetir
   company: string | null; // ≤ 100
   bio: string | null; // ≤ 500
-  roleLabel: string | null; // etiqueta visible opcional (≤ 40); no da permisos
+  roleLabel: RoleLabel | null; // etiqueta visible opcional de ROLE_LABELS, según el rol; no da permisos
   talkSlug: string | null; // solo ponentes; slug de `speakers` en src/data/final.ts
 };
 

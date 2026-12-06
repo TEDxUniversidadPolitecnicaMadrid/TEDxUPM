@@ -11,12 +11,18 @@ export function resolveRole(email: string, adminEmailsEnv: string | undefined, i
   return admins.includes(normalizeEmail(email)) ? 'admin' : invitationRole;
 }
 
-// Errores al invitar o revocar. Nadie se cambia el rol ni se revoca a sí mismo.
-export function invitationError(selfEmail: string, input: { email: string; role?: unknown; name?: unknown }, action: 'invite' | 'revoke') {
+// Errores al invitar o revocar. Nadie se cambia el rol ni se revoca a sí mismo. A quien está en ADMIN_EMAILS no se le
+// revoca desde la web (su acceso no depende de la invitación): se quita de la variable.
+export function invitationError(selfEmail: string, input: { email: string; role?: unknown; name?: unknown }, action: 'invite' | 'revoke', adminEmailsEnv?: string) {
   if (!isEmail(input.email)) return 'INVALID_EMAIL';
   if (input.email === normalizeEmail(selfEmail)) return 'SELF';
-  if (action === 'revoke') return null;
+  if (action === 'revoke') return resolveRole(input.email, adminEmailsEnv, null) ? 'ADMIN_ENV' : null;
   if (!ROLES.includes(input.role as Role)) return 'INVALID_ROLE';
   if (input.name !== undefined && (typeof input.name !== 'string' || input.name.trim().length > 100)) return 'INVALID_NAME';
   return null;
 }
+
+// Dar o quitar el rol admin (invitar como admin, revocar o rebajar una invitación admin) solo lo hace quien está en ADMIN_EMAILS:
+// un admin invitado no puede crear más admins ni echar a otros.
+export const canManageRoles = (selfEmail: string, adminEmailsEnv: string | undefined, ...roles: unknown[]) =>
+  !roles.includes('admin') || resolveRole(selfEmail, adminEmailsEnv, null) === 'admin';
