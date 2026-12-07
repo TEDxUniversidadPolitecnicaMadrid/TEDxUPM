@@ -1,8 +1,8 @@
 # TEDxUniversidad Politecnica Madrid · web
 
-Web del evento TEDx de la UPM (26/02/2027, ETSII, Madrid). Hoy, fase 1: una única página pública «coming soon» (contador, X animada, llamadas a empresas y ponentes). El backend (entradas, QR, directorio, acreditaciones) está planificado en `docs/prds/`, todavía no existe.
+Web del evento TEDx de la UPM (26/02/2027, ETSII, Madrid). Hoy, fase 1: una página pública «coming soon» (contador, X animada, llamadas a empresas y ponentes), la web nueva sin enlazar en `/preview` y login con cuenta. Backend en `api/` (Vercel Functions + Neon + Better Auth + Resend): boletín, login y roles. Entradas, QR, directorio y acreditaciones están planificados en `docs/prds/`.
 
-Stack real: Vite 6 + React 19 + TypeScript (strict) + Tailwind v4 (solo el reset) + CSS propio. Prerender SSR propio (`scripts/prerender.mjs`). Despliegue en Vercel. No hay tests, linter ni CI: las únicas comprobaciones automáticas son `npm run typecheck` y `npm run build`.
+Stack real: Vite 6 + React 19 + TypeScript (strict) + Tailwind v4 (solo el reset) + CSS propio. Prerender SSR propio (`scripts/prerender.mjs`). Despliegue en Vercel (un solo proyecto, `tedxupm`). Sin linter ni CI: las comprobaciones son `npm run typecheck`, `npm test` (vitest, reglas de roles) y `npm run build`.
 
 ## Directorios
 
@@ -10,6 +10,7 @@ Stack real: Vite 6 + React 19 + TypeScript (strict) + Tailwind v4 (solo el reset
 |---|---|
 | `src/App.tsx`, `src/components/ComingSoon.tsx` | La web pública |
 | `src/data/event.ts` | Datos del evento (nombre, fecha, enlaces). Fuente única |
+| `api/`, `db/schema.sql` | Backend: login, roles, boletín. Esquema de Neon |
 | `src/styles.css` | Estilos globales + bloque `.cs-*` de la coming soon |
 | `src/legacy/` | Web anterior de Jorge. Código muerto, fuera del build. No tocar, no importar |
 | `scripts/prerender.mjs` | Genera `dist/es/` y `dist/en/` |
@@ -51,7 +52,7 @@ Stack real: Vite 6 + React 19 + TypeScript (strict) + Tailwind v4 (solo el reset
 ## Antes y después de cambiar código
 
 Antes: entiende la tarea, lee los archivos implicados, traza el flujo completo, identifica efectos secundarios.
-Después: revisa tu diff, `npm run typecheck`, `npm run build`, mira la página en escritorio (1440) y móvil (390), actualiza la documentación si cambió algo de lo que describe.
+Después: revisa tu diff, `npm run typecheck`, `npm test`, `npm run build`, mira la página en escritorio (1440) y móvil (390), actualiza la documentación si cambió algo de lo que describe.
 
 ## Informe final de cada tarea
 

@@ -16,7 +16,27 @@ subtitle: Opt-in · escuela UPM + intereses
 
 ## Qué es
 
-El perfil del asistente tiene escuela (lista cerrada de centros de la UPM), intereses (lista cerrada), ocupación, y opcionalmente empresa, bio y avatar. El directorio es opt-in y recíproco: para ver a los demás hay que estar dentro. Devuelve solo los campos públicos de quien ha dado su consentimiento. El grafo agrupa por escuela y conecta por intereses, adaptado de `connection-graph.tsx` de HackSpain. Diseño: `docs/superpowers/specs/2026-11-28-backend-design.md`.
+Un único directorio para asistentes, ponentes, voluntariado y organización. Todos tienen la misma ficha, con nombre, escuela o afiliación, ocupación e intereses. Empresa, bio y avatar son opcionales. Se eligen la escuela de la UPM y los intereses de listas cerradas. Para quienes vienen de fuera, el perfil puede indicar otra afiliación.
+
+La participación es voluntaria y recíproca. La opción de aparecer en el directorio empieza desactivada. Quien la activa puede consultar las fichas de las demás personas que también la han activado y retirarse desde **Mi cuenta**. El directorio solo devuelve los campos de la ficha compartida. La etiqueta visible del rol es opcional y se gestiona de forma independiente de los permisos de la cuenta.
+
+## Cómo encaja cada perfil
+
+| Perfil | Presencia en el directorio |
+|---|---|
+| Asistente | Su escuela e intereses permiten descubrir a compañeros de su centro y de otras escuelas. La ocupación da contexto al abrir la ficha. |
+| Ponente | La ficha puede enlazar a su charla confirmada. La agenda enlaza de vuelta a la ficha cuando la persona participa en el directorio. |
+| Voluntariado | Usa la misma ficha y puede mostrar su rol. Aparece en el mapa por su escuela e intereses, como cualquier participante. |
+| Organización | Cada integrante puede compartir su ficha y mostrar su función. Las consultas sobre el evento tienen un acceso común a **Ayuda del evento**. |
+
+## Primera versión
+
+- Ficha editable desde **Mi cuenta**, con control para entrar y salir del directorio.
+- Lista consultable por escuela e interés, pensada para usar también desde el móvil.
+- Mapa que agrupa por escuela y dibuja las afinidades al seleccionar a una persona. La ficha y las conexiones permiten ver qué intereses comparte con los demás. La referencia es el [grafo de HackSpain](https://github.com/HackSpain/hackspain26/blob/master/apps/app/src/components/participant-directory/connection-graph.tsx).
+- Enlace entre la ficha y la charla en la agenda para ponentes confirmados que compartan su perfil.
+
+El [borrador de backend (histórico, pensado para Convex)](../superpowers/specs/2026-11-28-backend-design.md#perfil-directorio-y-grafo) recoge el diseño inicial del perfil y del grafo.
 
 ## Por qué depende de WP-05
 
@@ -30,4 +50,4 @@ Los perfiles son de quienes tienen entrada o invitación.
 
 ## Estado
 
-Esqueleto sin especificar. Pasa por la fase "fill" antes de construir.
+El planteamiento del directorio y su primera versión están recogidos arriba. Queda detallar las tareas de implementación en la fase «fill».

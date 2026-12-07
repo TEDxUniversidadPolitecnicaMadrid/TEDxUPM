@@ -1,6 +1,6 @@
 # TEDxUniversidad Politecnica Madrid · web
 
-Web del evento (26 de febrero de 2027, ETSII, Madrid). Hoy publica una página «coming soon» en español e inglés.
+Web del evento (26 de febrero de 2027, ETSII, Madrid). Hoy publica una página «coming soon» en español e inglés, con boletín y login (backend en `api/`, ver [`docs/architecture/SYSTEM.md`](docs/architecture/SYSTEM.md)).
 
 ## Arrancar
 
@@ -13,6 +13,7 @@ npm run dev        # http://127.0.0.1:5173/es/
 
 ```sh
 npm run typecheck
+npm test           # vitest
 npm run build      # dist/ con /es/ y /en/ prerenderizadas
 npm run preview
 ```
