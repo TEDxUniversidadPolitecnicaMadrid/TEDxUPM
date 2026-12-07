@@ -1,5 +1,7 @@
 # Auditoría completa 2026-11-30 · plan de arreglos y traspaso
 
+> Histórico en lo técnico: `app/` (Convex + Next.js) se retiró ese mismo día y el proyecto de Vercel único es `tedxupm`. Siguen abiertas las decisiones del equipo D1–D3.
+
 > Para quien continúe (Claude, Cursor…): reglas en `CLAUDE.md` (nunca `Co-Authored-By`/`Claude-Session`, nunca `.env*`, mínimo código, push/merge con visto bueno humano). Marca `[x]` y añade una línea en «Registro» al terminar cada punto.
 
 **Contexto:** el repo pasó a la organización pública `TEDxUniversidadPolitecnicaMadrid/TEDxUPM`. Abril fusionó la web nueva (`/:lang/preview/`, fichas de ponentes) hasta `main` (ace7a42). Rama de trabajo local: `fix/vercel-build` (sobre `origin/dev`): `app/vercel.json` (convex deploy antes del build) + `.gitignore`/guías Convex de `app/`.

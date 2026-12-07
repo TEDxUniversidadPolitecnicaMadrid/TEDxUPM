@@ -24,7 +24,7 @@ subtitle: Bloquea abrir la venta
 - **Logs:** sin datos personales.
 - **Política de privacidad:** publicada, con el plazo de conservación.
 
-Diseño: `docs/superpowers/specs/2026-11-28-backend-design.md`.
+Diseño (histórico, pensado para Convex): `docs/superpowers/specs/2026-11-28-backend-design.md`.
 
 ## Por qué es externo
 

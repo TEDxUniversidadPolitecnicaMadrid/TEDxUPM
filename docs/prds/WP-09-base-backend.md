@@ -9,14 +9,14 @@ external: false
 tasks_done: 5
 tasks_total: 5
 issue: null
-subtitle: app/ Next.js + Convex
+subtitle: api/ (Vercel Functions) + Neon Postgres
 ---
 
 # WP-09 — Base del backend
 
 ## Qué es
 
-La carpeta `app/` con Next.js y Convex funcionando, con el segundo proyecto de Vercel, los entornos de desarrollo, preview y producción (Convex en la UE), el esquema inicial, la gestión de secretos y las pruebas con `convex-test` + `vitest`. La web pública no se toca. Diseño: `docs/superpowers/specs/2026-11-28-backend-design.md`.
+Funciones de Vercel en `api/`, en el mismo proyecto que la web (`tedxupm`), con Postgres en Neon (`DATABASE_URL` en todos los entornos). Esquema en `db/schema.sql`, aplicado con `npm run db:migrate` (repetible). Pruebas con `vitest` (`npm test`). Secretos solo en Vercel. Detalle: `docs/architecture/SYSTEM.md`.
 
 ## Por qué es raíz
 
@@ -29,4 +29,4 @@ Todo lo demás del backend vive aquí.
 
 ## Estado
 
-Esqueleto sin especificar. Pasa por la fase "fill" antes de construir.
+Hecho y en producción (2026-12-05). Sustituye al primer intento con Convex + Next.js en `app/`, retirado el 2026-11-30.

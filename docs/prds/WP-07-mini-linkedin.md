@@ -36,7 +36,7 @@ La participación es voluntaria y recíproca. La opción de aparecer en el direc
 - Mapa que agrupa por escuela y dibuja las afinidades al seleccionar a una persona. La ficha y las conexiones permiten ver qué intereses comparte con los demás. La referencia es el [grafo de HackSpain](https://github.com/HackSpain/hackspain26/blob/master/apps/app/src/components/participant-directory/connection-graph.tsx).
 - Enlace entre la ficha y la charla en la agenda para ponentes confirmados que compartan su perfil.
 
-El [borrador de backend](../superpowers/specs/2026-11-28-backend-design.md#perfil-directorio-y-grafo) recoge el diseño inicial del perfil y del grafo.
+El [borrador de backend (histórico, pensado para Convex)](../superpowers/specs/2026-11-28-backend-design.md#perfil-directorio-y-grafo) recoge el diseño inicial del perfil y del grafo.
 
 ## Por qué depende de WP-05
 

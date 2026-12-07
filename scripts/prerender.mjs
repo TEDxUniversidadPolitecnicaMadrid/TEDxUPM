@@ -11,14 +11,20 @@ const pages = {
 };
 pages['login/'] = { title: 'Acceso', es: 'Acceso a tu cuenta de TEDxUniversidad Politécnica Madrid.', en: 'Sign in to your TEDxUniversidad Politécnica Madrid account.' };
 pages['cuenta/'] = { title: 'Cuenta', es: 'Tu cuenta de TEDxUniversidad Politécnica Madrid.', en: 'Your TEDxUniversidad Politécnica Madrid account.' };
+pages['boletin/'] = { title: { es: 'Boletín', en: 'Newsletter' }, es: 'Confirma tu suscripción al boletín o date de baja.', en: 'Confirm your newsletter subscription or unsubscribe.' };
+pages['privacidad/'] = { title: { es: 'Privacidad', en: 'Privacy' }, es: 'Cómo tratamos los datos de acceso y del boletín.', en: 'How we process event account and newsletter data.' };
+pages['directorio/'] = { title: { es: 'Directorio de participantes', en: 'Participant directory' }, es: 'Directorio de participantes por escuela e intereses.', en: 'Participant directory by school and interests.' };
 pages['preview/'] = { title: 'Preview', es: 'TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.', en: 'TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.' };
 for (const s of speakers) if (s.slug) pages[`preview/ponentes/${s.slug}/`] = { title: s.name, es: `${s.name}, ponente de TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.`, en: `${s.name}, speaker at TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.` };
-const html = (locale, page) => template
-  .replace('lang="es"', `lang="${locale}"`)
-  .replace(/<title>.*?<\/title>/, `<title>TEDxUniversidad Politécnica Madrid · ${pages[page].title}</title>`)
-  .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${pages[page][locale]}" />`)
-  .replace('<!--app-html-->', render(`/${locale}/${page}`))
-  .replace('</head>', `<link rel="canonical" href="${origin}/${locale}/${page}" /><link rel="alternate" hreflang="es" href="${origin}/es/${page}" /><link rel="alternate" hreflang="en" href="${origin}/en/${page}" /><meta name="robots" content="noindex,nofollow" /><meta property="og:title" content="TEDxUniversidad Politécnica Madrid · ${pages[page].title}" /><meta property="og:description" content="${pages[page][locale]}" /><meta property="og:type" content="website" /><meta property="og:url" content="${origin}/${locale}/${page}" /></head>`);
+const html = (locale, page) => {
+  const title = typeof pages[page].title === 'string' ? pages[page].title : pages[page].title[locale];
+  return template
+    .replace('lang="es"', `lang="${locale}"`)
+    .replace(/<title>.*?<\/title>/, `<title>TEDxUniversidad Politécnica Madrid · ${title}</title>`)
+    .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${pages[page][locale]}" />`)
+    .replace('<!--app-html-->', render(`/${locale}/${page}`))
+    .replace('</head>', `<link rel="canonical" href="${origin}/${locale}/${page}" /><link rel="alternate" hreflang="es" href="${origin}/es/${page}" /><link rel="alternate" hreflang="en" href="${origin}/en/${page}" /><meta name="robots" content="noindex,nofollow" /><meta property="og:title" content="TEDxUniversidad Politécnica Madrid · ${title}" /><meta property="og:description" content="${pages[page][locale]}" /><meta property="og:type" content="website" /><meta property="og:url" content="${origin}/${locale}/${page}" /></head>`);
+};
 
 for (const locale of ['es', 'en']) {
   for (const page of Object.keys(pages)) {

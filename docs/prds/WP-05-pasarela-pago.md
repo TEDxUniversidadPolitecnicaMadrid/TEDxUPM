@@ -26,7 +26,7 @@ La venta de entradas con una pasarela de pago externa. **El proveedor no está d
 - **Invitaciones:** ponentes, voluntarios y organización entran sin pagar.
 - **Claves:** con los permisos mínimos, y las de prueba nunca en producción.
 
-Diseño: `docs/superpowers/specs/2026-11-28-backend-design.md`.
+Diseño (histórico, pensado para Convex): `docs/superpowers/specs/2026-11-28-backend-design.md`.
 
 ## Por qué es externo
 

@@ -16,7 +16,7 @@ subtitle: Imágenes, reacciones, comentarios, menciones
 
 ## Qué es
 
-Posts de hasta 500 caracteres con una imagen opcional (tipo y tamaño comprobados en el servidor), reacciones con emojis fijos, comentarios y @menciones (el autocompletado solo ofrece a quien está en el directorio). Se publica solo durante la ventana del evento y hay límite de ritmo por usuario. Cada uno borra lo suyo y los admin borran cualquier cosa. De cada autor solo se muestran el nombre y el avatar. Se basa en `feed.ts` y `feedSocial.ts` de HackSpain. Diseño: `docs/superpowers/specs/2026-11-28-backend-design.md`.
+Posts de hasta 500 caracteres con una imagen opcional (tipo y tamaño comprobados en el servidor), reacciones con emojis fijos, comentarios y @menciones (el autocompletado solo ofrece a quien está en el directorio). Se publica solo durante la ventana del evento y hay límite de ritmo por usuario. Cada uno borra lo suyo y los admin borran cualquier cosa. De cada autor solo se muestran el nombre y el avatar. Se basa en `feed.ts` y `feedSocial.ts` de HackSpain. Diseño (histórico, pensado para Convex): `docs/superpowers/specs/2026-11-28-backend-design.md`.
 
 ## Por qué depende de WP-10
 

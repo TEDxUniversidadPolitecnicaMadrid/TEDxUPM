@@ -16,7 +16,7 @@ subtitle: Tiene que funcionar el día del evento sí o sí
 
 ## Qué es
 
-Cada pase tiene un token aleatorio de 128 bits, que es lo que lleva el QR, y llega por email como imagen para que funcione sin cobertura. El escaneo (staff) devuelve `checked_in`, `already_checked_in`, `revoked` o `not_found`, y el pase es de un solo uso. Incluye la búsqueda manual de respaldo, deshacer el check-in (admin) y un CSV de respaldo la víspera. Se basa en `passes.ts` de HackSpain. Diseño: `docs/superpowers/specs/2026-11-28-backend-design.md`.
+Cada pase tiene un token aleatorio de 128 bits, que es lo que lleva el QR, y llega por email como imagen para que funcione sin cobertura. El escaneo (staff) devuelve `checked_in`, `already_checked_in`, `revoked` o `not_found`, y el pase es de un solo uso. Incluye la búsqueda manual de respaldo, deshacer el check-in (admin) y un CSV de respaldo la víspera. Se basa en `passes.ts` de HackSpain. Diseño (histórico, pensado para Convex): `docs/superpowers/specs/2026-11-28-backend-design.md`.
 
 ## Por qué depende de WP-05
 

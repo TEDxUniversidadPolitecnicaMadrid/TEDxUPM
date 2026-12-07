@@ -24,9 +24,9 @@ const t = {
     // Ponentes: la propuesta de charla llega por correo.
     subscribe: {
       label: 'Novedades', title: 'Avisadme de las novedades', email: 'Correo electrónico', send: 'Apuntarme',
-      consent: 'Acepto recibir novedades de TEDxUniversidad Politécnica Madrid.',
-      privacy: `Responsable: TEDxUniversidad Politécnica Madrid. Finalidad: avisarte de entradas, ponentes y novedades del evento. Conservación: hasta que pidas la baja. Acceso, rectificación y supresión en ${event.email}.`,
-      done: 'Listo. Te avisaremos.', error: `No se ha podido guardar. Inténtalo de nuevo o escribe a ${event.email}.`,
+      consent: `Acepto recibir novedades de ${event.name}.`,
+      privacy: `${event.name} usa tu correo para enviarte el enlace de confirmación y las novedades del evento. Puedes darte de baja en cualquier momento.`, policy: 'Política de privacidad',
+      done: 'Si tienes que confirmar el alta, revisa tu correo para encontrar el enlace.', error: `No se ha podido guardar. Inténtalo de nuevo o escribe a ${event.email}.`,
     },
     calls: [
       {
@@ -62,9 +62,9 @@ const t = {
     },
     subscribe: {
       label: 'Updates', title: 'Keep me posted', email: 'Email address', send: 'Sign me up',
-      consent: 'I agree to receive updates from TEDxUniversidad Politécnica Madrid.',
-      privacy: `Controller: TEDxUniversidad Politécnica Madrid. Purpose: telling you about tickets, speakers and event news. Retention: until you ask to unsubscribe. Access, rectification and erasure at ${event.email}.`,
-      done: "Done. We'll let you know.", error: `We couldn't save it. Try again or write to ${event.email}.`,
+      consent: `I agree to receive updates from ${event.name}.`,
+      privacy: `${event.name} uses your email address to send a confirmation link and event updates. You can unsubscribe at any time.`, policy: 'Privacy policy',
+      done: 'If you still need to confirm your subscription, check your inbox for the link.', error: `We couldn't save it. Try again or write to ${event.email}.`,
     },
     calls: [
       {
@@ -95,7 +95,7 @@ export function remaining(ms: number) {
   return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
 }
 
-// Alta en la lista de novedades: POST /api/subscribe (guarda el correo; el envío con Resend llegará más adelante).
+// El alta queda pendiente hasta que la persona confirma desde su correo.
 export function Subscribe({ locale }: { locale: Locale }) {
   const p = t[locale].subscribe;
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
@@ -104,7 +104,7 @@ export function Subscribe({ locale }: { locale: Locale }) {
     const f = new FormData(e.currentTarget);
     setState('sending');
     try {
-      const r = await fetch('/api/subscribe', {
+      const r = await fetch('/api/subscribe/', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: f.get('email'), consent: f.get('consent') === 'on', website: f.get('website') }),
       });
@@ -123,7 +123,7 @@ export function Subscribe({ locale }: { locale: Locale }) {
         </div>
         <label className="cs-sub-consent"><input name="consent" type="checkbox" required /> <span>{p.consent}</span></label>
         <input className="cs-sub-hp" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-        <p className="cs-sub-privacy">{p.privacy}</p>
+        <p className="cs-sub-privacy">{p.privacy} <a className="cs-policy-link" href={href(locale, 'privacidad')}>{p.policy}</a></p>
         {state === 'error' && <p role="alert" className="cs-sub-msg">{p.error}</p>}
       </form>}
   </section>;
