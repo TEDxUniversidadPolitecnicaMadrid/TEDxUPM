@@ -1,4 +1,4 @@
-# TEDxUniversidad Politecnica Madrid · web
+# TEDxUniversidad Politécnica Madrid · web
 
 Web del evento (26 de febrero de 2027, ETSII, Madrid). Hoy publica una página «coming soon» en español e inglés, con boletín y login (backend en `api/`, ver [`docs/architecture/SYSTEM.md`](docs/architecture/SYSTEM.md)).
 

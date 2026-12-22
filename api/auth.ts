@@ -7,6 +7,7 @@ import { emailOTP } from 'better-auth/plugins/email-otp';
 import { Pool } from '@neondatabase/serverless';
 import { Resend } from 'resend';
 import { event } from '../src/data/event.js';
+import { hasContact } from './_directory.js';
 import { canManageRoles, invitationError, isEmail, normalizeEmail, resolveRole, type Role } from './_roles.js';
 
 // ponytail: un Pool global por instancia; si Neon se queda sin conexiones, cerrar el pool por petición o usar attachDatabasePool.
@@ -109,7 +110,7 @@ async function me(request: Request) {
   if (request.method === 'GET') return reply(200, user);
   if (request.method === 'PATCH') {
     const data = await readJson(request), name = typeof data?.name === 'string' ? data.name.trim() : null;
-    if (name === null || name.length > 100) return reply(400);
+    if (name === null || name.length > 100 || hasContact(name)) return reply(400);
     await query('update "user" set name = $1, "updatedAt" = now() where id = $2', [name, user.id]);
     return reply(200, { ...user, name });
   }
