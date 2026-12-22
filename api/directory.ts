@@ -2,7 +2,7 @@
 // vercel.json reescribe /api/directory/* a esta función. Nunca se devuelven ni se registran correos.
 import type { RoleLabel } from '../src/data/directory.js';
 import { currentUser, query, reply } from './auth.js';
-import { clean, profileError, roleLabelsFor } from './_directory.js';
+import { clean, hasContact, profileError, roleLabelsFor } from './_directory.js';
 import { resolveRole, type Role } from './_roles.js';
 
 // Campos de la ficha con los nombres del contrato. Ninguno existe en "user" ni en invitations: no hace falta prefijo.
@@ -24,7 +24,7 @@ async function me(request: Request, user: { id: string; name: string; role: Role
   try { data = JSON.parse(raw); } catch { return reply(400); }
   if (!data || typeof data !== 'object') return reply(400);
   const d = data as Record<string, unknown>;
-  const error = profileError(d, user.role) ?? (d.visible === true && !user.name.trim() ? 'name' : null); // sin nombre no se aparece
+  const error = profileError(d, user.role) ?? (d.visible === true && (!user.name.trim() || hasContact(user.name)) ? 'name' : null); // sin un nombre válido no se aparece
   if (error) return reply(400, { error });
   const rows = await query(`insert into profiles (user_id, visible, school, affiliation, occupation, interests, company, bio, role_label, talk_slug)
     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
@@ -54,7 +54,7 @@ async function list(userId: string) {
     return role ? [{ ...person, roleLabel: person.roleLabel && roleLabelsFor(role).includes(person.roleLabel) ? person.roleLabel : null,
       talkSlug: role === 'speaker' ? person.talkSlug : null }] : [];
   });
-  return reply(200, { people });
+  return reply(200, { me: userId, people }); // me: su propia ficha, que ya va en la lista
 }
 
 export default {

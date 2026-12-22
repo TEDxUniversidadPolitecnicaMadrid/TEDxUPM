@@ -18,25 +18,25 @@ const t = {
     tooMany: 'Demasiados intentos. Espera un minuto y vuelve a probar.', error: 'No se ha podido completar. Inténtalo de nuevo.',
     privacy: 'Política de privacidad', privacyLink: 'Leer la política completa',
     privacyText: `${event.name} usa tu correo y, si consta, tu nombre para darte acceso a tu cuenta. La sesión registra tu IP y los datos de tu navegador. Usamos la IP para limitar intentos. Puedes ejercer tus derechos en ${event.email}.`,
-    account: 'Cuenta', loading: 'Cargando…', role: 'Rol', name: 'Nombre', save: 'Guardar', saved: 'Guardado.',
+    account: 'Cuenta', loading: 'Cargando…', role: 'Rol', name: 'Nombre', save: 'Guardar', saved: 'Guardado.', badName: 'El nombre no puede llevar enlaces, correos ni teléfonos.',
     signOut: 'Cerrar sesión', remove: 'Borrar mi cuenta', confirmRemove: '¿Borrar tu cuenta y tus datos? No se puede deshacer.',
     roles: { attendee: 'Asistente', speaker: 'Ponente', staff: 'Organización', admin: 'Administración' } as Record<Role, string>,
     invites: 'Invitaciones', invite: 'Invitar', invited: 'Invitación guardada.', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
     active: 'Activa', inactive: 'Revocada', none: 'Todavía no hay invitaciones.', optional: 'Nombre (opcional)',
     errors: { SELF: 'No puedes cambiar tu propio rol ni revocarte.', INVALID_EMAIL: 'El correo no es válido.', INVALID_ROLE: 'Elige un rol.', INVALID_NAME: 'El nombre es demasiado largo.', ADMIN_ONLY: 'Solo la administración principal puede dar o quitar el rol de administración.', ADMIN_ENV: 'Esta persona es de la administración principal: su acceso no se revoca desde la web.' } as Record<string, string>,
     dir: 'Ficha del directorio', goDir: 'Ver el directorio',
-    dirIntro: 'Sirve para que otras personas del evento te conozcan. Muestra tu nombre y lo que rellenes aquí, nunca tu correo. Se guarda hasta que borres tu ficha o tu cuenta y, como mucho, un mes después del evento. No pongas datos sensibles (salud, ideología, religión…) en el texto sobre ti.',
+    dirIntro: 'Sirve para que otras personas del evento te conozcan. Muestra tu nombre y lo que rellenes aquí, nunca tu correo. Se guarda hasta que borres tu ficha o tu cuenta y, como mucho, un mes después del evento. No pongas datos sensibles (salud, ideología, religión…) en el texto sobre ti. No se admiten enlaces, correos ni teléfonos.',
     visible: 'Aparecer en el directorio',
     visibleHint: 'Al activarlo, das tu consentimiento para que vean tu ficha las demás personas que aparecen, y tú puedes ver las suyas. Puedes retirarlo cuando quieras desactivando esta opción.',
     school: 'Escuela o afiliación', choose: 'Elige una opción', affiliation: 'Universidad, empresa u organización',
-    occupation: 'Ocupación (p. ej. «Estudiante de 3.º de Industriales»)', interests: 'Intereses (de 1 a 5)', company: 'Empresa (opcional)',
+    occupation: 'Ocupación (p. ej. «Estudiante de 3.º de Industriales»)', interests: 'Intereses', chosen: (n: number) => `${n} de 5 elegidos`, company: 'Empresa (opcional)',
     bio: 'Sobre ti (opcional, 500 caracteres)', roleLabel: 'Función que quieres mostrar (opcional)', noLabel: 'Ninguna',
     talk: 'Tu charla', noTalk: 'Sin enlazar',
     removeProfile: 'Borrar mi ficha', confirmRemoveProfile: '¿Borrar tu ficha? Saldrás del directorio y se borrarán estos datos.', removedProfile: 'Ficha borrada.',
     dirErrors: {
-      name: 'Escribe tu nombre arriba y guárdalo antes de aparecer en el directorio.', school: 'Elige una escuela o «Otra afiliación».',
-      affiliation: 'Indica tu universidad, empresa u organización (una línea, 100 caracteres como mucho).', occupation: 'Indica tu ocupación (una línea, 100 caracteres como mucho).',
-      interests: 'Elige entre 1 y 5 intereses.', company: 'La empresa tiene que ser una línea de 100 caracteres como mucho.', bio: 'El texto sobre ti es demasiado largo o tiene caracteres no válidos.',
+      name: 'Escribe tu nombre arriba, sin enlaces, correos ni teléfonos, y guárdalo antes de aparecer en el directorio.', school: 'Elige una escuela o «Otra afiliación».',
+      affiliation: 'Indica tu universidad, empresa u organización (una línea, 100 caracteres como mucho, sin enlaces, correos ni teléfonos).', occupation: 'Indica tu ocupación (una línea, 100 caracteres como mucho, sin enlaces, correos ni teléfonos).',
+      interests: 'Elige entre 1 y 5 intereses.', company: 'La empresa tiene que ser una línea de 100 caracteres como mucho, sin enlaces, correos ni teléfonos.', bio: 'El texto sobre ti no puede llevar enlaces, correos ni teléfonos, ni pasar de 500 caracteres.',
       roleLabel: 'Elige una función de la lista.', talkSlug: 'Esa charla ya está enlazada a otra ficha.',
     } as Record<string, string>,
   },
@@ -49,25 +49,25 @@ const t = {
     tooMany: 'Too many attempts. Wait a minute and try again.', error: 'Something went wrong. Please try again.',
     privacy: 'Privacy policy', privacyLink: 'Read the full policy',
     privacyText: `${event.name} uses your email address and your name, if available, to give you access to your account. Your session records your IP address and browser details. We use your IP address to limit sign-in attempts. You can exercise your rights at ${event.email}.`,
-    account: 'Account', loading: 'Loading…', role: 'Role', name: 'Name', save: 'Save', saved: 'Saved.',
+    account: 'Account', loading: 'Loading…', role: 'Role', name: 'Name', save: 'Save', saved: 'Saved.', badName: 'The name cannot include links, emails or phone numbers.',
     signOut: 'Sign out', remove: 'Delete my account', confirmRemove: 'Delete your account and your data? This cannot be undone.',
     roles: { attendee: 'Attendee', speaker: 'Speaker', staff: 'Staff', admin: 'Admin' } as Record<Role, string>,
     invites: 'Invitations', invite: 'Invite', invited: 'Invitation saved.', revoke: 'Revoke', revoked: 'Invitation revoked.', status: 'Status',
     active: 'Active', inactive: 'Revoked', none: 'No invitations yet.', optional: 'Name (optional)',
     errors: { SELF: 'You cannot change your own role or revoke yourself.', INVALID_EMAIL: 'The email is not valid.', INVALID_ROLE: 'Choose a role.', INVALID_NAME: 'The name is too long.', ADMIN_ONLY: 'Only the main admins can grant or remove the admin role.', ADMIN_ENV: 'This person is a main admin: their access cannot be revoked from the website.' } as Record<string, string>,
     dir: 'Directory profile', goDir: 'Open the directory',
-    dirIntro: 'It helps other people at the event get to know you. It shows your name and what you fill in here, never your email. It is kept until you delete your profile or your account and, at the latest, one month after the event. Do not put sensitive data (health, beliefs, religion…) in the text about you.',
+    dirIntro: 'It helps other people at the event get to know you. It shows your name and what you fill in here, never your email. It is kept until you delete your profile or your account and, at the latest, one month after the event. Do not put sensitive data (health, beliefs, religion…) in the text about you. Links, emails and phone numbers are not allowed.',
     visible: 'Appear in the directory',
     visibleHint: 'By turning this on, you consent to the other people who appear seeing your profile, and you can see theirs. You can withdraw at any time by turning it off.',
     school: 'School or affiliation', choose: 'Choose an option', affiliation: 'University, company or organisation',
-    occupation: 'Occupation (e.g. "3rd-year Industrial Engineering student")', interests: 'Interests (1 to 5)', company: 'Company (optional)',
+    occupation: 'Occupation (e.g. "3rd-year Industrial Engineering student")', interests: 'Interests', chosen: (n: number) => `${n} of 5 chosen`, company: 'Company (optional)',
     bio: 'About you (optional, 500 characters)', roleLabel: 'Role you want to show (optional)', noLabel: 'None',
     talk: 'Your talk', noTalk: 'Not linked',
     removeProfile: 'Delete my profile', confirmRemoveProfile: 'Delete your profile? You will leave the directory and this data will be deleted.', removedProfile: 'Profile deleted.',
     dirErrors: {
-      name: 'Write your name above and save it before appearing in the directory.', school: 'Choose a school or "Other affiliation".',
-      affiliation: 'Enter your university, company or organisation (one line, 100 characters max).', occupation: 'Enter your occupation (one line, 100 characters max).',
-      interests: 'Choose between 1 and 5 interests.', company: 'The company must be one line of 100 characters max.', bio: 'The text about you is too long or has invalid characters.',
+      name: 'Write your name above, without links, emails or phone numbers, and save it before appearing in the directory.', school: 'Choose a school or "Other affiliation".',
+      affiliation: 'Enter your university, company or organisation (one line, 100 characters max, no links, emails or phone numbers).', occupation: 'Enter your occupation (one line, 100 characters max, no links, emails or phone numbers).',
+      interests: 'Choose between 1 and 5 interests.', company: 'The company must be one line of 100 characters max, with no links, emails or phone numbers.', bio: 'The text about you cannot include links, emails or phone numbers, or be longer than 500 characters.',
       roleLabel: 'Choose a role from the list.', talkSlug: 'That talk is already linked to another profile.',
     } as Record<string, string>,
   },
@@ -150,7 +150,7 @@ export function Account({ locale }: { locale: Locale }) {
   const saveName = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const r = await api('me', 'PATCH', { name: new FormData(e.currentTarget).get('name') }).catch(() => null);
-    if (r?.ok) { setUser(await r.json()); setMsg({ text: p.saved }); } else setMsg({ text: p.error, error: true });
+    if (r?.ok) { setUser(await r.json()); setMsg({ text: p.saved }); } else setMsg({ text: r?.status === 400 ? p.badName : p.error, error: true });
   };
   const signOut = async () => { await api('sign-out', 'POST', {}).catch(() => null); toLogin(); };
   const remove = async () => {
@@ -161,14 +161,16 @@ export function Account({ locale }: { locale: Locale }) {
 
   return <main id="main" className="cs ac">
     <SiteHeader locale={locale} page="cuenta" />
-    <section className="cs-sub" aria-labelledby="ac-title">
-      {user && <p className="cs-label">{p.account}</p>}
-      <h1 id="ac-title">{user ? user.name || user.email : p.account}</h1>
-      {!user ? <p role="status">{msg?.text ?? p.loading}</p> : <>
-        <dl className="ac-data">
+    <section className="cs-sub ac-split" aria-labelledby="ac-title">
+      <div>
+        {user && <p className="cs-label">{p.account}</p>}
+        <h1 id="ac-title">{user ? user.name || user.email : p.account}</h1>
+        {user && <dl className="ac-data">
           <div><dt>{p.email}</dt><dd>{user.email}</dd></div>
           <div><dt>{p.role}</dt><dd>{p.roles[user.role]}</dd></div>
-        </dl>
+        </dl>}
+      </div>
+      {!user ? <p role="status">{msg?.text ?? p.loading}</p> : <div>
         <form onSubmit={saveName}>
           <label htmlFor="ac-name">{p.name}</label>
           <div className="cs-sub-row">
@@ -179,9 +181,9 @@ export function Account({ locale }: { locale: Locale }) {
         <Status msg={msg} />
         <div className="ac-actions">
           <button type="button" className="ac-link" onClick={signOut}>{p.signOut}</button>
-          <button type="button" className="ac-link" onClick={remove}>{p.remove}</button>
+          <button type="button" className="ac-delete" onClick={remove}>{p.remove}</button>
         </div>
-      </>}
+      </div>}
     </section>
     {user && <DirectoryProfile locale={locale} role={user.role} />}
     {user?.role === 'admin' && <Invitations locale={locale} />}
@@ -194,11 +196,12 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
   const p = t[locale];
   const [profile, setProfile] = useState<ProfileInput | null | undefined>(undefined); // undefined: cargando; null: aún sin ficha
   const [school, setSchool] = useState('');
+  const [interests, setInterests] = useState<Interest[]>([]);
   const [invalid, setInvalid] = useState<string | null>(null);
   const [resets, setResets] = useState(0); // al borrar la ficha, el formulario vuelve a empezar vacío
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
   useEffect(() => {
-    api('/api/directory/me').then(r => r.ok ? r.json() : Promise.reject()).then(d => { setProfile(d.profile); setSchool(d.profile?.school ?? ''); })
+    api('/api/directory/me').then(r => r.ok ? r.json() : Promise.reject()).then(d => { setProfile(d.profile); setSchool(d.profile?.school ?? ''); setInterests(d.profile?.interests ?? []); })
       .catch(() => setMsg({ text: p.error, error: true }));
   }, []);
   // El campo con error queda marcado y descrito por el mensaje de estado.
@@ -222,13 +225,15 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
     if (!confirm(p.confirmRemoveProfile)) return;
     const r = await api('/api/directory/me', 'DELETE').catch(() => null);
     if (!r?.ok) { setMsg({ text: p.error, error: true }); return; }
-    setProfile(null); setSchool(''); setInvalid(null); setResets(n => n + 1); setMsg({ text: p.removedProfile });
+    setProfile(null); setSchool(''); setInterests([]); setInvalid(null); setResets(n => n + 1); setMsg({ text: p.removedProfile });
   };
 
-  return <section className="cs-sub" aria-labelledby="ac-dir-title">
-    <h2 id="ac-dir-title">{p.dir}</h2>
-    <p className="ac-intro">{p.dirIntro}</p>
-    {profile === undefined ? <p role="status">{msg?.text ?? p.loading}</p> : <>
+  return <section className="cs-sub ac-split" aria-labelledby="ac-dir-title">
+    <div>
+      <h2 id="ac-dir-title">{p.dir}</h2>
+      <p className="ac-intro">{p.dirIntro}</p>
+    </div>
+    {profile === undefined ? <p role="status">{msg?.text ?? p.loading}</p> : <div>
       <form key={resets} onSubmit={save}>
         <label className="cs-sub-consent"><input type="checkbox" role="switch" name="visible" defaultChecked={profile?.visible ?? false} {...bad('visible', 'ac-dir-hint')} />{p.visible}</label>
         <p id="ac-dir-hint" className="ac-intro">{p.visibleHint}</p>
@@ -244,9 +249,10 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
         <label htmlFor="ac-dir-occupation">{p.occupation}</label>
         <input id="ac-dir-occupation" name="occupation" type="text" required maxLength={100} defaultValue={profile?.occupation ?? ''} {...bad('occupation')} />
         <fieldset {...bad('interests')}>
-          <legend>{p.interests}</legend>
+          <legend>{p.interests} <span aria-live="polite">({p.chosen(interests.length)})</span></legend>
           <div className="ac-checks">{(Object.keys(INTERESTS) as Interest[]).map(k =>
-            <label key={k} className="cs-sub-consent"><input type="checkbox" name="interests" value={k} defaultChecked={profile?.interests.includes(k)} />{INTERESTS[k][locale]}</label>)}
+            <label key={k}><input type="checkbox" name="interests" value={k} checked={interests.includes(k)} disabled={interests.length >= 5 && !interests.includes(k)}
+              onChange={e => setInterests(e.currentTarget.checked ? [...interests, k] : interests.filter(i => i !== k))} />{INTERESTS[k][locale]}</label>)}
           </div>
         </fieldset>
         <label htmlFor="ac-dir-company">{p.company}</label>
@@ -271,9 +277,9 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
       <div className="ac-actions">
         {/* La página del directorio la hace otra persona (WP-07); aquí solo se enlaza. */}
         <a className="ac-link" href={href(locale, 'directorio')}>{p.goDir}</a>
-        {profile && <button type="button" className="ac-link" onClick={removeProfile}>{p.removeProfile}</button>}
+        {profile && <button type="button" className="ac-delete" onClick={removeProfile}>{p.removeProfile}</button>}
       </div>
-    </>}
+    </div>}
   </section>;
 }
 
@@ -299,7 +305,8 @@ function Invitations({ locale }: { locale: Locale }) {
     if (await change('POST', { email: f.get('email'), role: f.get('role'), name: f.get('name') }, p.invited)) form.reset();
   };
 
-  return <section className="cs-sub ac-admin" aria-labelledby="ac-inv-title">
+  return <section className="cs-sub ac-split ac-admin" aria-labelledby="ac-inv-title">
+    <div>
     <h2 id="ac-inv-title">{p.invites}</h2>
     <form onSubmit={invite}>
       <label htmlFor="ac-inv-email">{p.email}</label>
@@ -315,6 +322,7 @@ function Invitations({ locale }: { locale: Locale }) {
       </div>
     </form>
     <Status msg={msg} />
+    </div>
     {list.length === 0 ? <p className="ac-intro">{p.none}</p> :
       <div className="ac-table"><table>
         <thead><tr><th scope="col">{p.email}</th><th scope="col">{p.name}</th><th scope="col">{p.role}</th><th scope="col">{p.status}</th><th scope="col"><span className="sr-only">{p.revoke}</span></th></tr></thead>
