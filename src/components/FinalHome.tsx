@@ -4,7 +4,7 @@ import { places, program, speakers, type Speaker } from '../data/final';
 import { Subscribe } from './ComingSoon';
 import { SiteFooter, SiteHeader } from './Site';
 import { TedxMark } from './TedxMark';
-import type { Explorable } from './final3d';
+import type { Explorable, Signs } from './final3d';
 
 // La X de la identidad (la misma del SVG de la coming soon) para las tarjetas de ponentes.
 const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
@@ -19,6 +19,7 @@ const t = {
     program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
     where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
     explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · W A S D o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
+    signs: { activities: [['Clubes UPM'], ['Simuladores'], ['Robótica y', 'experiencias']], catering: 'Catering' } satisfies Signs,
     draft: 'recreación orientativa',
   },
   en: {
@@ -29,6 +30,7 @@ const t = {
     program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
     where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
     explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · W A S D or arrow keys to move', touch: 'Drag to look around · arrows to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
+    signs: { activities: [['UPM clubs'], ['Simulators'], ['Robotics and', 'experiences']], catering: 'Catering' } satisfies Signs,
     draft: 'indicative recreation',
   },
 };
@@ -47,11 +49,15 @@ export function FinalHome({ locale }: { locale: Locale }) {
   // 3D solo en el navegador; si falla (sin WebGL), queda el texto sobre negro.
   useEffect(() => {
     let off: (() => void)[] = [], cancelled = false;
-    import('./final3d').then(({ mountHero, mountWindow }) => {
+    import('./final3d').then(async ({ calm, mountHero, mountWindow }) => {
       if (cancelled) return;
       if (heroCanvas.current && intro.current) off.push(mountHero(heroCanvas.current, intro.current, setStep));
-      if (audCanvas.current) off.push(mountWindow(audCanvas.current, 'aud', NAME));
-      if (etsiiCanvas.current) off.push(mountWindow(etsiiCanvas.current, 'etsii', NAME));
+      // Las otras salas, de una en una y sin estorbar al scroll: construirlas todas al abrir congelaba la página.
+      for (const [canvas, which] of [[audCanvas.current, 'aud'], [etsiiCanvas.current, 'etsii']] as const) {
+        if (!canvas) continue;
+        await calm(canvas); if (cancelled) return;
+        off.push(mountWindow(canvas, which, NAME));
+      }
     }).catch(() => {});
     return () => { cancelled = true; off.forEach(f => f()); off = []; };
   }, []);
@@ -157,10 +163,10 @@ function Explore({ which, locale, onClose }: { which: Explorable; locale: Locale
     dialog.current?.showModal();
     let cancelled = false;
     import('./final3d').then(({ mountExplore }) => {
-      if (!cancelled && stage.current) api.current = mountExplore(stage.current, which, NAME);
+      if (!cancelled && stage.current) api.current = mountExplore(stage.current, which, NAME, t[locale].signs);
     }).catch(() => setError(true));
     return () => { cancelled = true; api.current?.dispose(); api.current = null; };
-  }, [which]);
+  }, [which, locale]);
   const pad = (k: string, label: string) => <button type="button" aria-label={label} onPointerDown={() => api.current?.press(k, true)} onPointerUp={() => api.current?.press(k, false)} onPointerLeave={() => api.current?.press(k, false)}>{label}</button>;
   return <dialog ref={dialog} className="wf-explore" aria-label={p[which]} onClose={onClose}>
     <div ref={stage} className="wf-stage" />

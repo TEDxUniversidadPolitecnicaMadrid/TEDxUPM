@@ -277,7 +277,7 @@ a.wf-card:focus-visible .wf-photo>*{scale:1.06}
 .wf-explore{position:fixed;inset:0;width:100vw;height:100svh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff}
 .wf-explore::backdrop{background:#000}
 .wf-stage{position:absolute;inset:0;touch-action:none;cursor:grab}.wf-stage canvas{display:block}
-.wf-explore header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:16px var(--g);background:linear-gradient(rgba(0,0,0,.7),transparent)}
+.wf-explore header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:16px var(--g) 32px;background:linear-gradient(rgba(0,0,0,.85) 45%,transparent)}
 .wf-hint{position:absolute;left:50%;bottom:20px;translate:-50% 0;padding:8px 14px;background:rgba(0,0,0,.6);font-size:12px;font-weight:600;color:#ccc;text-align:center}
 .wf-pad{position:absolute;right:20px;bottom:64px;display:none;grid-template-columns:repeat(3,52px);gap:6px}
 .wf-pad button{height:52px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;touch-action:none}
