@@ -3,8 +3,8 @@ import { href, type Locale } from '../data/event';
 import { speakers } from '../data/final';
 
 const t = {
-  es: { talk: 'Ver charla' },
-  en: { talk: 'View talk' },
+  es: { talk: 'Ver página de ponente' },
+  en: { talk: 'View speaker page' },
 };
 
 export function initialsOf(name: string) {
@@ -33,6 +33,6 @@ export function DirectoryCard({ person, locale }: { person: PublicProfile; local
       {person.interests.map(interest => <li key={interest}>{INTERESTS[interest][locale]}</li>)}
     </ul>
     {person.bio && <p className="dir-bio">{person.bio}</p>}
-    {talk && <a className="ac-link" href={`${href(locale, 'preview')}ponentes/${talk.slug}/`}>{t[locale].talk} ↗</a>}
+    {talk && <a className="ac-link" href={`${href(locale, 'preview')}ponentes/${talk.slug}/`}>{t[locale].talk}</a>}
   </article>;
 }

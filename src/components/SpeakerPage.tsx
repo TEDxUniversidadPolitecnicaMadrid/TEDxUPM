@@ -1,6 +1,6 @@
 import { href, type Locale } from '../data/event';
 import { places, program, speakers } from '../data/final';
-import { SiteFooter, SiteHeader } from './Site';
+import { Arrow, SiteFooter, SiteHeader } from './Site';
 
 // Página propia de cada ponente (/es/preview/ponentes/<slug>/): se puede enlazar desde cada anuncio en redes.
 // Lo que aún no se sabe (bio, charla, bloque) se muestra como «por anunciar».
@@ -8,12 +8,12 @@ const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
 
 const t = {
   es: {
-    nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar', partners: 'Partners' }, cta: 'Recibir novedades',
+    nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar' }, cta: 'Avisadme de las novedades',
     back: 'Todos los ponentes', talk: 'Charla por anunciar', block: (n: number) => `Bloque ${n}`, noBlock: 'Bloque y hora por anunciar',
     bio: 'Biografía próximamente.', linkedin: 'LinkedIn', missing: 'No encontramos a este ponente.',
   },
   en: {
-    nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there', partners: 'Partners' }, cta: 'Get updates',
+    nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there' }, cta: 'Keep me posted',
     back: 'All speakers', talk: 'Talk to be announced', block: (n: number) => `Block ${n}`, noBlock: 'Block and time to be announced',
     bio: 'Biography coming soon.', linkedin: 'LinkedIn', missing: 'We could not find this speaker.',
   },
@@ -24,9 +24,9 @@ export function SpeakerPage({ locale, slug }: { locale: Locale; slug: string }) 
   // Hora y sala del bloque: el n-ésimo bloque de charlas del programa.
   const slot = s?.block ? program.filter(x => x.sub)[s.block - 1] : undefined;
   return <main id="main" className="cs wf wf-speaker">
-    <SiteHeader locale={locale} page="preview" langPath={`preview/ponentes/${slug}/`} nav={[[`${home}#ponentes`, p.nav.speakers], [`${home}#programa`, p.nav.program], [`${home}#lugar`, p.nav.where], [href(locale, 'partners'), p.nav.partners]]} cta={[`${home}#novedades`, p.cta]} />
+    <SiteHeader locale={locale} page="preview" langPath={`preview/ponentes/${slug}/`} nav={[[`${home}#ponentes`, p.nav.speakers], [`${home}#programa`, p.nav.program], [`${home}#lugar`, p.nav.where]]} cta={[`${home}#novedades`, p.cta]} />
     <section className="wf-sec wf-person">
-      <a className="wf-back" href={`${home}#ponentes`}>{p.back}</a>
+      <a className="wf-back" href={`${home}#ponentes`}><Arrow to="left" /> {p.back}</a>
       {!s ? <p>{p.missing}</p> : <div className="wf-split">
         <div className="wf-photo wf-photo-lg">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={X} /></svg>
@@ -38,7 +38,7 @@ export function SpeakerPage({ locale, slug }: { locale: Locale; slug: string }) 
           <p className="wf-talk">{s.talk?.[locale] ?? p.talk}</p>
           <p className="wf-when">{slot && s.block ? `${p.block(s.block)} · ${slot.time} · ${places[slot.place][locale]}` : p.noBlock}</p>
           <p>{s.bio?.[locale] ?? p.bio}</p>
-          {s.linkedin && <a className="wf-line" href={s.linkedin} target="_blank" rel="noreferrer">{p.linkedin} <span aria-hidden="true">↗︎</span></a>}
+          {s.linkedin && <a className="wf-line" href={s.linkedin} target="_blank" rel="noreferrer">{p.linkedin} <span aria-hidden="true"><Arrow /></span></a>}
         </div>
       </div>}
     </section>

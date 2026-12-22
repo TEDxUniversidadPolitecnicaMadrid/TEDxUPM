@@ -11,7 +11,7 @@ const t = {
     loading: 'Cargando el directorio…',
     login: 'Entra en tu cuenta para acceder al directorio.',
     loginLink: 'Entrar',
-    hidden: 'Para ver las fichas de otras personas, activa la tuya en Mi cuenta. Puedes retirarla cuando quieras.',
+    hidden: 'Para ver las fichas de otras personas, activa la tuya en Mi cuenta. Puedes ocultarla cuando quieras.',
     accountLink: 'Mi cuenta',
     error: 'No se ha podido cargar el directorio. Vuelve a cargar la página para intentarlo de nuevo.',
     school: 'Escuela',

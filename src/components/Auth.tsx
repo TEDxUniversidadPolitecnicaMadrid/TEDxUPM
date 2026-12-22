@@ -10,7 +10,7 @@ import { SiteFooter, SiteHeader } from './Site';
 // todo lo que depende de la sesión se pide a /api/auth/* después de hidratar.
 const t = {
   es: {
-    login: 'Acceso', loginTitle: 'Entra en tu cuenta',
+    loginTitle: 'Entra en tu cuenta',
     loginIntro: 'Solo para personas invitadas. Te enviaremos un código a tu correo.',
     email: 'Correo electrónico', send: 'Enviar código', code: 'Código de 8 cifras', enter: 'Entrar', other: 'Usar otro correo',
     sent: 'Si tu correo tiene acceso, te hemos enviado un código. Caduca en 10 minutos.',
@@ -24,10 +24,10 @@ const t = {
     invites: 'Invitaciones', invite: 'Invitar', invited: 'Invitación guardada.', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
     active: 'Activa', inactive: 'Revocada', none: 'Todavía no hay invitaciones.', optional: 'Nombre (opcional)',
     errors: { SELF: 'No puedes cambiar tu propio rol ni revocarte.', INVALID_EMAIL: 'El correo no es válido.', INVALID_ROLE: 'Elige un rol.', INVALID_NAME: 'El nombre es demasiado largo.', ADMIN_ONLY: 'Solo la administración principal puede dar o quitar el rol de administración.', ADMIN_ENV: 'Esta persona es de la administración principal: su acceso no se revoca desde la web.' } as Record<string, string>,
-    dir: 'Perfil del directorio', goDir: 'Ver el directorio',
-    dirIntro: 'Tu ficha en el directorio de participantes, para conocer a otras personas del evento. Se muestran tu nombre y lo que rellenes aquí; nunca tu correo. Solo la ven quienes también aparecen. Aparece solo si lo activas (tu consentimiento), y puedes retirarlo cuando quieras. Se guarda hasta que borres tu ficha o tu cuenta, y como mucho hasta un mes después del evento. No pongas datos sensibles (salud, ideología, religión…) en el texto sobre ti.',
+    dir: 'Ficha del directorio', goDir: 'Ver el directorio',
+    dirIntro: 'Sirve para que otras personas del evento te conozcan. Muestra tu nombre y lo que rellenes aquí, nunca tu correo. Se guarda hasta que borres tu ficha o tu cuenta y, como mucho, un mes después del evento. No pongas datos sensibles (salud, ideología, religión…) en el texto sobre ti.',
     visible: 'Aparecer en el directorio',
-    visibleHint: 'Es recíproco: solo si apareces puedes ver a las demás personas que también aparecen. Desactívalo cuando quieras para salir.',
+    visibleHint: 'Al activarlo, das tu consentimiento para que vean tu ficha las demás personas que aparecen, y tú puedes ver las suyas. Puedes retirarlo cuando quieras desactivando esta opción.',
     school: 'Escuela o afiliación', choose: 'Elige una opción', affiliation: 'Universidad, empresa u organización',
     occupation: 'Ocupación (p. ej. «Estudiante de 3.º de Industriales»)', interests: 'Intereses (de 1 a 5)', company: 'Empresa (opcional)',
     bio: 'Sobre ti (opcional, 500 caracteres)', roleLabel: 'Función que quieres mostrar (opcional)', noLabel: 'Ninguna',
@@ -41,7 +41,7 @@ const t = {
     } as Record<string, string>,
   },
   en: {
-    login: 'Sign in', loginTitle: 'Sign in to your account',
+    loginTitle: 'Sign in to your account',
     loginIntro: 'For invited people only. We will email you a code.',
     email: 'Email', send: 'Send code', code: '8-digit code', enter: 'Sign in', other: 'Use another email',
     sent: 'If your email has access, we have sent you a code. It expires in 10 minutes.',
@@ -56,9 +56,9 @@ const t = {
     active: 'Active', inactive: 'Revoked', none: 'No invitations yet.', optional: 'Name (optional)',
     errors: { SELF: 'You cannot change your own role or revoke yourself.', INVALID_EMAIL: 'The email is not valid.', INVALID_ROLE: 'Choose a role.', INVALID_NAME: 'The name is too long.', ADMIN_ONLY: 'Only the main admins can grant or remove the admin role.', ADMIN_ENV: 'This person is a main admin: their access cannot be revoked from the website.' } as Record<string, string>,
     dir: 'Directory profile', goDir: 'Open the directory',
-    dirIntro: 'Your card in the participant directory, to meet other people at the event. It shows your name and what you fill in here; never your email. Only people who also appear can see it. You only appear if you turn it on (your consent), and you can withdraw at any time. It is kept until you delete your card or your account, and at most until one month after the event. Do not put sensitive data (health, beliefs, religion…) in the text about you.',
+    dirIntro: 'It helps other people at the event get to know you. It shows your name and what you fill in here, never your email. It is kept until you delete your profile or your account and, at the latest, one month after the event. Do not put sensitive data (health, beliefs, religion…) in the text about you.',
     visible: 'Appear in the directory',
-    visibleHint: 'It works both ways: you can only see the other people who appear if you appear too. Turn it off at any time to leave.',
+    visibleHint: 'By turning this on, you consent to the other people who appear seeing your profile, and you can see theirs. You can withdraw at any time by turning it off.',
     school: 'School or affiliation', choose: 'Choose an option', affiliation: 'University, company or organisation',
     occupation: 'Occupation (e.g. "3rd-year Industrial Engineering student")', interests: 'Interests (1 to 5)', company: 'Company (optional)',
     bio: 'About you (optional, 500 characters)', roleLabel: 'Role you want to show (optional)', noLabel: 'None',
@@ -110,7 +110,6 @@ export function Login({ locale }: { locale: Locale }) {
   return <main id="main" className="cs ac">
     <SiteHeader locale={locale} page="login" />
     <section className="cs-sub" aria-labelledby="ac-title">
-      <p className="cs-label">{p.login}</p>
       <h1 id="ac-title">{p.loginTitle}</h1>
       <p className="ac-intro">{p.loginIntro}</p>
       {email === null ?
@@ -163,7 +162,7 @@ export function Account({ locale }: { locale: Locale }) {
   return <main id="main" className="cs ac">
     <SiteHeader locale={locale} page="cuenta" />
     <section className="cs-sub" aria-labelledby="ac-title">
-      <p className="cs-label">{p.account}</p>
+      {user && <p className="cs-label">{p.account}</p>}
       <h1 id="ac-title">{user ? user.name || user.email : p.account}</h1>
       {!user ? <p role="status">{msg?.text ?? p.loading}</p> : <>
         <dl className="ac-data">

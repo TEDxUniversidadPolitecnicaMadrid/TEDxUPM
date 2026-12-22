@@ -2,6 +2,9 @@
 
 Registro breve. Una entrada por decisión: fecha, qué, por qué, consecuencia. Las nuevas van arriba.
 
+## 2026-12-22 · Entradas, condiciones y aviso legal para el alta del TPV
+El banco pide ver un servicio con precio, el aviso legal con nombre y DNI del autónomo y las condiciones de contratación. Se crean `/{lang}/entradas/` (general 25 €, miembros de la UPM 15 €, IVA incluido, sin venta abierta; una sola modalidad de jornada completa, sin turno de tarde), `/{lang}/condiciones/` y `/{lang}/aviso-legal/`. El pie enlaza solo el aviso legal; entradas y condiciones se enlazarán al abrir la venta. La de entradas usa el lenguaje de `/preview` (`.wf`), pero no enlaza a ella mientras siga sin publicarse. El repositorio es público, así que nombre, DNI y domicilio del titular van en variables de Vercel (`VITE_LEGAL_NAME`, `VITE_LEGAL_NIF`, `VITE_LEGAL_ADDRESS`), que se publican en el HTML al compilar. Pendiente del equipo antes de `main`: titular, política de devoluciones, cómo se acredita ser miembro de la UPM y entidad del TPV.
+
 ## 2026-12-06 · Boletín con doble confirmación y purga a 30 días (WP-17)
 El alta queda pendiente hasta que la persona pulsa el botón del enlace del correo (token en el fragmento `#t=`, 48 h, un solo uso). Cada alta purga las pendientes cuyo enlace caducó hace más de 30 días, y como mucho se envían 50 correos de confirmación por hora en total (cuota de Resend compartida con el login). Pendiente del equipo: (1) qué hacer con las filas anteriores a WP-17, sin confirmar y sin caducidad, que la purga no toca; (2) firmar las bajas con un `NEWSLETTER_SECRET` propio en vez de `BETTER_AUTH_SECRET`, para que rotar el secreto del login no rompa los enlaces de baja ya enviados.
 
