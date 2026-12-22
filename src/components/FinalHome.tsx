@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { event, href, type Locale } from '../data/event';
 import { places, program, speakers, type Speaker } from '../data/final';
 import { Subscribe } from './ComingSoon';
 import { SiteFooter, SiteHeader } from './Site';
 import { TedxMark } from './TedxMark';
-import type { Explorable } from './final3d';
+import type { Explorable, Signs } from './final3d';
 
 // La X de la identidad (la misma del SVG de la coming soon) para las tarjetas de ponentes.
 const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
@@ -13,22 +13,24 @@ const NAME: [string, string] = ['Universidad', 'Politécnica Madrid'];
 const t = {
   es: {
     nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar', partners: 'Partners' }, cta: 'Recibir novedades',
-    meta: '26 de febrero de 2027 · ETSII · Madrid', news: 'Recibir novedades', toSpeakers: 'Ponentes',
+    meta: ['26 de febrero de 2027', 'ETSII, Madrid'], news: 'Recibir novedades', toSpeakers: 'Ponentes',
     step: { label: 'Sala de la Máquina', title: 'Charlas junto a una máquina de vapor de 1832', body: 'Preside el hall de la ETSII. Aquí se desayuna, se hacen las pausas y se habla con los ponentes.', explore: 'Recorrer la sala en 3D' },
     speakers: { title: 'Los primeros en subir al escenario', body: 'Quedan nombres por desvelar.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer', tba: 'Por anunciar' },
     program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
     where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
     explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · W A S D o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
+    signs: { activities: [['Clubes UPM'], ['Simuladores'], ['Robótica y', 'experiencias']], catering: 'Catering' } satisfies Signs,
     draft: 'recreación orientativa',
   },
   en: {
     nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there', partners: 'Partners' }, cta: 'Get updates',
-    meta: '26 February 2027 · ETSII · Madrid', news: 'Get updates', toSpeakers: 'Speakers',
+    meta: ['26 February 2027', 'ETSII, Madrid'], news: 'Get updates', toSpeakers: 'Speakers',
     step: { label: 'Machine Hall', title: 'Talks beside an 1832 steam engine', body: 'It presides over the ETSII hall. Breakfast, breaks and time with the speakers happen here.', explore: 'Explore the hall in 3D' },
     speakers: { title: 'The first to take the stage', body: 'More names are still to be revealed.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore', tba: 'To be announced' },
     program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
     where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
     explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · W A S D or arrow keys to move', touch: 'Drag to look around · arrows to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
+    signs: { activities: [['UPM clubs'], ['Simulators'], ['Robotics and', 'experiences']], catering: 'Catering' } satisfies Signs,
     draft: 'indicative recreation',
   },
 };
@@ -47,11 +49,15 @@ export function FinalHome({ locale }: { locale: Locale }) {
   // 3D solo en el navegador; si falla (sin WebGL), queda el texto sobre negro.
   useEffect(() => {
     let off: (() => void)[] = [], cancelled = false;
-    import('./final3d').then(({ mountHero, mountWindow }) => {
+    import('./final3d').then(async ({ calm, mountHero, mountWindow }) => {
       if (cancelled) return;
       if (heroCanvas.current && intro.current) off.push(mountHero(heroCanvas.current, intro.current, setStep));
-      if (audCanvas.current) off.push(mountWindow(audCanvas.current, 'aud', NAME));
-      if (etsiiCanvas.current) off.push(mountWindow(etsiiCanvas.current, 'etsii', NAME));
+      // Las otras salas, de una en una y sin estorbar al scroll: construirlas todas al abrir congelaba la página.
+      for (const [canvas, which] of [[audCanvas.current, 'aud'], [etsiiCanvas.current, 'etsii']] as const) {
+        if (!canvas) continue;
+        await calm(canvas); if (cancelled) return;
+        off.push(mountWindow(canvas, which, NAME));
+      }
     }).catch(() => {});
     return () => { cancelled = true; off.forEach(f => f()); off = []; };
   }, []);
@@ -81,7 +87,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
         <div className="wf-shade" />
         <div className={`wf-step${step === 0 ? ' on' : ''}`} inert={step !== 0}>
           <div className="wf-stack">
-            <p className="cs-label">{p.meta}</p>
+            <p className="cs-label wf-meta"><span>{p.meta[0]}</span> <span>{p.meta[1]}</span></p>
             <h1 id="wf-title" className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>{NAME.join(' ')}</span></h1>
           </div>
           <div className="wf-btns"><a className="wf-solid" href="#novedades">{p.news}</a><a className="wf-line" href="#ponentes">{p.toSpeakers}</a></div>
@@ -139,11 +145,11 @@ export function SpeakerCard({ s, locale, tba }: { s: Speaker; locale: Locale; tb
   const inner = <>
     <div className="wf-photo">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={X} /></svg>
-      {s.photo ? <img src={s.photo} alt="" width={610} height={720} loading="lazy" /> :
+      {s.photo ? <img src={s.photo} alt="" width={610} height={720} loading="lazy" style={s.fit && { '--h': `${s.fit[0]}%`, '--t': `${s.fit[1]}%`, '--x': `${-s.fit[2]}%` } as CSSProperties} /> :
         s.name && <svg className="wf-who" viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="30" r="18" /><path d="M10 90c0-24 18-38 40-38s40 14 40 38z" /></svg>}
     </div>
     <h3 className={s.name ? undefined : 'wf-tba'}>{s.name || tba}</h3>
-    {s.name && <p>{s.talk?.[locale] ?? s.topic[locale]}</p>}
+    {s.name && <p>{s.talk?.[locale] ?? s.field?.[locale] ?? s.topic[locale]}</p>}
   </>;
   return s.slug ? <a className="wf-card" href={`${href(locale, 'preview')}ponentes/${s.slug}/`}>{inner}</a> : <div className="wf-card">{inner}</div>;
 }
@@ -157,10 +163,10 @@ function Explore({ which, locale, onClose }: { which: Explorable; locale: Locale
     dialog.current?.showModal();
     let cancelled = false;
     import('./final3d').then(({ mountExplore }) => {
-      if (!cancelled && stage.current) api.current = mountExplore(stage.current, which, NAME);
+      if (!cancelled && stage.current) api.current = mountExplore(stage.current, which, NAME, t[locale].signs);
     }).catch(() => setError(true));
     return () => { cancelled = true; api.current?.dispose(); api.current = null; };
-  }, [which]);
+  }, [which, locale]);
   const pad = (k: string, label: string) => <button type="button" aria-label={label} onPointerDown={() => api.current?.press(k, true)} onPointerUp={() => api.current?.press(k, false)} onPointerLeave={() => api.current?.press(k, false)}>{label}</button>;
   return <dialog ref={dialog} className="wf-explore" aria-label={p[which]} onClose={onClose}>
     <div ref={stage} className="wf-stage" />

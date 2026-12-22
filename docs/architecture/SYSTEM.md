@@ -33,7 +33,7 @@ En el navegador, `main.tsx` hidrata el HTML existente (`hydrateRoot`).
 | `/es/cuenta/`, `/en/cuenta/` | Cuenta: datos, nombre, ficha del directorio, borrar cuenta; invitaciones si es admin |
 | `/es/directorio/`, `/en/directorio/` | Directorio de participantes: lista filtrable por escuela e interés y mapa por escuela. Solo con sesión y ficha visible (`GET /api/directory`) |
 
-El idioma sale del primer segmento de la URL (`localeOf` en `src/data/event.ts`); la página, del segundo (`pageOf`), y el ponente, del cuarto (`slugOf`). El 3D de `/preview` (`src/components/final3d.ts`) se carga solo en el navegador, como `hall3d.ts`. El selector ES/EN son enlaces normales (recarga completa).
+El idioma sale del primer segmento de la URL (`localeOf` en `src/data/event.ts`); la página, del segundo (`pageOf`), y el ponente, del cuarto (`slugOf`). El 3D de `/preview` (`src/components/final3d.ts`) se carga solo en el navegador, como `hall3d.ts`. Las medidas del hall y del montaje salen del plano oficial y están en `src/data/venue.ts`; las alturas son estimadas. El exterior (Palacio de las Artes y la Industria) está en `src/components/palacio3d.ts`: planta del Catastro y la ortofoto PNOA, alturas estimadas con fotos. El mobiliario del montaje está en `src/components/props3d.ts` y las texturas y la luz, en `src/components/materials3d.ts` (`REAL_COLOR` cambia de grises a los colores reales del hall). El selector ES/EN son enlaces normales (recarga completa).
 
 ## Estado en el cliente
 
