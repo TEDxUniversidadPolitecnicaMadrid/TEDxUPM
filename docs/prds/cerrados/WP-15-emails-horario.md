@@ -9,7 +9,7 @@ external: false
 tasks_done: 0
 tasks_total: 3
 issue: null
-subtitle: Aplazado
+subtitle: Cerrado por ahora
 ---
 
 # WP-15 — Emails de cambios de horario
@@ -24,4 +24,4 @@ Los destinatarios son quienes tienen entrada.
 
 ## Estado
 
-Esqueleto. Aplazado.
+Cerrado por ahora sin construir (2026-12-22). Se puede reabrir.

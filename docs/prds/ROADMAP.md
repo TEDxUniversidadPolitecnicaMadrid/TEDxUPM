@@ -14,8 +14,6 @@ graph TD
   WP-12["WP-12 — RGPD y privacidad"]
   WP-13["WP-13 — Auditoría de seguridad pre-lanzamiento"]
   WP-14["WP-14 — Pantallas en la sala"]
-  WP-15["WP-15 — Emails de cambios de horario"]
-  WP-16["WP-16 — Asistencia y lista de espera"]
   WP-17["WP-17 — Newsletter y emails (Resend)"]
   WP-10 --> WP-05
   WP-05 --> WP-06
@@ -32,8 +30,6 @@ graph TD
   WP-12 --> WP-13
   WP-07 --> WP-14
   WP-11 --> WP-14
-  WP-05 --> WP-15
-  WP-05 --> WP-16
 ```
 
 | ID | Título | Estado | Progreso | Tamaño | Depende de | Camino crítico |
@@ -48,6 +44,4 @@ graph TD
 | WP-12 | RGPD y privacidad | skeleton | 0/6 | M | WP-07, WP-11 |  |
 | WP-13 | Auditoría de seguridad pre-lanzamiento | skeleton | 0/4 | M | WP-06, WP-08, WP-11, WP-12 | sí |
 | WP-14 | Pantallas en la sala | skeleton | 0/4 | M | WP-07, WP-11 |  |
-| WP-15 | Emails de cambios de horario | skeleton | 0/3 | S | WP-05 |  |
-| WP-16 | Asistencia y lista de espera | skeleton | 0/4 | M | WP-05 |  |
-| WP-17 | Newsletter y emails (Resend) | skeleton | 0/4 | S | — |  |
+| WP-17 | Newsletter y emails (Resend) | in_progress | 2/4 | S | — |  |
