@@ -27,7 +27,7 @@ Inter (`@fontsource/inter`, pesos 400, 500, 600, 700; no cargues otros sin añad
 - Números del contador: 400, grandes (`clamp(46px, 7.5vw, 96px)`), cifras tabulares.
 - Etiquetas: mayúsculas, 600–700, `letter-spacing` 0.12–0.24em, 11–14px.
 - Titulares (`h2`): 600, `letter-spacing` negativo. La etiqueta «Próximamente» del `h1` sigue el estilo de etiqueta (700).
-- Texto corrido: 16px, 400, `--muted`, máximo ~46 caracteres por línea en bloques.
+- Texto corrido: 16px, 400, `--muted`, máximo ~46 caracteres por línea en bloques. Excepción: los textos legales (`.ac-policy`) van en una columna a todo el ancho.
 
 ## Botones (decisión del equipo, 28/11/2026)
 

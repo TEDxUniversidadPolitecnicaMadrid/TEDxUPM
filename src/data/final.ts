@@ -14,7 +14,7 @@ export const speakers: Speaker[] = [
   { slug: 'domenec-mele', name: 'Domènec Melé', linkedin: 'https://www.linkedin.com/in/domenecmele/', topic: { es: 'Tema por anunciar', en: 'Topic to be announced' }, bio: { es: 'Domènec Melé quiere impulsar la próxima generación de fundadores españoles. En 2024 cofundó The Exponential Fellowship, que lleva a jóvenes ingenieros españoles a trabajar en startups de Estados Unidos como Stack AI, Krea o Clay, y coorganizó HackSpain, un hackatón de 36 horas en la ETSIT de la UPM. Es uno de los primeros empleados de Crossmint, donde lleva estrategia, producto y operaciones reportando al CEO, y antes pasó por Deliveroo en Barcelona, Madrid y Londres, y por Rappi en Bogotá.', en: 'Domènec Melé wants to spark the next generation of Spanish founders. In 2024 he co-founded The Exponential Fellowship, which places young Spanish engineers at US startups such as Stack AI, Krea and Clay, and co-organised HackSpain, a 36-hour hackathon at UPM\'s ETSIT. He is an early employee at Crossmint, where he leads strategy, product and operations reporting to the CEO, and previously worked at Deliveroo in Barcelona, Madrid and London, and at Rappi in Bogotá.' } }, // PENDIENTE: foto; bio provisional (LinkedIn y mele.dev, nov 2026), confirmar con él
 ];
 
-type Slot = { time: string; place: 'hall' | 'aud' | 'desk'; title: Record<Locale, string>; sub?: Record<Locale, string>; end?: true };
+type Slot = { time: string; place: 'hall' | 'aud'; title: Record<Locale, string>; sub?: Record<Locale, string>; end?: true };
 export const block = (n: number): Record<Locale, string> => ({ es: `Bloque ${n} de charlas`, en: `Talks, block ${n}` });
 
 export const program: Slot[] = [
@@ -24,8 +24,7 @@ export const program: Slot[] = [
   { time: '11:30 – 12:15', place: 'hall', title: { es: 'Pausa: café y stands', en: 'Break: coffee and stands' } },
   { time: '12:15 – 13:45', place: 'aud', title: { es: 'Inteligencia artificial, robótica móvil y unicornios UPM', en: 'Artificial intelligence, mobile robotics and UPM unicorns' }, sub: block(2) },
   { time: '13:45 – 14:00', place: 'aud', title: { es: 'Cierre de la mañana', en: 'Morning close' } },
-  { time: '14:00 – 15:00', place: 'hall', title: { es: 'Comida (jornada completa)', en: 'Lunch (full-day ticket)' } },
-  { time: '14:30 – 15:00', place: 'desk', title: { es: 'Acreditación del turno de tarde', en: 'Afternoon check-in' } },
+  { time: '14:00 – 15:00', place: 'hall', title: { es: 'Comida', en: 'Lunch' } },
   { time: '15:00 – 16:30', place: 'aud', title: { es: 'Liderazgo, gestión de egos y presencia escénica', en: 'Leadership, managing egos and stage presence' }, sub: block(3) },
   { time: '16:30 – 17:15', place: 'hall', title: { es: 'Pausa: café y stands', en: 'Break: coffee and stands' } },
   { time: '17:15 – 18:45', place: 'aud', title: { es: 'Divulgación, impacto social, nuevas narrativas y comunidad', en: 'Outreach, social impact, new narratives and community' }, sub: block(4) },
@@ -35,5 +34,4 @@ export const program: Slot[] = [
 export const places: Record<Slot['place'], Record<Locale, string>> = {
   hall: { es: 'Sala de la Máquina', en: 'Machine Hall' },
   aud: { es: 'Salón de actos', en: 'Auditorium' },
-  desk: { es: 'Recepción', en: 'Reception' },
 };

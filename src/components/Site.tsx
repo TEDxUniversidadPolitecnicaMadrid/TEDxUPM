@@ -4,12 +4,14 @@ import { TedxMark } from './TedxMark';
 
 const t = {
   es: {
-    lang: 'Idioma', social: 'Redes sociales',
+    lang: 'Idioma', social: 'Redes sociales', legal: 'Información legal',
+    links: [['entradas', 'Entradas'], ['condiciones', 'Condiciones de contratación'], ['aviso-legal', 'Aviso legal'], ['privacidad', 'Privacidad']] as [Page, string][],
     about: 'TEDx es un programa de eventos locales, organizados de forma independiente, que reúnen a personas para compartir ideas al estilo de TED, la organización sin ánimo de lucro dedicada a difundir ideas en charlas breves.',
     more: 'Qué es TEDx',
   },
   en: {
-    lang: 'Language', social: 'Social media',
+    lang: 'Language', social: 'Social media', legal: 'Legal information',
+    links: [['entradas', 'Tickets'], ['condiciones', 'Terms of sale'], ['aviso-legal', 'Legal notice'], ['privacidad', 'Privacy']] as [Page, string][],
     about: 'TEDx is a program of local, independently organized events that bring people together to share ideas in the spirit of TED, the nonprofit devoted to spreading ideas in short, powerful talks.',
     more: 'About TEDx',
   },
@@ -41,6 +43,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     {/* Nombre completo en una línea (TED exige el nombre completo; "TEDxUPM" pendiente de confirmar). */}
     <p className="cs-sign"><TedxMark /><span className="sr-only">TEDx</span><span>Universidad Politécnica Madrid</span></p>
     <p>{p.about} <a href="https://www.ted.com/tedx" target="_blank" rel="noreferrer">{p.more} ↗︎</a></p>
+    <nav className="cs-social" aria-label={p.legal}>
+      {p.links.map(([page, label]) => <a key={page} href={href(locale, page)}>{label}</a>)}
+    </nav>
     <div className="cs-end">
       <p className="cs-legal">This independent TEDx event is operated under license from TED.</p>
       <nav className="cs-social" aria-label={p.social}>
