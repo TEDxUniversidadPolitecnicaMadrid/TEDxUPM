@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { event, href, type Locale } from '../data/event';
 import { places, program, speakers, type Speaker } from '../data/final';
 import { Subscribe } from './ComingSoon';
@@ -145,11 +145,11 @@ export function SpeakerCard({ s, locale, tba }: { s: Speaker; locale: Locale; tb
   const inner = <>
     <div className="wf-photo">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={X} /></svg>
-      {s.photo ? <img src={s.photo} alt="" width={610} height={720} loading="lazy" /> :
+      {s.photo ? <img src={s.photo} alt="" width={610} height={720} loading="lazy" style={s.fit && { '--h': `${s.fit[0]}%`, '--t': `${s.fit[1]}%`, '--x': `${-s.fit[2]}%` } as CSSProperties} /> :
         s.name && <svg className="wf-who" viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="30" r="18" /><path d="M10 90c0-24 18-38 40-38s40 14 40 38z" /></svg>}
     </div>
     <h3 className={s.name ? undefined : 'wf-tba'}>{s.name || tba}</h3>
-    {s.name && <p>{s.talk?.[locale] ?? s.topic[locale]}</p>}
+    {s.name && <p>{s.talk?.[locale] ?? s.field?.[locale] ?? s.topic[locale]}</p>}
   </>;
   return s.slug ? <a className="wf-card" href={`${href(locale, 'preview')}ponentes/${s.slug}/`}>{inner}</a> : <div className="wf-card">{inner}</div>;
 }
