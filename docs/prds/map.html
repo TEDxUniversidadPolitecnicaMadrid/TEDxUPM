@@ -158,7 +158,7 @@ svg#edges { position: absolute; top: 0; left: 0; width: 100%; height: 100%; poin
   </svg>
   <div class="layer">
 <div class="node complete critical" data-id="WP-09"><div class="id">09&nbsp;&nbsp;BASE DEL BACKEND</div><div class="name">Base del backend</div><div class="subtitle">api/ (Vercel Functions) + Neon Postgres</div><div class="frac">5/5</div></div>
-<div class="node planned" data-id="WP-17"><div class="id">17&nbsp;&nbsp;NEWSLETTER Y EMAILS (RESEND)</div><div class="name">Newsletter y emails (Resend)</div><div class="subtitle">Reconfigurar el alta y las bajas</div><div class="frac">0/4</div></div>
+<div class="node planned" data-id="WP-17"><div class="id">17&nbsp;&nbsp;NEWSLETTER Y EMAILS (RESEND)</div><div class="name">Newsletter y emails (Resend)</div><div class="subtitle">Reconfigurar el alta y las bajas</div><div class="frac">2/4</div></div>
 </div>
 <div class="layer">
 <div class="node complete critical" data-id="WP-10"><div class="id">10&nbsp;&nbsp;LOGIN POR EMAIL + ROLES Y PERMISOS</div><div class="name">Login por email + roles y permisos</div><div class="subtitle">Código por email (Better Auth) · attendee, speaker, staff, admin</div><div class="frac">6/6</div></div>
@@ -170,8 +170,6 @@ svg#edges { position: absolute; top: 0; left: 0; width: 100%; height: 100%; poin
 <div class="layer">
 <div class="node planned" data-id="WP-06"><div class="id">06&nbsp;&nbsp;PASES QR + CHECK-IN</div><div class="name">Pases QR + check-in</div><div class="subtitle">Tiene que funcionar el día del evento sí o sí</div><div class="frac">0/6</div></div>
 <div class="node planned critical" data-id="WP-07"><div class="id">07&nbsp;&nbsp;DIRECTORIO Y GRAFO POR ESCUELA</div><div class="name">Directorio y grafo por escuela</div><div class="subtitle">Opt-in · escuela UPM + intereses</div><div class="frac">0/7</div></div>
-<div class="node planned" data-id="WP-15"><div class="id">15&nbsp;&nbsp;EMAILS DE CAMBIOS DE HORARIO</div><div class="name">Emails de cambios de horario</div><div class="subtitle">Aplazado</div><div class="frac">0/3</div></div>
-<div class="node planned" data-id="WP-16"><div class="id">16&nbsp;&nbsp;ASISTENCIA Y LISTA DE ESPERA</div><div class="name">Asistencia y lista de espera</div><div class="subtitle">Aplazado · liberar plazas</div><div class="frac">0/4</div></div>
 </div>
 <div class="layer">
 <div class="node planned critical" data-id="WP-08"><div class="id">08&nbsp;&nbsp;ACREDITACIONES AUTOMATIZADAS</div><div class="name">Acreditaciones automatizadas</div><div class="subtitle">Nombre, rol, escuela y QR</div><div class="frac">0/4</div></div>
@@ -201,8 +199,8 @@ const GRAPH = {
   },
   "WP-17": {
     "title": "Newsletter y emails (Resend)",
-    "status": "skeleton",
-    "tasks_done": 0,
+    "status": "in_progress",
+    "tasks_done": 2,
     "tasks_total": 4,
     "deps": [],
     "unlocks": [],
@@ -234,9 +232,7 @@ const GRAPH = {
     ],
     "unlocks": [
       "WP-06",
-      "WP-07",
-      "WP-15",
-      "WP-16"
+      "WP-07"
     ],
     "critical": true,
     "external": true
@@ -286,30 +282,6 @@ const GRAPH = {
       "WP-14"
     ],
     "critical": true,
-    "external": false
-  },
-  "WP-15": {
-    "title": "Emails de cambios de horario",
-    "status": "skeleton",
-    "tasks_done": 0,
-    "tasks_total": 3,
-    "deps": [
-      "WP-05"
-    ],
-    "unlocks": [],
-    "critical": false,
-    "external": false
-  },
-  "WP-16": {
-    "title": "Asistencia y lista de espera",
-    "status": "skeleton",
-    "tasks_done": 0,
-    "tasks_total": 4,
-    "deps": [
-      "WP-05"
-    ],
-    "unlocks": [],
-    "critical": false,
     "external": false
   },
   "WP-08": {

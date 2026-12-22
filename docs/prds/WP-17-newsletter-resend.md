@@ -30,7 +30,7 @@ Afecta a la web que ya está publicada y no necesita el backend nuevo.
 ## Fuera de alcance
 
 - Contactos de compradores entre ediciones → WP-12
-- Emails de cambios de horario → WP-15
+- Emails de cambios de horario → WP-15 (cerrado por ahora)
 
 ## Estado
 
