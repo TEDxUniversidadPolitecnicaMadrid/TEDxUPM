@@ -102,7 +102,7 @@ const cup = (m: Mats, x: number, y: number, z: number) => [turned([[0, 0], [.024
 
 /* ── Puestos ── */
 function stand(m: Mats, i: number) { // origen: centro del suelo del stand; la pared trasera queda en −z y la parte abierta en +z
-  const W = 3.5, D = 4, label = `Partner ${i + 1}`, light1 = i % 2 === 1, face = light1 ? m.white : m.panel, back = -D / 2 + .15, p: THREE.Object3D[] = [];
+  const W = 3.5, D = 4, label = `Stand ${i + 1}`, light1 = i % 2 === 1, face = light1 ? m.white : m.panel, back = -D / 2 + .15, p: THREE.Object3D[] = [];
   p.push(rbox(W, .05, D, m.felt, 0, .025, 0, .01), ...[-1, 1].map(s => slab(.02, .052, D, m.alu, s * W / 2, .027, 0)), slab(W, .052, .02, m.alu, 0, .027, D / 2));
   const art = picture(W - .06, 2.5, wall([label], light1)); art.position.set(0, 1.33, back + .056); p.push(rbox(W, 2.6, .1, face, 0, 1.35, back, .01), art, rbox(W + .02, .06, .16, m.red, 0, 2.66, back, .01), ...armLight(m, -1).concat(armLight(m, 0), armLight(m, 1)).map(o => { o.position.z += back; return o; }));
   const side = i % 2 ? 1 : -1; p.push(rbox(.08, 1.1, 1.3, face, side * (W / 2 - .05), .6, back + .7, .01), rbox(.1, .03, 1.32, m.wood, side * (W / 2 - .05), 1.165, back + .7)); // lateral bajo

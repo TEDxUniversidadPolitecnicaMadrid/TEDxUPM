@@ -6,12 +6,12 @@ const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
 
 const t = {
   es: {
-    title: 'Entradas', when: '26 de febrero de 2027, de 09:00 a 19:30 (horario provisional)', soon: 'La venta aún no está abierta.', news: 'Recibir novedades', terms: 'Condiciones de contratación',
+    title: 'Entradas', when: '26 de febrero de 2027, de 09:00 a 19:30 (horario provisional)', soon: 'La venta aún no está abierta.', news: 'Avisadme de las novedades', terms: 'Condiciones de contratación',
     general: 'Entrada general', upm: 'Miembros de la UPM', price: (n: number) => `${n} €`,
     tax: 'Precios por persona para la jornada completa, IVA incluido.',
   },
   en: {
-    title: 'Tickets', when: '26 February 2027, 09:00 to 19:30 (provisional times)', soon: 'Tickets are not on sale yet.', news: 'Get updates', terms: 'Terms of sale',
+    title: 'Tickets', when: '26 February 2027, 09:00 to 19:30 (provisional times)', soon: 'Tickets are not on sale yet.', news: 'Keep me posted', terms: 'Terms of sale',
     general: 'General admission', upm: 'UPM members', price: (n: number) => `€${n}`,
     tax: 'Prices per person for the full day, VAT included.',
   },

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { event, href, type Locale } from '../data/event';
-import { SiteFooter, SiteHeader } from './Site';
+import { Arrow, SiteFooter, SiteHeader } from './Site';
 
 // Inicio del evento: 26/02/2027 09:00 en Madrid (CET, UTC+1 en febrero).
 const START = Date.parse('2027-02-26T09:00:00+01:00');
@@ -185,7 +185,7 @@ export function ComingSoon({ locale }: { locale: Locale }) {
           {points && <ul className="cs-points">
             {points.map(([name, text]) => <li key={name}><strong>{name}</strong>: {text}</li>)}
           </ul>}
-          <a href={url} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>{cta} <span aria-hidden="true">{external ? '↗︎' : '→'}</span></a>
+          <a href={url} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>{cta} <span aria-hidden="true"><Arrow to={external ? 'out' : 'right'} /></span></a>
         </article>;
       })}
     </section>
@@ -196,7 +196,7 @@ export function ComingSoon({ locale }: { locale: Locale }) {
         <p className="cs-label">{p.venue.label}</p>
         <h2 id="cs-venue-title">{p.venue.title}</h2>
         <address>Calle de José Gutiérrez Abascal, 2<br />28006 Madrid</address>
-        <a href={event.directions} target="_blank" rel="noreferrer">{p.venue.cta} <span aria-hidden="true">↗︎</span></a>
+        <a href={event.directions} target="_blank" rel="noreferrer">{p.venue.cta} <span aria-hidden="true"><Arrow /></span></a>
       </div>
     </section>
 

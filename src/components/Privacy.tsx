@@ -1,5 +1,5 @@
 import { event, type Locale } from '../data/event';
-import { SiteFooter, SiteHeader } from './Site';
+import { Arrow, SiteFooter, SiteHeader } from './Site';
 
 const t = {
   es: {
@@ -62,7 +62,7 @@ export function Privacy({ locale }: { locale: Locale }) {
       <p>{p.periods}</p>
       <p>{p.retentionPending}</p>
       <h2>{p.rights}</h2>
-      <p>{p.exercise} <a className="cs-policy-link" href="https://www.aepd.es/" target="_blank" rel="noreferrer">{p.authority} ↗︎</a>.</p>
+      <p>{p.exercise} <a className="cs-policy-link" href="https://www.aepd.es/" target="_blank" rel="noreferrer">{p.authority} <Arrow /></a>.</p>
     </section>
     <SiteFooter locale={locale} />
   </main>;

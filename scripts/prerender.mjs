@@ -9,15 +9,15 @@ const pages = {
   '': { title: '26.02.2027', es: 'TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.', en: 'TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.' },
   'partners/': { title: 'Partners', es: 'Cómo colaborar con TEDxUniversidad Politécnica Madrid: tres formas de participar en la jornada del 26 de febrero de 2027.', en: 'How to partner with TEDxUniversidad Politécnica Madrid: three ways to take part on 26 February 2027.' },
 };
-pages['login/'] = { title: 'Acceso', es: 'Acceso a tu cuenta de TEDxUniversidad Politécnica Madrid.', en: 'Sign in to your TEDxUniversidad Politécnica Madrid account.' };
-pages['cuenta/'] = { title: 'Cuenta', es: 'Tu cuenta de TEDxUniversidad Politécnica Madrid.', en: 'Your TEDxUniversidad Politécnica Madrid account.' };
+pages['login/'] = { title: { es: 'Acceso', en: 'Sign in' }, es: 'Acceso a tu cuenta de TEDxUniversidad Politécnica Madrid.', en: 'Sign in to your TEDxUniversidad Politécnica Madrid account.' };
+pages['cuenta/'] = { title: { es: 'Cuenta', en: 'Account' }, es: 'Tu cuenta de TEDxUniversidad Politécnica Madrid.', en: 'Your TEDxUniversidad Politécnica Madrid account.' };
 pages['boletin/'] = { title: { es: 'Boletín', en: 'Newsletter' }, es: 'Confirma tu suscripción al boletín o date de baja.', en: 'Confirm your newsletter subscription or unsubscribe.' };
-pages['privacidad/'] = { title: { es: 'Privacidad', en: 'Privacy' }, es: 'Cómo tratamos los datos de acceso y del boletín.', en: 'How we process event account and newsletter data.' };
+pages['privacidad/'] = { title: { es: 'Privacidad', en: 'Privacy' }, es: 'Cómo tratamos los datos de la cuenta, del directorio y del boletín.', en: 'How we process account, directory and newsletter data.' };
 pages['entradas/'] = { title: { es: 'Entradas', en: 'Tickets' }, es: 'Precios de las entradas de TEDxUniversidad Politécnica Madrid, 26 de febrero de 2027.', en: 'Ticket prices for TEDxUniversidad Politécnica Madrid, 26 February 2027.' };
 pages['condiciones/'] = { title: { es: 'Condiciones de contratación', en: 'Terms of sale' }, es: 'Condiciones de contratación de las entradas.', en: 'Terms of sale for tickets.' };
 pages['aviso-legal/'] = { title: { es: 'Aviso legal', en: 'Legal notice' }, es: 'Titular y datos legales de la web.', en: 'Website owner and legal details.' };
 pages['directorio/'] = { title: { es: 'Directorio de participantes', en: 'Participant directory' }, es: 'Directorio de participantes por escuela e intereses.', en: 'Participant directory by school and interests.' };
-pages['preview/'] = { title: 'Preview', es: 'TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.', en: 'TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.' };
+pages['preview/'] = { title: '26.02.2027', es: 'Un día de charlas en la Escuela de Industriales de la UPM (ETSII, Madrid). 26 de febrero de 2027.', en: 'A day of talks at the UPM School of Industrial Engineering (ETSII, Madrid). 26 February 2027.' };
 for (const s of speakers) if (s.slug) pages[`preview/ponentes/${s.slug}/`] = { title: s.name, es: `${s.name}, ponente de TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.`, en: `${s.name}, speaker at TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.` };
 const html = (locale, page) => {
   const title = typeof pages[page].title === 'string' ? pages[page].title : pages[page].title[locale];

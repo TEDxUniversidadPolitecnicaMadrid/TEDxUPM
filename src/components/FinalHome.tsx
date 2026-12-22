@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { event, href, type Locale } from '../data/event';
 import { places, program, speakers, type Speaker } from '../data/final';
 import { Subscribe } from './ComingSoon';
-import { SiteFooter, SiteHeader } from './Site';
+import { Arrow, SiteFooter, SiteHeader } from './Site';
 import { TedxMark } from './TedxMark';
 import type { Explorable, Signs } from './final3d';
 
@@ -12,26 +12,24 @@ const NAME: [string, string] = ['Universidad', 'Politécnica Madrid'];
 
 const t = {
   es: {
-    nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar', partners: 'Partners' }, cta: 'Recibir novedades',
-    meta: ['26 de febrero de 2027', 'ETSII, Madrid'], news: 'Recibir novedades', toSpeakers: 'Ponentes',
-    step: { label: 'Sala de la Máquina', title: 'Charlas junto a una máquina de vapor de 1832', body: 'Preside el hall de la ETSII. Aquí se desayuna, se hacen las pausas y se habla con los ponentes.', explore: 'Recorrer la sala en 3D' },
-    speakers: { title: 'Los primeros en subir al escenario', body: 'Quedan nombres por desvelar.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer', tba: 'Por anunciar' },
+    nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar' }, cta: 'Avisadme de las novedades',
+    meta: ['26 de febrero de 2027', 'ETSII, Madrid'], what: 'La UPM tiene mucho que contar.', toSpeakers: 'Ver ponentes',
+    step: { title: 'Las charlas siguen en la Sala de la Máquina', body: 'Habla con los ponentes, conoce a otros asistentes y aprende de las empresas y los clubes de la UPM en sus stands. Todo alrededor de una máquina de vapor de 1832.', explore: 'Recorrer la sala en 3D' },
+    speakers: { title: 'Ellos ya tienen algo que contar', body: 'Son los primeros ponentes. Más por confirmar.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer en 3D', tba: 'Por anunciar' },
     program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
     where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
-    explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · W A S D o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
+    explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · WASD o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
     signs: { activities: [['Clubes UPM'], ['Simuladores'], ['Robótica y', 'experiencias']], catering: 'Catering' } satisfies Signs,
-    draft: 'recreación orientativa',
   },
   en: {
-    nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there', partners: 'Partners' }, cta: 'Get updates',
-    meta: ['26 February 2027', 'ETSII, Madrid'], news: 'Get updates', toSpeakers: 'Speakers',
-    step: { label: 'Machine Hall', title: 'Talks beside an 1832 steam engine', body: 'It presides over the ETSII hall. Breakfast, breaks and time with the speakers happen here.', explore: 'Explore the hall in 3D' },
-    speakers: { title: 'The first to take the stage', body: 'More names are still to be revealed.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore', tba: 'To be announced' },
+    nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there' }, cta: 'Keep me posted',
+    meta: ['26 February 2027', 'ETSII, Madrid'], what: 'UPM has a lot to say.', toSpeakers: 'See the speakers',
+    step: { title: 'The talks carry on in the Machine Hall', body: 'Talk to the speakers, meet other attendees and learn from companies and UPM clubs at their stands. All around an 1832 steam engine.', explore: 'Explore the hall in 3D' },
+    speakers: { title: 'They already have something to say', body: 'These are the first speakers. More to be confirmed.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore in 3D', tba: 'To be announced' },
     program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
     where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
-    explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · W A S D or arrow keys to move', touch: 'Drag to look around · arrows to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
+    explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · WASD or arrow keys to move', touch: 'Drag to look around · arrows to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
     signs: { activities: [['UPM clubs'], ['Simulators'], ['Robotics and', 'experiences']], catering: 'Catering' } satisfies Signs,
-    draft: 'indicative recreation',
   },
 };
 
@@ -79,7 +77,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
   }, []);
 
   return <main id="main" className="cs wf">
-    <SiteHeader locale={locale} page="preview" nav={[['#ponentes', p.nav.speakers], ['#programa', p.nav.program], ['#lugar', p.nav.where], [href(locale, 'partners'), p.nav.partners]]} cta={['#novedades', p.cta]} />
+    <SiteHeader locale={locale} page="preview" nav={[['#ponentes', p.nav.speakers], ['#programa', p.nav.program], ['#lugar', p.nav.where]]} cta={['#novedades', p.cta]} />
 
     <section ref={intro} className="wf-intro" aria-labelledby="wf-title">
       <div className="wf-pin">
@@ -89,11 +87,12 @@ export function FinalHome({ locale }: { locale: Locale }) {
           <div className="wf-stack">
             <p className="cs-label wf-meta"><span>{p.meta[0]}</span> <span>{p.meta[1]}</span></p>
             <h1 id="wf-title" className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>{NAME.join(' ')}</span></h1>
+            <p>{p.what}</p>
           </div>
-          <div className="wf-btns"><a className="wf-solid" href="#novedades">{p.news}</a><a className="wf-line" href="#ponentes">{p.toSpeakers}</a></div>
+          <div className="wf-btns"><a className="wf-solid" href="#novedades">{p.cta}</a><a className="wf-line" href="#ponentes">{p.toSpeakers}</a></div>
         </div>
         <div className={`wf-step${step === 1 ? ' on' : ''}`} inert={step !== 1}>
-          <div className="wf-stack"><p className="cs-label">{p.step.label}</p><h2>{p.step.title}</h2><p>{p.step.body}</p></div>
+          <div className="wf-stack"><h2>{p.step.title}</h2><p>{p.step.body}</p></div>
           <button type="button" className="wf-line" onClick={() => setExplore('hall')}>{p.step.explore}</button>
         </div>
       </div>
@@ -104,7 +103,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
         <div className="wf-copy"><h2 id="wf-sp-title">{p.speakers.title}</h2><p>{p.speakers.body}</p><a className="wf-line" href="#novedades">{p.speakers.more}</a></div>
         <div className="wf-window">
           <canvas ref={audCanvas} aria-hidden="true" />
-          <div className="wf-over"><p>{p.speakers.aud} <i>{p.draft}</i></p><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore}</button></div>
+          <div className="wf-over"><p>{p.speakers.aud}</p><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore}</button></div>
         </div>
       </div>
       <ul className="wf-speakers">
@@ -125,11 +124,11 @@ export function FinalHome({ locale }: { locale: Locale }) {
 
     <section id="lugar" className="wf-sec" aria-labelledby="wf-wh-title">
       <div className="wf-split">
-        <div className="wf-window"><canvas ref={etsiiCanvas} aria-hidden="true" /><div className="wf-over"><p>{p.where.model} <i>{p.draft}</i></p></div></div>
+        <div className="wf-window"><canvas ref={etsiiCanvas} aria-hidden="true" /><div className="wf-over"><p>{p.where.model}</p></div></div>
         <div className="wf-copy">
           <h2 id="wf-wh-title">{p.where.title}</h2>
           <address>{event.address.replace(' · Madrid', '')} · 28006 Madrid</address>
-          <a className="wf-line" href={event.directions} target="_blank" rel="noreferrer">{p.where.cta} <span aria-hidden="true">↗︎</span></a>
+          <a className="wf-line" href={event.directions} target="_blank" rel="noreferrer">{p.where.cta} <span aria-hidden="true"><Arrow /></span></a>
         </div>
       </div>
     </section>
@@ -167,11 +166,11 @@ function Explore({ which, locale, onClose }: { which: Explorable; locale: Locale
     }).catch(() => setError(true));
     return () => { cancelled = true; api.current?.dispose(); api.current = null; };
   }, [which, locale]);
-  const pad = (k: string, label: string) => <button type="button" aria-label={label} onPointerDown={() => api.current?.press(k, true)} onPointerUp={() => api.current?.press(k, false)} onPointerLeave={() => api.current?.press(k, false)}>{label}</button>;
+  const pad = (k: string, to: 'up' | 'left' | 'down' | 'right') => <button type="button" onPointerDown={() => api.current?.press(k, true)} onPointerUp={() => api.current?.press(k, false)} onPointerLeave={() => api.current?.press(k, false)}><Arrow to={to} /></button>;
   return <dialog ref={dialog} className="wf-explore" aria-label={p[which]} onClose={onClose}>
     <div ref={stage} className="wf-stage" />
-    <header><p><strong>{p[which]}</strong></p><button type="button" className="wf-line" onClick={() => dialog.current?.close()}>{p.close} <span aria-hidden="true">✕</span></button></header>
-    <div className="wf-pad" aria-hidden="true"><span />{pad('ArrowUp', '↑')}<span />{pad('ArrowLeft', '←')}{pad('ArrowDown', '↓')}{pad('ArrowRight', '→')}</div>
+    <header><p><strong>{p[which]}</strong></p><button type="button" className="wf-line" onClick={() => dialog.current?.close()}>{p.close}</button></header>
+    <div className="wf-pad" aria-hidden="true"><span />{pad('ArrowUp', 'up')}<span />{pad('ArrowLeft', 'left')}{pad('ArrowDown', 'down')}{pad('ArrowRight', 'right')}</div>
     <p className="wf-hint">{error ? p.error : <><span className="wf-keys">{p.hint}</span><span className="wf-touch">{p.touch}</span></>}</p>
   </dialog>;
 }

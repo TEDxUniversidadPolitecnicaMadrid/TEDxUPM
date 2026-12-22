@@ -5,13 +5,13 @@ import { DirectoryCard, initialsOf, schoolOf } from './DirectoryCard';
 
 const t = {
   es: {
-    title: 'Grafo por escuela',
+    title: 'Mapa por escuela',
     hint: 'Selecciona a alguien para ver con quién comparte intereses. Pulsa Escape para quitar la selección.',
     connections: 'Intereses en común',
     none: 'No comparte intereses con las personas de esta vista.',
   },
   en: {
-    title: 'Network by school',
+    title: 'Map by school',
     hint: 'Select someone to see who shares their interests. Press Escape to clear the selection.',
     connections: 'Shared interests',
     none: 'They share no interests with anyone in this view.',
