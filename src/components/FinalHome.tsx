@@ -13,7 +13,7 @@ const NAME: [string, string] = ['Universidad', 'Politécnica Madrid'];
 const t = {
   es: {
     nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar', partners: 'Partners' }, cta: 'Recibir novedades',
-    meta: '26 de febrero de 2027 · ETSII · Madrid', news: 'Recibir novedades', toSpeakers: 'Ponentes',
+    meta: ['26 de febrero de 2027', 'ETSII, Madrid'], news: 'Recibir novedades', toSpeakers: 'Ponentes',
     step: { label: 'Sala de la Máquina', title: 'Charlas junto a una máquina de vapor de 1832', body: 'Preside el hall de la ETSII. Aquí se desayuna, se hacen las pausas y se habla con los ponentes.', explore: 'Recorrer la sala en 3D' },
     speakers: { title: 'Los primeros en subir al escenario', body: 'Quedan nombres por desvelar.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer', tba: 'Por anunciar' },
     program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
@@ -24,7 +24,7 @@ const t = {
   },
   en: {
     nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there', partners: 'Partners' }, cta: 'Get updates',
-    meta: '26 February 2027 · ETSII · Madrid', news: 'Get updates', toSpeakers: 'Speakers',
+    meta: ['26 February 2027', 'ETSII, Madrid'], news: 'Get updates', toSpeakers: 'Speakers',
     step: { label: 'Machine Hall', title: 'Talks beside an 1832 steam engine', body: 'It presides over the ETSII hall. Breakfast, breaks and time with the speakers happen here.', explore: 'Explore the hall in 3D' },
     speakers: { title: 'The first to take the stage', body: 'More names are still to be revealed.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore', tba: 'To be announced' },
     program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
@@ -87,7 +87,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
         <div className="wf-shade" />
         <div className={`wf-step${step === 0 ? ' on' : ''}`} inert={step !== 0}>
           <div className="wf-stack">
-            <p className="cs-label">{p.meta}</p>
+            <p className="cs-label wf-meta"><span>{p.meta[0]}</span> <span>{p.meta[1]}</span></p>
             <h1 id="wf-title" className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>{NAME.join(' ')}</span></h1>
           </div>
           <div className="wf-btns"><a className="wf-solid" href="#novedades">{p.news}</a><a className="wf-line" href="#ponentes">{p.toSpeakers}</a></div>

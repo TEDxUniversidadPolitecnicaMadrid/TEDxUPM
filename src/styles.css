@@ -221,6 +221,7 @@ html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 .wf-step.on{opacity:1;translate:0 0;pointer-events:auto;transition:opacity .3s cubic-bezier(.23,1,.32,1),translate .3s cubic-bezier(.23,1,.32,1)}
 .wf-stack{display:grid;gap:14px;justify-items:start}.wf-stack p:not(.cs-label){max-width:46ch;color:#bdbdbd;line-height:1.6}
 .wf-mark{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .22em;font-size:clamp(32px,4.6vw,76px);font-weight:500;line-height:1;letter-spacing:-.045em}.wf-mark .brand-mark{width:auto;height:.74em}
+.wf .wf-meta{display:flex;flex-wrap:wrap;gap:4px .7em;font-size:clamp(13px,1.05vw,16px);letter-spacing:.08em}
 .wf-btns{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 /* Secciones sobre negro fijo; los renders secundarios van a media anchura */
 .wf-sec{padding:clamp(40px,5vw,72px) var(--g);scroll-margin-top:64px}

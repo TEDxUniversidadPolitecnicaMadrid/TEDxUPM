@@ -20,7 +20,7 @@ export const speakers: Speaker[] = [
   { slug: 'pablo-rodriguez-fernandez', field: { es: 'Fusión nuclear en el MIT', en: 'Nuclear fusion at MIT' }, fit: [97, 23.6, 59], name: 'Pablo Rodriguez-Fernandez', photo: '/img/ponentes/pablo-rodriguez.webp', linkedin: 'https://www.linkedin.com/in/prfmit/', topic: { es: 'Tema por anunciar', en: 'Topic to be announced' }, bio: { es: 'Pablo Rodriguez-Fernandez trabaja para que la energía de fusión llegue a ser una realidad. Estudió Ingeniería Industrial en la Universidad Politécnica de Madrid y se doctoró en el MIT, donde hoy dirige el grupo MFE-IM del Plasma Science and Fusion Center, dedicado a predecir cómo se comporta el plasma dentro de un reactor. Su tesis ayudó a resolver un misterio de veinte años: por qué enfriar el borde del plasma puede calentar su centro. Le valió el premio Del Favero del MIT, y Forbes lo incluyó en su lista 30 Under 30 de 2021.', en: 'Pablo Rodriguez-Fernandez works to make fusion energy a reality. He studied Industrial Engineering at Universidad Politécnica de Madrid and earned his PhD at MIT, where he now leads the MFE-IM group at the Plasma Science and Fusion Center, which predicts how plasma behaves inside a reactor. His thesis helped solve a twenty-year-old mystery: why cooling the edge of a plasma can heat its core. It earned him MIT\'s Del Favero Prize, and Forbes named him to its 2021 30 Under 30 list.' } }, // PENDIENTE (ponente confirmado el 22/12/2026): permiso de la foto y revisión de la bio (MIT News 2019, Forbes España 2020, Fundación Bankinter)
 ];
 
-type Slot = { time: string; place: 'hall' | 'aud' | 'desk'; title: Record<Locale, string>; sub?: Record<Locale, string>; end?: true };
+type Slot = { time: string; place: 'hall' | 'aud'; title: Record<Locale, string>; sub?: Record<Locale, string>; end?: true };
 export const block = (n: number): Record<Locale, string> => ({ es: `Bloque ${n} de charlas`, en: `Talks, block ${n}` });
 
 export const program: Slot[] = [
@@ -30,8 +30,7 @@ export const program: Slot[] = [
   { time: '11:30 – 12:15', place: 'hall', title: { es: 'Pausa: café y stands', en: 'Break: coffee and stands' } },
   { time: '12:15 – 13:45', place: 'aud', title: { es: 'Inteligencia artificial, robótica móvil y unicornios UPM', en: 'Artificial intelligence, mobile robotics and UPM unicorns' }, sub: block(2) },
   { time: '13:45 – 14:00', place: 'aud', title: { es: 'Cierre de la mañana', en: 'Morning close' } },
-  { time: '14:00 – 15:00', place: 'hall', title: { es: 'Comida (jornada completa)', en: 'Lunch (full-day ticket)' } },
-  { time: '14:30 – 15:00', place: 'desk', title: { es: 'Acreditación del turno de tarde', en: 'Afternoon check-in' } },
+  { time: '14:00 – 15:00', place: 'hall', title: { es: 'Comida', en: 'Lunch' } },
   { time: '15:00 – 16:30', place: 'aud', title: { es: 'Liderazgo, gestión de egos y presencia escénica', en: 'Leadership, managing egos and stage presence' }, sub: block(3) },
   { time: '16:30 – 17:15', place: 'hall', title: { es: 'Pausa: café y stands', en: 'Break: coffee and stands' } },
   { time: '17:15 – 18:45', place: 'aud', title: { es: 'Divulgación, impacto social, nuevas narrativas y comunidad', en: 'Outreach, social impact, new narratives and community' }, sub: block(4) },
@@ -41,5 +40,4 @@ export const program: Slot[] = [
 export const places: Record<Slot['place'], Record<Locale, string>> = {
   hall: { es: 'Sala de la Máquina', en: 'Machine Hall' },
   aud: { es: 'Salón de actos', en: 'Auditorium' },
-  desk: { es: 'Recepción', en: 'Reception' },
 };
