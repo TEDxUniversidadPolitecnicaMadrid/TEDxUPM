@@ -194,9 +194,9 @@ html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 .cs-nav a,:is(.wf,.ac) .cs-lang a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);background:linear-gradient(var(--red),var(--red)) 50% calc(100% - 10px)/0 2px no-repeat;transition:color .2s,background-size .3s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover) and (pointer:fine){.cs-nav a:hover,:is(.wf,.ac) .cs-lang a:hover{color:var(--red)}}.cs-nav a[aria-current],:is(.wf,.ac) .cs-lang a[aria-current]{background-size:60% 2px}
 @media(max-width:1000px){.cs-cta{display:none}.cs-menu{display:inline-flex}:is(.wf,.ac) .cs-lang{box-shadow:none;padding-left:0}
-.cs-nav{position:fixed;inset:72px 0 auto;display:none;flex-direction:column;gap:0;margin:0;padding:8px var(--g) 28px;background:#000;box-shadow:0 1px 0 #1d1d1d}
+.cs-nav{position:fixed;inset:72px 0 auto;display:none;flex-direction:column;gap:0;margin:0;max-height:calc(100dvh - 72px);overflow-y:auto;padding:8px var(--g) 28px;background:#000;box-shadow:0 1px 0 #1d1d1d}
 .cs-top.is-open .cs-nav{display:flex}.cs-top.is-open{background-color:#000}
-.cs-nav a{min-height:56px;font-size:26px;font-weight:500;letter-spacing:-.03em;background:none;box-shadow:0 1px 0 #1d1d1d}
+.cs-nav a{min-height:56px;font-size:26px;font-weight:500;letter-spacing:-.03em;background:none;box-shadow:0 1px 0 #1d1d1d}.cs-nav a[aria-current=page]{color:var(--red)}
 .cs-nav .cs-nav-cta{display:inline-flex;justify-content:center;margin-top:20px;min-height:48px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--red);box-shadow:none}}
 /* Móvil estrecho: cabecera compacta para que marca, idioma y «Cerrar» quepan en una línea */
 @media(max-width:720px){:is(.wf,.ac) .cs-tools{gap:4px}:is(.wf,.ac) .cs-top .cs-lang a{min-width:34px}:is(.wf,.ac) .cs-lang{margin-left:0}.cs-menu{margin-left:4px;padding:0 0 0 12px;letter-spacing:.08em;box-shadow:inset 1px 0 0 #3a3a3a}}

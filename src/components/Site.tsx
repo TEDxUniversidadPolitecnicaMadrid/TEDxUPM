@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import type { Role } from '../../api/_roles';
 import { event, href, type Locale, type Page } from '../data/event';
+import { api } from './client';
 import { TedxMark } from './TedxMark';
 
 // Flechas dibujadas, no caracteres: «↗» sale como emoji en algunos móviles.
@@ -23,22 +25,41 @@ const t = {
   },
 };
 
-// `nav` y `cta` solo los usa la web final: secciones, botón principal y menú desplegable en móvil.
+// Menú de las páginas con sesión. Con roles, el enlace solo sale tras confirmarlos con /api/auth/me; el permiso real lo comprueba la API.
+const MENU: { page: Page; es: string; en: string; roles?: Role[] }[] = [
+  { page: 'directorio', es: 'Directorio', en: 'Directory' },
+  { page: 'feed', es: 'En directo', en: 'Live' },
+  { page: 'cuenta', es: 'Mi cuenta', en: 'My account' },
+  { page: 'escaner', es: 'Escáner', en: 'Scanner', roles: ['staff', 'admin'] },
+  { page: 'pantalla', es: 'Pantallas', en: 'Screens', roles: ['staff', 'admin'] },
+  { page: 'acreditaciones', es: 'Acreditaciones', en: 'Badges', roles: ['admin'] },
+];
+
+// `nav` (secciones) y `cta` (botón principal) solo los usa la web final. Las páginas de MENU llevan su menú sin pedirlo.
 export function SiteHeader({ locale, page, nav, cta, langPath }: { locale: Locale; page: Page; nav?: [string, string][]; cta?: [string, string]; langPath?: string }) {
   const p = t[locale];
   const [open, setOpen] = useState(false);
-  return <header className={`cs-top${open ? ' is-open' : ''}`}>
+  const [role, setRole] = useState<Role>();
+  const button = useRef<HTMLButtonElement>(null);
+  const account = MENU.some(m => m.page === page);
+  useEffect(() => {
+    if (account) api('me').then(async r => { if (r.ok) setRole((await r.json()).role); }).catch(() => {});
+  }, [account]);
+  const links = account ? MENU.filter(m => !m.roles || (role && m.roles.includes(role))).map(m => ({ url: href(locale, m.page), label: m[locale], current: m.page === page }))
+    : nav?.map(([url, label]) => ({ url, label, current: false }));
+  const onKeyDown = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
+  return <header className={`cs-top${open ? ' is-open' : ''}`} onKeyDown={onKeyDown}>
     <a href={href(locale, page === 'preview' ? 'preview' : 'home')} className="cs-brand" aria-label={event.name}><TedxMark /><span>Universidad<br />Politécnica Madrid</span></a>
     <div className="cs-tools">
-      {nav && <nav id="cs-menu" className="cs-nav" aria-label={locale === 'es' ? 'Secciones' : 'Sections'} onClick={() => setOpen(false)}>
-        {nav.map(([url, label]) => <a key={url} href={url}>{label}</a>)}
+      {links && <nav id="cs-menu" className="cs-nav" aria-label={account ? (locale === 'es' ? 'Tu cuenta' : 'Your account') : (locale === 'es' ? 'Secciones' : 'Sections')} onClick={() => setOpen(false)}>
+        {links.map(l => <a key={l.url} href={l.url} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}
         {cta && <a className="cs-nav-cta" href={cta[0]}>{cta[1]}</a>}
       </nav>}
       <nav className="cs-lang" aria-label={p.lang}>
         {(['es', 'en'] as Locale[]).map(l => <a key={l} lang={l} href={langPath ? `/${l}/${langPath}` : href(l, page)} aria-current={l === locale ? 'true' : undefined}>{l.toUpperCase()}</a>)}
       </nav>
       {cta && <a className="cs-cta" href={cta[0]}>{cta[1]}</a>}
-      {nav && <button type="button" className="cs-menu" aria-expanded={open} aria-controls="cs-menu" onClick={() => setOpen(!open)}>{open ? (locale === 'es' ? 'Cerrar' : 'Close') : (locale === 'es' ? 'Menú' : 'Menu')}</button>}
+      {links && <button ref={button} type="button" className="cs-menu" aria-expanded={open} aria-controls="cs-menu" onClick={() => setOpen(!open)}>{open ? (locale === 'es' ? 'Cerrar' : 'Close') : (locale === 'es' ? 'Menú' : 'Menu')}</button>}
     </div>
   </header>;
 }

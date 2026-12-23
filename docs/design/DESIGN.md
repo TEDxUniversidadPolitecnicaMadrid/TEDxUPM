@@ -47,6 +47,10 @@ Comunes a los dos: mayúsculas, 700, 13px (15px en el CTA principal de página),
 
 Regla de uso: sólido para la acción que envía algo; subrayado para todo lo que lleva a otro sitio. Uno sólido por bloque como máximo.
 
+## Menú de las páginas con sesión
+
+Directorio, En directo y Mi cuenta, para todos; Escáner y Pantallas, para el equipo; Acreditaciones, solo administración. La lista está en `MENU` (`src/components/Site.tsx`) y sale sola en esas páginas; no en la web pública, el login ni la pantalla proyectada. La página actual va subrayada en rojo; en el menú móvil, en texto rojo. En móvil se cierra con Escape.
+
 ## Movimiento
 
 - X: trazo que recorre la figura en bucle (`cs-run`, 9s) y brillo suave (`cs-glow`).

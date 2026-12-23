@@ -31,7 +31,7 @@ Sin `vista` rotan cada 15 segundos las que tienen algo que enseñar. Los datos s
 
 - [x] **Front:** las cuatro vistas, en horizontal y en vertical.
 - [x] **Llegadas y totales por escuela:** `api/screen.ts`, solo staff, contrato en `src/data/screen.ts`.
-- [x] **Enlace** en «Mi cuenta» para staff y administración.
+- [x] **Enlace** en el menú de las páginas con sesión («Pantallas») para staff y administración.
 - [ ] **Publicaciones aprobadas (Hammad):** depende de la moderación del feed (WP-11). Detalle abajo.
 - [ ] **Probar con datos reales:** hasta ahora solo se ha visto con una API simulada y una base en memoria. Falta la base de desarrollo, con sesión de staff.
 - [ ] **Decidir (equipo):** cuántas pantallas hay, dónde van y si cada una rota o se queda en una vista.
@@ -47,7 +47,7 @@ Lo que sale en la sala lo ve todo el mundo en grande, así que no sale nada sin 
 
 ## Montarla el día del evento
 
-1. Entrar con una cuenta de staff, mejor que de administración, y abrir «Pantallas de la sala» en «Mi cuenta».
+1. Entrar con una cuenta de staff, mejor que de administración, y abrir «Pantallas» en el menú.
 2. Para dejar una vista fija, pasar el ratón por el pie: aparece un menú.
 3. Poner el navegador a pantalla completa y desactivar el reposo del ordenador.
 4. No dejar el ordenador sin vigilar: tiene una sesión abierta.
