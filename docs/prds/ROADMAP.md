@@ -40,7 +40,7 @@ graph TD
 | WP-08 | Acreditaciones automatizadas | done | 4/4 | M | WP-06, WP-07 | sí |
 | WP-09 | Base del backend | done | 5/5 | M | — | sí |
 | WP-10 | Login por email + roles y permisos | done | 6/6 | M | WP-09 | sí |
-| WP-11 | Feed en directo | done | 6/6 | M | WP-10 |  |
+| WP-11 | Feed en directo | in_progress | 6/9 | M | WP-10 |  |
 | WP-12 | RGPD y privacidad | skeleton | 0/6 | M | WP-07, WP-11 |  |
 | WP-13 | Auditoría de seguridad pre-lanzamiento | skeleton | 0/4 | M | WP-06, WP-08, WP-11, WP-12 | sí |
 | WP-14 | Pantallas en la sala | skeleton | 0/4 | M | WP-07, WP-11 |  |
