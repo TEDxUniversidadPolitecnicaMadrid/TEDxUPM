@@ -49,6 +49,8 @@ Regla de uso: sólido para la acción que envía algo; subrayado para todo lo qu
 
 ## Menú de las páginas con sesión
 
+Títulos siempre al margen izquierdo, encima de su contenido; nunca centrados ni en una columna aparte. Dos columnas solo cuando las dos cosas se usan a la vez: mapa y ficha, escribir y leer, cámara y búsqueda, campos cortos de un formulario.
+
 Directorio, En directo y Mi cuenta, para todos; Escáner y Pantallas, para el equipo; Acreditaciones, solo administración. La lista está en `MENU` (`src/components/Site.tsx`) y sale sola en esas páginas; no en la web pública, el login ni la pantalla proyectada. La página actual va subrayada en rojo; en el menú móvil, en texto rojo. En móvil se cierra con Escape.
 
 ## Imagen al compartir un enlace
@@ -63,6 +65,15 @@ Directorio, En directo y Mi cuenta, para todos; Escáner y Pantallas, para el eq
 - Páginas con cuenta: menos de 300 ms, solo `transform` y `opacity`, curva `cubic-bezier(.23,1,.32,1)`. Con teclado, sin animación. Los `:hover`, dentro de `@media (hover:hover) and (pointer:fine)`.
 - Mapa del directorio: el viaje a una escuela o persona se anima 250 ms; la rueda, el pellizco y el teclado van al instante.
 - Siempre: respeta `prefers-reduced-motion` (todo se desactiva) y no bloquees el scroll ni retrases el contenido.
+
+## `/preview`: 3D liso
+
+Un solo momento 3D fuerte, la portada: la X que se convierte en la máquina. Sala y ETSII en volúmenes mates, sin texturas; los materiales reales, solo en los recorridos. La X y la máquina, siempre en rojo TED (`#EB0028`): la luz lo oscurece, nunca lo vira a naranja. La forma de la máquina sale de la foto de la real (`maquina3d.ts`); no se cambia a ojo.
+
+- Fecha de la portada: pequeña, blanca, «26.02.2027».
+- Ponentes: máximo 5 por fila; X gris detrás, roja al señalar. En táctil, se enciende al pasar por el centro de la pantalla, de una en una.
+- Programa: línea del día, horizontal en escritorio y vertical por debajo de 1240px.
+- Sin punto final en frases sueltas (lemas, rótulos).
 
 ## Pantallas de la sala (`/pantalla`, `.sn`)
 

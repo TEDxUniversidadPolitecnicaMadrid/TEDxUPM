@@ -3,13 +3,15 @@
    Alturas y despiece de fachada: ESTIMADOS a partir de las fotos (no hay alzado acotado publicado). ── */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { across, bake, bent, cyl, group, mesh, picture, pipe, plain, slab, surface, turned, type V3 } from './materials3d';
+import { bake, bent, cyl, group, mesh, pause, picture, pipe, plain, slab, turned, type V3 } from './materials3d';
 
 type Opening = { x: number; y: number; w: number; h: number; arch?: boolean; blind?: boolean };
 
-export function makePalacio(r: THREE.WebGLRenderer, X: THREE.Object3D, shadows: boolean) {
+export async function makePalacio(r: THREE.WebGLRenderer, shadows: boolean) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0); scene.fog = new THREE.Fog(0, 190, 330);
-  const brick = surface('brick', 0xc9ae84), red = surface('brick', 0x9c5a44), stone = surface('plaster', 0xe6dcc4), tile = surface('roof', 0xb5643e, { roughness: .9 }), tileZ = across(surface('roof', 0xb5643e, { roughness: .9 })), zinc = surface('plaster', 0xb4babf, { roughness: .42, metalness: .45, flatShading: true }), flat = surface('plaster', 0x8d8f90), iron = plain(0x3c444b, { roughness: .5, metalness: .3 }), pane = plain(0x2b3238, { roughness: .12, metalness: .6 }), sky = plain(0x7f8b92, { roughness: .2, metalness: .5 });
+  // Maqueta lisa en blanco y grises: sin ladrillo, teja ni árboles.
+  const matte = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 1 });
+  const brick = matte(0xcfcfcf), red = matte(0x8a8a8a), stone = matte(0xf0f0f0), tile = red, zinc = brick, flat = red, iron = plain(0x3c444b, { roughness: .5, metalness: .3 }), pane = plain(0x2b3238, { roughness: .12, metalness: .6 }), sky = plain(0x7f8b92, { roughness: .2, metalness: .5 });
   const A = new THREE.Group(), add = (...o: THREE.Object3D[]) => A.add(...o);
   const block = (x0: number, x1: number, z0: number, z1: number, h: number, m: THREE.Material = brick, y = 0) => slab(x1 - x0, h, z1 - z0, m, (x0 + x1) / 2, y + h / 2, (z0 + z1) / 2);
 
@@ -47,7 +49,7 @@ export function makePalacio(r: THREE.WebGLRenderer, X: THREE.Object3D, shadows: 
   function roof(x0: number, x1: number, z0: number, z1: number, y: number, h: number, hip: boolean) {
     const w = x1 - x0, d = z1 - z0, alongX = w > d, L = Math.max(w, d) / 2, q = Math.min(w, d) / 2, e = hip ? L - q : L, P: V3[] = [[-L, 0, q], [L, 0, q], [e, h, 0], [-e, h, 0], [L, 0, -q], [-L, 0, -q]];
     const put = (ids: number[], m: THREE.Material) => { const g = new THREE.BufferGeometry(), v = ids.flatMap(i => P[i]); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(ids.length * 2).fill(0), 2)); g.computeVertexNormals(); at(mesh(g, m), (x0 + x1) / 2, y, (z0 + z1) / 2, alongX ? 0 : Math.PI / 2); };
-    put([0, 1, 2, 0, 2, 3, 4, 5, 3, 4, 3, 2], alongX ? tile : tileZ); put([1, 4, 2, 5, 0, 3], hip ? (alongX ? tileZ : tile) : brick);
+    put([0, 1, 2, 0, 2, 3, 4, 5, 3, 4, 3, 2], tile); put([1, 4, 2, 5, 0, 3], hip ? tile : brick);
     add(alongX ? pipe([(x0 + x1) / 2 - e, y + h, (z0 + z1) / 2], [(x0 + x1) / 2 + e, y + h, (z0 + z1) / 2], .22, tile) : pipe([(x0 + x1) / 2, y + h, (z0 + z1) / 2 - e], [(x0 + x1) / 2, y + h, (z0 + z1) / 2 + e], .22, tile));
   }
   const line = (n: number, len: number, o: Omit<Opening, 'x'>): Opening[] => Array.from({ length: n }, (_, i) => ({ x: -len / 2 + len * (i + .5) / n, ...o }));
@@ -59,6 +61,7 @@ export function makePalacio(r: THREE.WebGLRenderer, X: THREE.Object3D, shadows: 
     for (let i = 0; i < n; i++) add(slab(.7, .7, .12, red, x0 + .75 + (w - 1.5) * i / n, 7.1, zf + .03));
     const a = Math.atan2(4.3, 8.9); for (const s of [-1, 1]) for (let x = x0 + 2; x < x1 - 2; x += 2.6) { const g = slab(2.4, .12, 1.9, sky, x + 1.2, H + .4 + 4.3 * .52 + .1, 5.9 + s * 8.9 * .48); g.rotation.x = s * a; add(g); }
   }
+  await pause();
   // Pabellones de los extremos: torreones, portada en arco, ventanas altas y cubierta a cuatro aguas.
   for (const [x0, x1, out] of [[-89.8, -72.5, -1], [89.9, 107.4, 1]] as const) {
     const z0 = -51.5, z1 = 17.8, H = 14.6, c = (x0 + x1) / 2, w = x1 - x0; add(block(x0 + .6, x1 - .6, z0 + .6, z1 - .6, H));
@@ -75,6 +78,7 @@ export function makePalacio(r: THREE.WebGLRenderer, X: THREE.Object3D, shadows: 
     for (const x of [x0, x1 - 4.3]) { tower(x, x + 4.3, 13.9, 18.7, 15.6); at(face(1.9, 5.2, [{ x: 0, y: .6, w: 1.2, h: 2.9, arch: true }]), x + 2.15, 8.7, 18.85); }
   }
 
+  await pause();
   // Pabellón de entrada de la ETSII: pilastras jónicas pareadas, gran arco con luneta y puerta porticada.
   const CX = 8.9, Z = 34.4, PH = 18.9;
   add(block(-5.3, 23.1, 18, Z - 4, PH), block(-5.3, CX - 4.4, 30, Z - .6, PH), block(CX + 4.4, 23.1, 30, Z - .6, PH), block(CX - 4.5, CX + 4.5, 30, Z - .6, 3, brick, 15.9));
@@ -111,6 +115,7 @@ export function makePalacio(r: THREE.WebGLRenderer, X: THREE.Object3D, shadows: 
   // Nave de la Sala de la Máquina: cubierta de zinc y lucernario de vidrio (12 × 17 m, medido en la ortofoto)
   add(block(-5.6, 23.4, -15, 18.6, PH), block(-.5, 16.5, 3.2, 15.8, .5, iron, PH + .6), block(-.2, 16.2, 3.5, 15.5, .3, sky, PH + .95)); for (let i = 0; i <= 11; i++) add(slab(.12, .12, 12, iron, -.2 + 16.4 * i / 11, PH + 1.3, 9.5)); for (let i = 0; i <= 8; i++) add(slab(16.4, .12, .12, iron, 8, PH + 1.3, 3.5 + 12 * i / 8));
 
+  await pause();
   // Cúpula octogonal de 22,3 m entre caras: tambor de hierro con 24 ventanas, gajos de zinc con nervios y linterna.
   const DZ = -16.5, AP = 11.15, K = 1 / Math.cos(Math.PI / 8), oct = (o: THREE.Object3D) => { const g = group(CX - .4, 0, DZ, Math.PI / 8, o); add(g); }, y0 = PH + .2, y1 = y0 + 6.3;
   add(block(-5.7, 23.2, -39.7, -3, PH - .5), block(-6, 23.5, -40, -2.7, .35, stone, PH - .5)); oct(cyl((AP + .5) * K, (AP + .5) * K, .8, iron, 0, y0, 0, 8));
@@ -127,26 +132,13 @@ export function makePalacio(r: THREE.WebGLRenderer, X: THREE.Object3D, shadows: 
   add(block(-5.7, 22.8, -66, -39, 13, brick)); const ap = cyl(14.2, 14.2, 13, brick, 8.6, 6.5, -65.8, 40); add(ap, cyl(14.6, 14.6, .4, stone, 8.6, 13.2, -65.8, 40));
 
   // Suelo: acera, calzada de la calle José Gutiérrez Abascal y césped
-  const paving = surface('tiles', 0x8f8c86), road = surface('granite', 0x4a4b4d, { roughness: .95 }), lawn = surface('carpet', 0x4f5a3c, { roughness: 1 });
+  const paving = red, road = matte(0x1d1d1d), lawn = road;
   add(slab(260, .1, 190, road, 8, -.16, -10), slab(210, .14, 26, paving, 8, -.07, 27), slab(9.5, .02, 26, road, 30.5, .01, 28), slab(45, .3, 14, lawn, -48, .02, 26), slab(44, .3, 14, lawn, 64, .02, 26), slab(230, .3, 26, lawn, 8, -.1, 68), slab(230, .2, 3, paving, 8, -.05, 53.5));
   for (let x = -90; x < 110; x += 5) add(slab(2.2, .01, .14, stone, x, -.1, 46.5));
   for (const [x0, x1] of [[-70, -26], [42, 86]]) for (let x = x0; x <= x1; x += .5) add(slab(.04, 1.5, .04, iron, x, .9, 33.4)); for (const c of [-48, 64]) for (const y of [.4, 1.55]) add(slab(44, .06, .06, iron, c, y, 33.4));
   for (const x of [-60, -36, -12, 32, 52, 78]) add(turned([[.2, 0], [.16, .5], [.06, .7], [.05, 3.4], [.09, 3.5], [.05, 3.6]], iron, x, 0, 38, 10), cyl(.24, .15, .5, sky, x, 3.95, 38, 6), cyl(.03, .3, .22, iron, x, 4.3, 38, 6));
 
-  // Árboles: tronco y ramas con hojas sueltas. Cada hoja toma la normal de la copa, así la luz la modela como un volumen.
-  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const bark = surface('wood', 0x5a4a3c), leaf = plain(0x66714e, { roughness: .95, side: THREE.DoubleSide }), T = new THREE.Group(), pos: number[] = [], nor: number[] = [], v = new THREE.Vector3(), n = new THREE.Vector3();
-  T.add(turned([[.26, 0], [.17, .5], [.13, 3.2]], bark, 0, 0, 0, 9));
-  for (let k = 0; k < 11; k++) {
-    const a = k * 2.4, q = k ? .8 + rnd() * 1.25 : 0, c = new THREE.Vector3(Math.cos(a) * q, 4 + rnd() * 2.9, Math.sin(a) * q); T.add(pipe([0, 2.3 + rnd() * .8, 0], [c.x, c.y, c.z], .05, bark, 5));
-    for (let i = 0; i < 210; i++) { n.set(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); const o = c.clone().addScaledVector(n, 1.25 * (.55 + .45 * rnd())), t = new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(.2), b = t.clone().cross(v.set(rnd() - .5, rnd() - .5, rnd() - .5)).normalize().multiplyScalar(.14), m = o.clone().sub(v.set(0, 4.8, 0)).normalize().add(n).normalize(); for (const p of [o.clone().sub(t), o.clone().add(b), o.clone().add(t), o.clone().sub(t), o.clone().add(t), o.clone().sub(b)]) { pos.push(p.x, p.y, p.z); nor.push(m.x, m.y, m.z); } }
-  }
-  const leaves = new THREE.BufferGeometry(); leaves.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); leaves.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); leaves.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2)); T.add(mesh(leaves, leaf));
-  const spots: [number, number][] = []; for (let i = 0; i < 6; i++) spots.push([-68 + i * 8.2, 25 + (i % 2) * 5], [45 + i * 7.6, 26 + (i % 2) * 4]); for (let i = 0; i < 16; i++) { const x = -88 + i * 12.5; if (Math.abs(x - CX) > 26) spots.push([x, 62 + (i * 7) % 11]); } for (let i = 0; i < 12; i++) spots.push([-80 + i * 16, -86 - (i * 5) % 9]);
-  const o = new THREE.Object3D(); for (const q of bake(T).children as THREE.Mesh[]) { const im = new THREE.InstancedMesh(q.geometry, q.material as THREE.Material, spots.length); im.castShadow = im.receiveShadow = true; spots.forEach(([x, z], i) => { o.position.set(x, 0, z); o.rotation.y = i * 1.9; o.scale.setScalar(.85 + (i * 37 % 10) * .045); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); scene.add(im); }
-
-  scene.add(bake(A));
-  X.scale.setScalar(6.4); X.position.set(31, 3.2, 38.5); X.rotation.y = .2; X.castShadow = true; scene.add(X);
+  await pause(); scene.add(bake(A)); await pause();
   const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5; pm.dispose();
   const sun = new THREE.DirectionalLight(0xffffff, 3.2); sun.position.set(95, 95, 120); sun.castShadow = shadows; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .12;
   Object.assign(sun.shadow.camera, { left: -125, right: 125, top: 90, bottom: -90, near: 10, far: 420 }); scene.add(sun);

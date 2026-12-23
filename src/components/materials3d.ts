@@ -4,23 +4,26 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const RED = 0xeb0028;
+/** Móvil: mismas salas con menos triángulos y texturas más pequeñas (a ese tamaño no se nota). */
+export const small = () => matchMedia('(max-width: 720px)').matches;
 // Los materiales llevan el color real del hall. La web va en grises con rojo TED (decisión del equipo): `tone` los pasa a gris.
 const REAL_COLOR = false;
 export const tone = (hex: number) => { const c = new THREE.Color(hex); if (REAL_COLOR) return c; const l = c.r * .2126 + c.g * .7152 + c.b * .0722; return c.setRGB(l * 1.02, l, l * .97); };
 
-type Kind = 'tiles' | 'granite' | 'plaster' | 'wood' | 'fabric' | 'carpet' | 'brick' | 'roof';
-const METRES: Record<Kind, number> = { tiles: 2.4, granite: .7, plaster: 4, wood: 1.6, fabric: .25, carpet: .5, brick: 3.2, roof: 3 };
+type Kind = 'tiles' | 'granite' | 'plaster' | 'wood' | 'fabric' | 'carpet';
+const METRES: Record<Kind, number> = { tiles: 2.4, granite: .7, plaster: 4, wood: 1.6, fabric: .25, carpet: .5 };
 // Generador con semilla: la sala sale igual en cada visita.
 function random(seed: number) { return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
 
 function paint(kind: Kind) {
-  const N = 512, make = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+  const N = 512, make = () => { const c = document.createElement('canvas'); c.width = c.height = N * k; return c; }, k = small() ? .5 : 1;
   const a = make(), b = make(), c = a.getContext('2d')!, h = b.getContext('2d')!, r = random(kind.length * 97 + 11);
+  c.scale(k, k); h.scale(k, k);
   const grey = (v: number, al = 1) => `rgba(${v},${v},${v},${al})`;
   c.fillStyle = grey(225); c.fillRect(0, 0, N, N); h.fillStyle = grey(128); h.fillRect(0, 0, N, N);
   // Manchas grandes y suaves, repetidas en los bordes para que no se vea la junta.
   const blots = (n: number, size: number, al: number) => { for (let i = 0; i < n; i++) { const x = r() * N, y = r() * N, s = size * (.5 + r()), v = r() < .5 ? 90 : 255; for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { if (x + dx + s < 0 || x + dx - s > N || y + dy + s < 0 || y + dy - s > N) continue; const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, s); g.addColorStop(0, grey(v, al)); g.addColorStop(1, grey(v, 0)); c.fillStyle = g; c.fillRect(x + dx - s, y + dy - s, s * 2, s * 2); } } };
-  const specks = (n: number, size: number, al: number, bump = al) => { for (let i = 0; i < n; i++) { const x = r() * N, y = r() * N, s = 1 + r() * size, v = r() < .5 ? 40 : 255; c.fillStyle = grey(v, al * r()); c.fillRect(x, y, s, s); h.fillStyle = grey(v, bump * r()); h.fillRect(x, y, s, s); } };
+  const specks = (n: number, size: number, al: number, bump = al) => { for (let i = 0; i < n * k * k; i++) { const x = r() * N, y = r() * N, s = 1 + r() * size, v = r() < .5 ? 40 : 255; c.fillStyle = grey(v, al * r()); c.fillRect(x, y, s, s); h.fillStyle = grey(v, bump * r()); h.fillRect(x, y, s, s); } };
   if (kind === 'tiles') {
     const T = N / 8; h.fillStyle = grey(40); h.fillRect(0, 0, N, N); c.fillStyle = grey(110); c.fillRect(0, 0, N, N);
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = grey(190 + r() * 50); c.fillRect(i * T + 1, j * T + 1, T - 2, T - 2); h.fillStyle = grey(165 + r() * 14); h.fillRect(i * T + 1.5, j * T + 1.5, T - 3, T - 3); }
@@ -30,24 +33,20 @@ function paint(kind: Kind) {
   else if (kind === 'wood') {
     for (let x = 0; x < N; x++) { const v = 205 + 14 * Math.sin(x * Math.PI * 14 / N + Math.sin(x * Math.PI * 4 / N) * 3) + r() * 22; c.fillStyle = grey(v, .55); c.fillRect(x, 0, 1, N); h.fillStyle = grey(v * .6, .3); h.fillRect(x, 0, 1, N); }
     blots(14, 120, .08);
-  } else if (kind === 'brick') { // hiladas finas y una verdugada oscura cada 0,8 m
-    for (let j = 0; j < 64; j++) for (let i = 0; i < 17; i++) { c.fillStyle = grey(196 + r() * 44); c.fillRect((i - j % 2 / 2) * 32, j * 8, 31, 7); }
-    for (let j = 0; j < 4; j++) { c.fillStyle = grey(95, .8); c.fillRect(0, j * 128, N, 9); h.fillStyle = grey(60); h.fillRect(0, j * 128, N, 9); } blots(20, 120, .07);
-  } else if (kind === 'roof') { // teja curva: canales verticales
-    for (let x = 0; x < N; x++) { const v = Math.abs(Math.sin(x * Math.PI * 12 / N)); c.fillStyle = grey(130 + v * 100); c.fillRect(x, 0, 1, N); h.fillStyle = grey(v * 220); h.fillRect(x, 0, 1, N); }
-    for (let j = 0; j < 8; j++) { c.fillStyle = grey(90, .35); c.fillRect(0, j * 64, N, 5); } blots(40, 70, .12);
   } else { // tejido y moqueta
     const s = kind === 'fabric' ? 4 : 3;
     for (let x = 0; x < N; x += s) for (let y = 0; y < N; y += s) { const v = ((x + y) / s % 2 ? 235 : 185) + r() * 20 - (kind === 'carpet' ? r() * 70 : 0); c.fillStyle = grey(v); c.fillRect(x, y, s, s); h.fillStyle = grey(v * .8); h.fillRect(x, y, s, s); }
   }
-  const tex = (cv: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+  const tex = (cv: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = small() ? 2 : 8; return t; };
   const map = tex(a); map.colorSpace = THREE.SRGBColorSpace;
   return { map, bumpMap: tex(b) };
 }
 const cache = new Map<Kind, ReturnType<typeof paint>>();
+/** Cede el hilo un momento: montar una sala por partes no congela la página. */
+export const pause = () => new Promise<void>(r => setTimeout(r));
 /** Pinta las texturas de una en una, cediendo el hilo entre ellas: al montar la sala ya están en caché y la página se bloquea menos. */
 export async function warm(...kinds: Kind[]) {
-  for (const k of kinds) if (!cache.has(k)) { cache.set(k, paint(k)); await new Promise(r => setTimeout(r)); }
+  for (const k of kinds) if (!cache.has(k)) { cache.set(k, paint(k)); await pause(); }
 }
 /** La veta corre en horizontal en vez de en vertical. */
 export const across = (m: THREE.MeshStandardMaterial) => { m.userData.across = true; return m; };
@@ -65,12 +64,12 @@ export type V3 = [number, number, number];
 export function mesh(g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; }
 export const slab = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z);
 /** Caja con cantos redondeados: el brillo del canto es lo que quita el aspecto de bloque. */
-export const rbox = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, r = .015) => mesh(new RoundedBoxGeometry(w, h, d, r > .03 ? 2 : 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), m, x, y, z);
+export const rbox = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, r = .015) => small() ? slab(w, h, d, m, x, y, z) : mesh(new RoundedBoxGeometry(w, h, d, r > .03 ? 2 : 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), m, x, y, z);
 export const cyl = (r0: number, r1: number, h: number, m: THREE.Material, x: number, y: number, z: number, seg = 24) => mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m, x, y, z);
 export const turned = (pts: [number, number][], m: THREE.Material, x: number, y: number, z: number, seg = 28) => mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), seg), m, x, y, z);
 /** Tubo recto entre dos puntos. */
 export function pipe(a: V3, b: V3, r: number, m: THREE.Material, seg = 10) {
-  const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), o = mesh(new THREE.CylinderGeometry(r, r, p.distanceTo(q), seg), m);
+  const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), o = mesh(new THREE.CylinderGeometry(r, r, p.distanceTo(q), small() ? Math.min(seg, 5) : seg), m);
   o.position.copy(p).add(q).multiplyScalar(.5); o.quaternion.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, q.sub(p).normalize()); return o;
 }
 /** Tubo curvo que pasa por los puntos. */
@@ -93,7 +92,7 @@ export function group(x: number, y: number, z: number, ry: number, ...parts: THR
 
 /** Cartel o pantalla: lienzo dibujado sobre un plano que mira a +z. `lit`: emite luz (pantallas). */
 export function picture(w: number, h: number, draw: (c: CanvasRenderingContext2D, W: number, H: number) => void, lit = false) {
-  const cv = document.createElement('canvas'), k = 1024 / Math.max(w, h); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+  const cv = document.createElement('canvas'), k = (small() ? 512 : 1024) / Math.max(w, h); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
   const c = cv.getContext('2d')!, map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const go = () => { c.clearRect(0, 0, cv.width, cv.height); c.save(); draw(c, cv.width, cv.height); c.restore(); map.needsUpdate = true; };
   go(); document.fonts.ready.then(go);
@@ -125,7 +124,7 @@ export function bake(root: THREE.Object3D) {
     fotografiada en 360° desde `at`. El entorno negro inicial evita compilar cada material dos veces (sin y con reflejos). */
 export async function prepare(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, at?: V3, intensity = 1) {
   if (!at) { await r.compileAsync(scene, cam); return; }
-  const rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }), cube = new THREE.CubeCamera(.1, 60, rt), pm = new THREE.PMREMGenerator(r);
+  const rt = new THREE.WebGLCubeRenderTarget(small() ? 64 : 128, { type: THREE.HalfFloatType }), cube = new THREE.CubeCamera(.1, 60, rt), pm = new THREE.PMREMGenerator(r);
   cube.position.set(...at); let env = pm.fromCubemap(rt.texture); scene.environment = env.texture; scene.environmentIntensity = intensity;
   r.setRenderTarget(rt); const offscreen = r.compileAsync(scene, cam); r.setRenderTarget(null); await Promise.all([offscreen, r.compileAsync(scene, cam)]);
   for (let i = 0; i < 2; i++) { cube.update(r, scene); const next = pm.fromCubemap(rt.texture); env.dispose(); env = next; scene.environment = env.texture; } // 2 pasadas: un rebote de luz más

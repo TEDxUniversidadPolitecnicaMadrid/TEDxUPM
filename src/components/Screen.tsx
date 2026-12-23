@@ -39,7 +39,7 @@ function Room() {
   useEffect(() => {
     let off = () => {}, gone = false;
     // Sin WebGL queda el resplandor rojo sobre negro.
-    import('./final3d').then(({ mountHero }) => { if (!gone) off = mountHero(canvas.current!, scroll.current!, () => {}); }).catch(() => {});
+    import('./final3d').then(async ({ mountHero }) => { if (gone) return; off = await mountHero(canvas.current!, scroll.current!, () => {}); if (gone) off(); }).catch(() => {});
     return () => { gone = true; off(); };
   }, []);
   return <div className="sn-room" aria-hidden="true"><canvas ref={canvas} /><div className="wf-shade" /><div ref={scroll} className="sn-scroll" /></div>;
@@ -54,7 +54,7 @@ function Waiting({ locale }: { locale: Locale }) {
   }, []);
   return <section className="sn-low">
     <div>
-      <p className="cs-label sn-meta"><span>{p.meta[0]}</span> <span>{p.meta[1]}</span></p>
+      <p className="wf-date"><time dateTime={event.date}><span className="sr-only">{p.meta[0]}</span><b aria-hidden="true">26.02.2027</b></time><span>{p.meta[1]}</span></p>
       <h1 className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>Universidad Politécnica Madrid</span></h1>
     </div>
     {left.every(n => n === 0) ? <p className="sn-title">{p.welcome}</p>
