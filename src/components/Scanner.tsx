@@ -7,10 +7,10 @@ import { SiteHeader } from './Site';
 const t = {
   es: {
     title: 'Control de entrada', loading: 'Cargando…', noAccess: 'Esta página es solo para la organización.', login: 'Entrar', account: 'Mi cuenta',
-    start: 'Abrir la cámara', aim: 'Apunta al QR del pase', next: 'Siguiente', undo: 'Deshacer entrada', undone: 'Entrada deshecha: el pase vuelve a estar sin usar.',
+    start: 'Abrir la cámara', aim: 'Apunta al QR del pase', next: 'Siguiente', undo: 'Deshacer entrada', undone: 'Entrada deshecha. El pase vuelve a estar sin usar.',
     camera: 'No se puede usar la cámara. Da permiso en el navegador o busca a la persona por su nombre.',
     search: 'Buscar por nombre o correo', find: 'Buscar', none: 'Nadie coincide. Prueba con otro nombre o con el correo.', enter: 'Marcar entrada',
-    offline: 'Sin conexión: no se ha podido comprobar. Vuelve a escanear o usa la lista de respaldo.', stale: 'Esa entrada ha cambiado desde otro móvil. Busca a la persona para ver cómo está ahora.', expired: 'Tu sesión ha caducado. Vuelve a entrar.', error: 'No se ha podido completar. Inténtalo de nuevo.',
+    offline: 'Sin conexión. No se ha podido comprobar. Vuelve a escanear o usa la lista de respaldo.', stale: 'Esa entrada ha cambiado desde otro móvil. Busca a la persona para ver cómo está ahora.', expired: 'Tu sesión ha caducado. Vuelve a entrar.', error: 'No se ha podido completar. Inténtalo de nuevo.',
     result: { checked_in: 'Adelante', already_checked_in: 'Pase ya usado', revoked: 'Pase anulado', not_found: 'Pase no válido' },
     hint: { checked_in: '', already_checked_in: 'Entró a las', revoked: 'No puede entrar con este pase. Avisa a la organización.', not_found: 'Este QR no es de ningún pase. Busca a la persona por su nombre.' },
     byMe: '(lo marcaste tú)', status: { valid: 'Sin usar', used: 'Ya ha entrado', revoked: 'Anulado' }, noName: 'Sin nombre',
@@ -18,10 +18,10 @@ const t = {
   },
   en: {
     title: 'Check-in', loading: 'Loading…', noAccess: 'This page is for the organising team only.', login: 'Sign in', account: 'My account',
-    start: 'Open the camera', aim: 'Point at the pass QR code', next: 'Next', undo: 'Undo check-in', undone: 'Check-in undone: the pass is unused again.',
+    start: 'Open the camera', aim: 'Point at the pass QR code', next: 'Next', undo: 'Undo check-in', undone: 'Check-in undone. The pass is unused again.',
     camera: 'The camera is not available. Allow it in the browser or search for the person by name.',
     search: 'Search by name or email', find: 'Search', none: 'No matches. Try another name or the email.', enter: 'Check in',
-    offline: 'No connection: the pass could not be checked. Scan again or use the backup list.', stale: 'That check-in was changed on another phone. Search for the person to see their current status.', expired: 'Your session has expired. Sign in again.', error: 'Something went wrong. Please try again.',
+    offline: 'No connection. The pass could not be checked. Scan again or use the backup list.', stale: 'That check-in was changed on another phone. Search for the person to see their current status.', expired: 'Your session has expired. Sign in again.', error: 'Something went wrong. Please try again.',
     result: { checked_in: 'Go ahead', already_checked_in: 'Pass already used', revoked: 'Pass cancelled', not_found: 'Pass not valid' },
     hint: { checked_in: '', already_checked_in: 'Entered at', revoked: 'They cannot enter with this pass. Tell the organisers.', not_found: 'This QR code does not belong to any pass. Search for the person by name.' },
     byMe: '(marked by you)', status: { valid: 'Not used', used: 'Already in', revoked: 'Cancelled' }, noName: 'No name',

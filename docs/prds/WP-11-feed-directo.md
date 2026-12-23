@@ -1,13 +1,13 @@
 ---
 id: WP-11
 title: Feed en directo
-status: done
+status: in_progress
 size: M
 depends_on: [WP-10]
-owner: null
+owner: hammad
 external: false
 tasks_done: 6
-tasks_total: 6
+tasks_total: 9
 issue: null
 subtitle: Imágenes, reacciones, comentarios, menciones
 ---
@@ -30,3 +30,13 @@ Necesita sesión, roles y la ventana del evento.
 ## Estado
 
 Construido en `api/feed.ts` y `/es/feed/`. Se consulta cada 10 s en vez de tiempo real y muestra iniciales en vez de avatar (no hay avatares en la ficha).
+
+## Pendiente (Hammad): reportes y avisos de menciones
+
+Pedido por Abril el 23/12/2026. Con el mismo enfoque que el resto del feed: `api/feed.ts`, `db/schema.sql` y sus tests.
+
+- [ ] **Reportar:** un botón en cada publicación y comentario, con un reporte por persona y mensaje. El autor no sabe quién le ha reportado.
+- [ ] **Revisar:** administración y staff ven los mensajes reportados y deciden si borrarlos o descartar el reporte. Nada se oculta solo, para que un grupo no pueda tumbar un mensaje a base de reportes.
+- [ ] **Menciones:** un aviso dentro de la web, «Te han mencionado», con un número y enlace al mensaje. Sin correos: el día del evento serían demasiados y gastarían el cupo de envíos de los pases.
+
+Hay que aplicar el esquema nuevo en la base de desarrollo y, antes de publicar, en la real. La política de privacidad debe mencionar los reportes.
