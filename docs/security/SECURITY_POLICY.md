@@ -81,6 +81,12 @@ Antes de lanzar cualquier formulario real:
 - Solo se puede mencionar a quien aparece en el directorio y a quien publica podría ver.
 - **Purga** en marzo de 2027, junto con el directorio: `delete from "user"` (arrastra fichas, sesiones y feed) y `delete from invitations`. De `purchases` se conserva lo que exija la ley. A mano; apuntarlo en el calendario.
 
+## Pantallas de la sala (`api/screen.ts`, WP-14)
+
+- Solo staff o admin. Lo que devuelve se proyecta en público: totales, nunca nombres ni correos. Por escuela solo cuentan las fichas visibles de quien tiene acceso.
+- Ninguna publicación sale sin aprobación previa. Hasta que exista, `posts` va vacío.
+- El ordenador de la pantalla tiene una sesión abierta: usar una cuenta de staff, no de administración, y no dejarlo sin vigilar.
+
 ## Pagos (futuro, WP-05)
 
 - El webhook llama a `grantPurchase` y `revokePurchase` (`api/_access.ts`), que aguantan avisos repetidos y desordenados. Si `grantPurchase` devuelve `blocked`, un admin había quitado el acceso: hay que devolver el dinero.

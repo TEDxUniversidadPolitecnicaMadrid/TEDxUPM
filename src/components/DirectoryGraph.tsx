@@ -66,8 +66,9 @@ function inRing(sizes: number[]): Point[] {
   });
 }
 
-export function layoutDirectory(people: PublicProfile[]) {
-  const schools: Partial<Record<School, PublicProfile[]>> = {};
+// Solo mira el id y la escuela: las pantallas de la sala lo usan con puntos anónimos.
+export function layoutDirectory<T extends Pick<PublicProfile, 'id' | 'school'>>(people: T[]) {
+  const schools: Partial<Record<School, T[]>> = {};
   for (const person of people) (schools[person.school] ??= []).push(person);
   const groups = (Object.keys(SCHOOLS) as School[]).flatMap(school => {
     const members = schools[school];

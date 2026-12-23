@@ -19,6 +19,7 @@ pages['aviso-legal/'] = { title: { es: 'Aviso legal', en: 'Legal notice' }, es: 
 pages['directorio/'] = { title: { es: 'Directorio de participantes', en: 'Participant directory' }, es: 'Directorio de participantes por escuela e intereses.', en: 'Participant directory by school and interests.' };
 pages['escaner/'] = { title: { es: 'Control de entrada', en: 'Check-in' }, es: 'Control de entrada, solo para la organización.', en: 'Check-in, for the organising team only.' };
 pages['acreditaciones/'] = { title: { es: 'Acreditaciones', en: 'Badges' }, es: 'Acreditaciones para imprimir, solo para administración.', en: 'Badges to print, for admins only.' };
+pages['pantalla/'] = { title: { es: 'Pantallas de la sala', en: 'Venue screens' }, es: 'Pantallas del evento, solo para la organización.', en: 'Event screens, for the organising team only.' };
 pages['feed/'] = { title: { es: 'En directo', en: 'Live' }, es: 'Publicaciones de las personas que asisten al evento.', en: 'Posts from the people at the event.' };
 pages['preview/'] = { title: '26.02.2027', es: 'Un día de charlas en la Escuela de Industriales de la UPM (ETSII, Madrid). 26 de febrero de 2027.', en: 'A day of talks at the UPM School of Industrial Engineering (ETSII, Madrid). 26 February 2027.' };
 for (const s of speakers) if (s.slug) pages[`preview/ponentes/${s.slug}/`] = { title: s.name, es: `${s.name}, ponente de TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.`, en: `${s.name}, speaker at TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.` };

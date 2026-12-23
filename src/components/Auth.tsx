@@ -22,7 +22,7 @@ const t = {
     account: 'Mi cuenta', loading: 'Cargando…', role: 'Rol', name: 'Nombre', save: 'Guardar', saved: 'Guardado.', badName: 'El nombre no puede llevar enlaces, correos ni teléfonos.',
     signOut: 'Cerrar sesión', remove: 'Borrar mi cuenta', confirmRemove: '¿Borrar tu cuenta y tus datos? No se puede deshacer. Si te invitaron, perderás tu pase; si compraste la entrada, seguirá siendo válida.',
     pass: 'Tu pase', passHint: 'Enséñalo en la entrada, desde el móvil o impreso. Es personal y vale para una sola entrada.', passAlt: 'Código QR de tu pase', passUsed: 'Ya has entrado con este pase.',
-    scanner: 'Control de entrada', feed: 'En directo',
+    scanner: 'Control de entrada', screens: 'Pantallas de la sala', feed: 'En directo',
     roles: { attendee: 'Asistente', speaker: 'Ponente', staff: 'Organización', admin: 'Administración' } as Record<Role, string>,
     invites: 'Invitaciones', confirmRevoke: (who: string) => `¿Revocar la invitación de ${who}? Perderá el acceso y su pase dejará de valer.`, invite: 'Invitar', invited: 'Invitación guardada y pase enviado.', notEmailed: 'Invitación guardada, pero el pase no se ha podido enviar. Reenvíalo desde la tabla.', sentCol: 'Pase', passSent: 'Enviado', used: 'Ya ha entrado', unsent: 'Sin enviar', resend: 'Enviar pase', resent: 'Pase enviado.', resendAll: 'Enviar los pases pendientes', sentN: (n: number, left: number) => left ? `Enviados ${n}. Quedan ${left}. Vuelve a intentarlo más tarde. Hay un límite diario de correos.` : `Enviados ${n}. No queda ninguno pendiente.`, csv: 'Descargar la lista (CSV)', badges: 'Imprimir acreditaciones', bought: 'Compra', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
     active: 'Activa', inactive: 'Revocada', none: 'Todavía no hay invitaciones.', optional: 'Nombre (opcional)',
@@ -55,7 +55,7 @@ const t = {
     account: 'My account', loading: 'Loading…', role: 'Role', name: 'Name', save: 'Save', saved: 'Saved.', badName: 'The name cannot include links, emails or phone numbers.',
     signOut: 'Sign out', remove: 'Delete my account', confirmRemove: 'Delete your account and your data? This cannot be undone. If you were invited, you will lose your pass; if you bought a ticket, it stays valid.',
     pass: 'Your pass', passHint: 'Show it at the door, on your phone or printed. It is personal and valid for one entry.', passAlt: 'QR code of your pass', passUsed: 'You have already entered with this pass.',
-    scanner: 'Check-in', feed: 'Live',
+    scanner: 'Check-in', screens: 'Venue screens', feed: 'Live',
     roles: { attendee: 'Attendee', speaker: 'Speaker', staff: 'Staff', admin: 'Admin' } as Record<Role, string>,
     invites: 'Invitations', confirmRevoke: (who: string) => `Revoke the invitation for ${who}? They will lose access and their pass will stop working.`, invite: 'Invite', invited: 'Invitation saved and pass sent.', notEmailed: 'Invitation saved, but the pass could not be sent. Resend it from the table.', sentCol: 'Pass', passSent: 'Sent', used: 'Already in', unsent: 'Not sent', resend: 'Send pass', resent: 'Pass sent.', resendAll: 'Send pending passes', sentN: (n: number, left: number) => left ? `${n} sent. ${left} left. Try again later. There is a daily email limit.` : `${n} sent. None left.`, csv: 'Download the list (CSV)', badges: 'Print badges', bought: 'Purchase', revoke: 'Revoke', revoked: 'Invitation revoked.', status: 'Status',
     active: 'Active', inactive: 'Revoked', none: 'No invitations yet.', optional: 'Name (optional)',
@@ -181,7 +181,7 @@ export function Account({ locale }: { locale: Locale }) {
         <Status msg={msg} />
         <div className="ac-actions">
           <a className="ac-link" href={href(locale, 'feed')}>{p.feed}</a>
-          {(user.role === 'staff' || user.role === 'admin') && <a className="ac-link" href={href(locale, 'escaner')}>{p.scanner}</a>}
+          {(user.role === 'staff' || user.role === 'admin') && <><a className="ac-link" href={href(locale, 'escaner')}>{p.scanner}</a><a className="ac-link" href={href(locale, 'pantalla')}>{p.screens}</a></>}
           <button type="button" className="ac-link" onClick={signOut}>{p.signOut}</button>
           <button type="button" className="ac-delete" onClick={remove}>{p.remove}</button>
         </div>

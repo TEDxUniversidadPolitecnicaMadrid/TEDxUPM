@@ -56,6 +56,10 @@ Regla de uso: sólido para la acción que envía algo; subrayado para todo lo qu
 - Mapa del directorio: el viaje a una escuela o persona se anima 250 ms; la rueda, el pellizco y el teclado van al instante.
 - Siempre: respeta `prefers-reduced-motion` (todo se desactiva) y no bloquees el scroll ni retrases el contenido.
 
+## Pantallas de la sala (`/pantalla`, `.sn`)
+
+Mismo lenguaje que `/preview`, para leer de lejos: la sala en 3D, la X maciza, el resplandor rojo y los textos abajo. Todo se mide con `--u` (1 % del ancho en 16:9). La sala se monta una vez; al pasar de la espera a las llegadas, la X se convierte en la máquina. El mapa y las publicaciones van sobre negro. El rojo, solo en la X, la marca, la máquina y las etiquetas.
+
 ## Accesibilidad (mínimos)
 
 Contraste AA. Objetivos táctiles de 44px. Foco visible (contorno de 2px; rojo en botones). Un solo `h1`. Textos alternativos o `aria-hidden` en lo decorativo. Contador con `role="timer"` y etiqueta. Probar a 1440px y 390px sin scroll horizontal.

@@ -10,6 +10,7 @@ import { Newsletter } from './components/Newsletter';
 import { Privacy } from './components/Privacy';
 import { Partners } from './components/Partners';
 import { Scanner } from './components/Scanner';
+import { Screen } from './components/Screen';
 import { SpeakerPage } from './components/SpeakerPage';
 import { Tickets } from './components/Tickets';
 
@@ -27,6 +28,7 @@ export function App({ initialPath }: { initialPath: string }) {
   if (page === 'escaner') return <Scanner locale={locale} />;
   if (page === 'acreditaciones') return <Badges locale={locale} />;
   if (page === 'feed') return <Feed locale={locale} />;
+  if (page === 'pantalla') return <Screen locale={locale} />;
   if (page === 'partners') return <Partners locale={locale} />;
   if (page === 'preview') return slug ? <SpeakerPage locale={locale} slug={slug} /> : <FinalHome locale={locale} />;
   return <ComingSoon locale={locale} />;
