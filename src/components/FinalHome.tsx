@@ -18,7 +18,7 @@ const t = {
     speakers: { title: 'Ellos ya tienen algo que contar', body: 'Son los primeros ponentes. Más por confirmar.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer en 3D', tba: 'Por anunciar' },
     program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
     where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
-    explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · WASD o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
+    explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · WASD o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', pad: { up: 'Avanzar', left: 'Girar a la izquierda', down: 'Retroceder', right: 'Girar a la derecha' }, close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
     signs: { activities: [['Clubes UPM'], ['Simuladores'], ['Robótica y', 'experiencias']], catering: 'Catering' } satisfies Signs,
   },
   en: {
@@ -28,7 +28,7 @@ const t = {
     speakers: { title: 'They already have something to say', body: 'These are the first speakers. More to be confirmed.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore in 3D', tba: 'To be announced' },
     program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
     where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
-    explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · WASD or arrow keys to move', touch: 'Drag to look around · arrows to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
+    explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · WASD or arrow keys to move', touch: 'Drag to look around · arrows to move', pad: { up: 'Move forward', left: 'Turn left', down: 'Move back', right: 'Turn right' }, close: 'Close', error: 'Your browser cannot show the 3D view.' },
     signs: { activities: [['UPM clubs'], ['Simulators'], ['Robotics and', 'experiences']], catering: 'Catering' } satisfies Signs,
   },
 };
@@ -47,13 +47,13 @@ export function FinalHome({ locale }: { locale: Locale }) {
   // 3D solo en el navegador; si falla (sin WebGL), queda el texto sobre negro.
   useEffect(() => {
     let off: (() => void)[] = [], cancelled = false;
-    import('./final3d').then(async ({ calm, mountHero, mountWindow }) => {
-      if (cancelled) return;
+    import('./final3d').then(async ({ calm, mountHero, mountWindow, warm }) => {
+      await warm('tiles', 'granite', 'plaster', 'wood'); if (cancelled) return;
       if (heroCanvas.current && intro.current) off.push(mountHero(heroCanvas.current, intro.current, setStep));
       // Las otras salas, de una en una y sin estorbar al scroll: construirlas todas al abrir congelaba la página.
       for (const [canvas, which] of [[audCanvas.current, 'aud'], [etsiiCanvas.current, 'etsii']] as const) {
         if (!canvas) continue;
-        await calm(canvas); if (cancelled) return;
+        await calm(canvas); await warm(...(which === 'aud' ? ['fabric', 'carpet'] as const : ['brick', 'roof'] as const)); if (cancelled) return;
         off.push(mountWindow(canvas, which, NAME));
       }
     }).catch(() => {});
@@ -70,7 +70,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
       top?.classList.toggle('is-solid', past);
       top?.classList.toggle('is-hidden', past && y > lastY + 4); if (y < lastY - 4) top?.classList.remove('is-hidden'); lastY = y;
       const mid = innerHeight / 2, cur = secs.find(el => { const b = el.getBoundingClientRect(); return b.top <= mid && b.bottom > mid; });
-      links.forEach(a => a.toggleAttribute('aria-current', !!cur && a.hash === '#' + cur.id));
+      links.forEach(a => { if (cur && a.hash === '#' + cur.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
     return () => removeEventListener('scroll', onScroll);
@@ -166,11 +166,12 @@ function Explore({ which, locale, onClose }: { which: Explorable; locale: Locale
     }).catch(() => setError(true));
     return () => { cancelled = true; api.current?.dispose(); api.current = null; };
   }, [which, locale]);
-  const pad = (k: string, to: 'up' | 'left' | 'down' | 'right') => <button type="button" onPointerDown={() => api.current?.press(k, true)} onPointerUp={() => api.current?.press(k, false)} onPointerLeave={() => api.current?.press(k, false)}><Arrow to={to} /></button>;
+  // Con teclado, Enter o espacio mantienen el movimiento como el dedo.
+  const pad = (k: string, to: 'up' | 'left' | 'down' | 'right') => <button type="button" aria-label={p.pad[to]} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') api.current?.press(k, true); }} onKeyUp={() => api.current?.press(k, false)} onBlur={() => api.current?.press(k, false)} onPointerDown={() => api.current?.press(k, true)} onPointerUp={() => api.current?.press(k, false)} onPointerLeave={() => api.current?.press(k, false)}><Arrow to={to} /></button>;
   return <dialog ref={dialog} className="wf-explore" aria-label={p[which]} onClose={onClose}>
     <div ref={stage} className="wf-stage" />
     <header><p><strong>{p[which]}</strong></p><button type="button" className="wf-line" onClick={() => dialog.current?.close()}>{p.close}</button></header>
-    <div className="wf-pad" aria-hidden="true"><span />{pad('ArrowUp', 'up')}<span />{pad('ArrowLeft', 'left')}{pad('ArrowDown', 'down')}{pad('ArrowRight', 'right')}</div>
+    <div className="wf-pad"><span />{pad('ArrowUp', 'up')}<span />{pad('ArrowLeft', 'left')}{pad('ArrowDown', 'down')}{pad('ArrowRight', 'right')}</div>
     <p className="wf-hint">{error ? p.error : <><span className="wf-keys">{p.hint}</span><span className="wf-touch">{p.touch}</span></>}</p>
   </dialog>;
 }

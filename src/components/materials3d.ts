@@ -45,6 +45,10 @@ function paint(kind: Kind) {
   return { map, bumpMap: tex(b) };
 }
 const cache = new Map<Kind, ReturnType<typeof paint>>();
+/** Pinta las texturas de una en una, cediendo el hilo entre ellas: al montar la sala ya están en caché y la página se bloquea menos. */
+export async function warm(...kinds: Kind[]) {
+  for (const k of kinds) if (!cache.has(k)) { cache.set(k, paint(k)); await new Promise(r => setTimeout(r)); }
+}
 /** La veta corre en horizontal en vez de en vertical. */
 export const across = (m: THREE.MeshStandardMaterial) => { m.userData.across = true; return m; };
 /** Material con textura. Al fusionar (`bake`) las UV se calculan en metros, así que el grano mide lo mismo en todas las piezas. */

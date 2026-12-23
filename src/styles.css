@@ -184,12 +184,13 @@ svg.arrow{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.17em;fi
 /* ── Web final (.wf). Mismo lenguaje que la coming soon: negro, rojo TED, Inter; títulos a 500, nombres a 600, etiquetas y botones a 700. ── */
 :is(.wf,.ac) .cs-top{position:fixed;inset:0 0 auto;z-index:20;padding:16px var(--g);background-image:linear-gradient(rgba(0,0,0,.75),transparent);transition:translate .22s cubic-bezier(.23,1,.32,1),background-color .22s}
 :is(.wf,.ac) .cs-top.is-solid{background-color:rgba(0,0,0,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-:is(.wf,.ac) .cs-top.is-hidden:not(.is-open){translate:0 -100%}
+:is(.wf,.ac) .cs-top.is-hidden:not(.is-open,:has(:focus-visible)){translate:0 -100%}
 /* Con el menú móvil o un recorrido 3D abiertos, la página de detrás no se desplaza */
 html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 .cs-nav{display:flex;gap:28px;margin-right:8px;font-size:13px;font-weight:600}.cs-nav .cs-nav-cta,.cs-menu{display:none}
 :is(.wf,.ac) .cs-lang{padding-left:16px;margin-left:8px;box-shadow:inset 1px 0 0 #3a3a3a}
-.cs-cta{display:inline-flex;align-items:center;min-height:36px;margin-left:16px;padding-inline:16px;background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.cs-cta{position:relative;display:inline-flex;align-items:center;min-height:36px;margin-left:16px;padding-inline:16px;background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.cs-cta::after{content:'';position:absolute;inset:-4px 0} /* se ve de 36px y se pulsa de 44 */
 .cs-menu{align-items:center;min-height:44px;margin-left:8px;padding:0 4px;font:inherit;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--fg);background:none;border:0}
 .cs-nav a,:is(.wf,.ac) .cs-lang a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);background:linear-gradient(var(--red),var(--red)) 50% calc(100% - 10px)/0 2px no-repeat;transition:color .2s,background-size .3s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover) and (pointer:fine){.cs-nav a:hover,:is(.wf,.ac) .cs-lang a:hover{color:var(--red)}}.cs-nav a[aria-current],:is(.wf,.ac) .cs-lang a[aria-current]{background-size:60% 2px}
