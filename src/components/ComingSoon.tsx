@@ -3,9 +3,9 @@ import { event, href, type Locale } from '../data/event';
 import { Arrow, SiteFooter, SiteHeader } from './Site';
 
 // Inicio del evento: 26/02/2027 09:00 en Madrid (CET, UTC+1 en febrero).
-const START = Date.parse('2027-02-26T09:00:00+01:00');
+export const START = Date.parse('2027-02-26T09:00:00+01:00');
 // La X de la identidad (la misma figura que en la rama rediseno-cartel), dibujada como línea de luz (demo de Abril).
-const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
+export const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
 
 // Tarjeta de «Participa». `points` es opcional: hoy solo la usa la de empresas (las tres modalidades, sin precios).
 type Call = { label: string; title: string; body: string; points?: [string, string][]; cta: string; url: string };

@@ -34,7 +34,7 @@ const t = {
 type Copy = (typeof t)['es'];
 const lang = (l: Locale) => (l === 'es' ? 'es-ES' : 'en-GB');
 
-function timeAgo(iso: string, locale: Locale, now: string) {
+export function timeAgo(iso: string, locale: Locale, now: string) {
   const min = Math.round((Date.now() - Date.parse(iso)) / 60_000), rtf = new Intl.RelativeTimeFormat(lang(locale), { numeric: 'auto' });
   if (min < 1) return now;
   if (min < 60) return rtf.format(-min, 'minute');

@@ -43,5 +43,5 @@ graph TD
 | WP-11 | Feed en directo | in_progress | 6/9 | M | WP-10 |  |
 | WP-12 | RGPD y privacidad | skeleton | 0/6 | M | WP-07, WP-11 |  |
 | WP-13 | Auditoría de seguridad pre-lanzamiento | skeleton | 0/4 | M | WP-06, WP-08, WP-11, WP-12 | sí |
-| WP-14 | Pantallas en la sala | skeleton | 0/4 | M | WP-07, WP-11 |  |
+| WP-14 | Pantallas en la sala | in_progress | 3/6 | M | WP-07, WP-11 |  |
 | WP-17 | Newsletter y emails (Resend) | in_progress | 2/4 | S | — |  |

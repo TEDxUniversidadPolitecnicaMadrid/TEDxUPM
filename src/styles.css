@@ -531,3 +531,37 @@ a.wf-card:focus-visible .wf-photo>*{scale:1.06}
 .bd-card:is([data-label=organizer],[data-label=volunteer]) footer{color:#000;background:#fff;border-top:1.2mm solid #000}
 @media screen{.bd{overflow-x:auto}}
 @media print{:root:has(.bd){background:#fff}.bd{display:block;min-height:0;padding:0;background:#fff}.bd>:not(.bd-sheet){display:none}.bd-sheet{margin:0;break-after:page}.bd-sheet:last-child{break-after:auto}}
+
+/* Pantallas de la sala (WP-14): el lenguaje de /preview (sala 3D, X maciza, resplandor rojo) para leer de lejos.
+   --u es el 1 % del ancho en 16:9 y no se pasa del alto en otras proporciones. Rojo, solo en la X, la marca y las etiquetas. */
+.sn{--u:min(1vw,1.78vh);--pad:calc(3*var(--u));height:100svh;overflow:hidden;font-size:calc(1.5*var(--u))}
+.sn-room{position:absolute;inset:0;z-index:-1;overflow:hidden}.sn-room canvas{display:block;width:100%;height:100%;transition:opacity .6s cubic-bezier(.23,1,.32,1)}
+.sn-scroll{position:absolute;inset:0 auto auto 0;width:1px;height:200svh;transform:translateY(-100svh);transition:transform 2.4s cubic-bezier(.77,0,.175,1)}.sn[data-view=espera] .sn-scroll{transform:none}
+/* El mapa y las publicaciones piden calma: solo queda el resplandor. */
+.sn:is([data-view=mapa],[data-view=directo]) .sn-room canvas{opacity:0}
+.sn>header{display:flex;align-items:center;gap:calc(.9*var(--u));padding:calc(2*var(--u)) var(--pad) 0;font-size:calc(1.05*var(--u));font-weight:600;line-height:1.2}.sn>header .brand-mark{width:auto;height:calc(2.6*var(--u))}
+.sn[data-view=espera]>header{visibility:hidden} /* la firma ya va en grande */
+.sn-view{flex:1;min-height:0;display:grid;padding:calc(1.5*var(--u)) var(--pad);animation:sn-in .5s cubic-bezier(.23,1,.32,1)}@keyframes sn-in{from{opacity:0;transform:translateY(16px)}}
+.sn-view section{min-width:0;min-height:0}.sn h1{max-width:none;font-weight:500}.sn b{font-weight:500;font-variant-numeric:tabular-nums}
+.sn>footer{display:flex;justify-content:space-between;align-items:center;gap:calc(2*var(--u));min-height:calc(4*var(--u));padding:0 var(--pad) calc(1*var(--u));font-size:max(11px,calc(.8*var(--u)));color:#a6a6a6}
+.sn>footer nav{display:flex;opacity:0}.sn>footer:hover nav,.sn>footer nav:focus-within{opacity:1}.sn>footer a{display:inline-flex;align-items:center;min-height:44px;padding-inline:12px}.sn>footer a[aria-current]{color:var(--fg)}
+.sn-low{display:flex;justify-content:space-between;align-items:end;gap:calc(4*var(--u))}
+.sn-low>div:first-child{display:grid;gap:calc(1.4*var(--u))}.sn .sn-meta{display:flex;flex-wrap:wrap;gap:0 1em;font-size:calc(1.25*var(--u));letter-spacing:.08em}
+.sn .wf-mark{flex-wrap:nowrap;font-size:calc(3.7*var(--u));white-space:nowrap}
+.sn-title{font-size:calc(4.6*var(--u));font-weight:500;letter-spacing:-.045em;line-height:1.02}
+.sn-arrivals{display:flex;align-items:baseline;gap:.5em}.sn-arrivals b{font-size:calc(19*var(--u));letter-spacing:-.06em;line-height:.78}
+.sn-count{display:flex;gap:calc(1.8*var(--u))}.sn-count>div{display:grid;gap:calc(.5*var(--u))}.sn-count b{font-size:calc(4.6*var(--u));line-height:.9;letter-spacing:-.045em}.sn-count span{font-size:calc(1.15*var(--u));color:#bdbdbd}
+.sn-x{fill:var(--red)}
+.sn-map svg{display:block;width:100%;height:100%}.sn-school{fill:#262626}.sn-dot{fill:var(--fg)}.sn-map text{fill:var(--fg);font-size:38px;font-weight:600;text-anchor:middle;letter-spacing:-.01em}.sn-map tspan{fill:#b3b3b3}
+.sn-map .sn-total{font-size:230px;font-weight:500;letter-spacing:-.05em}.sn-map .sn-join{font-size:28px;font-weight:400;fill:#bdbdbd}
+/* Publicaciones como avisos de móvil. La lista se funde por abajo en vez de cortar un aviso por la mitad. */
+.sn-live{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:calc(5*var(--u));align-items:stretch}
+.sn-live>div{display:grid;align-content:end;gap:calc(2.6*var(--u))}.sn-live .sn-x{width:calc(22*var(--u))}
+.sn-live>ul{position:relative;display:flex;flex-direction:column;gap:calc(1*var(--u));min-height:0;margin:0;padding:0;list-style:none;overflow:hidden;mask-image:linear-gradient(#000 82%,transparent)}
+.sn-live li{flex:none;display:flex;align-items:center;gap:calc(1.5*var(--u));padding:calc(1.5*var(--u));background:#1c1c1c}.sn-live li>div{flex:1;min-width:0;display:grid;gap:calc(.5*var(--u))}
+.sn-who{flex:none;align-self:start;display:grid;place-items:center;width:calc(4*var(--u));aspect-ratio:1;border-radius:50%;background:#000;font-size:calc(1.3*var(--u));font-weight:700}
+.sn-live h2{display:flex;justify-content:space-between;align-items:baseline;gap:1em;max-width:none;font-size:calc(1.6*var(--u));font-weight:600;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}.sn-live time{flex:none;font-size:calc(1.15*var(--u));font-weight:400;letter-spacing:0;color:#b3b3b3}
+.sn-live li p:not(.sn-react){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:calc(1.75*var(--u));line-height:1.35;overflow-wrap:anywhere}
+.sn-react{display:flex;gap:calc(1.2*var(--u));font-size:calc(1.3*var(--u))}.sn-live img{flex:none;width:calc(9*var(--u));aspect-ratio:1;object-fit:cover}
+/* En vertical, una cosa debajo de otra. */
+@media(max-aspect-ratio:1/1){.sn{--u:min(1.55vw,1.1vh)}.sn-low{flex-direction:column;align-items:start;justify-content:end}.sn-arrivals{flex-direction:column;gap:.35em}.sn-live{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}.sn-live>div{display:flex;align-items:center;justify-content:start}.sn-live .sn-x{width:calc(9*var(--u))}.sn>footer{flex-wrap:wrap}}

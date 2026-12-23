@@ -15,7 +15,7 @@ vi.hoisted(() => {
 
 const { query, pool } = await import('./_db.js');
 const { grantPurchase, revokePurchase, invitationOf } = await import('./_access.js');
-const api = { auth: (await import('./auth.js')).default, directory: (await import('./directory.js')).default, passes: (await import('./passes.js')).default, feed: (await import('./feed.js')).default };
+const api = { auth: (await import('./auth.js')).default, directory: (await import('./directory.js')).default, passes: (await import('./passes.js')).default, feed: (await import('./feed.js')).default, screen: (await import('./screen.js')).default };
 
 const HOST = 'http://localhost:5173';
 const cookies: Record<string, string> = {}, ids: Record<string, string> = {};
@@ -103,6 +103,24 @@ describe.skipIf(!process.env.DEV_DATABASE_URL)('contra la base de desarrollo', {
     expect((await undo(checkedInAt)).status).toBe(409); // pantalla antigua: no toca la entrada nueva
     expect((await scan()).json.result).toBe('already_checked_in');
     expect((await undo(next.person.checkedInAt)).status).toBe(200);
+  });
+
+  it('la pantalla de la sala: solo staff, y totales sin nombres', async () => {
+    expect((await call(null, 'GET', '/api/screen')).status).toBe(401);
+    expect((await call('jose', 'GET', '/api/screen')).status).toBe(403);
+    expect((await call('puerta', 'POST', '/api/screen', {})).status).toBe(405);
+    const see = async () => { const { json, text } = await call('puerta', 'GET', '/api/screen'); return { text, arrived: json.arrived, etsii: json.schools.find((s: { school: string }) => s.school === 'etsii')?.people ?? 0 }; };
+    const before = await see(), code = await token('jose');
+    const { person } = (await call('puerta', 'POST', '/api/passes/scan', { code })).json;
+    await call('jose', 'PUT', '/api/directory/me', profile);
+    const after = await see();
+    expect(after).toMatchObject({ arrived: before.arrived + 1, etsii: before.etsii + 1 });
+    expect(after.text).not.toMatch(/José|prueba\.invalid/);
+    await call('jose', 'PUT', '/api/directory/me', { ...profile, visible: false }); // quien se oculta deja de contar
+    expect((await see()).etsii).toBe(before.etsii);
+    await call('jose', 'DELETE', '/api/directory/me');
+    await call('puerta', 'POST', '/api/passes/undo', { id: person.id, checkedInAt: person.checkedInAt });
+    expect((await see()).arrived).toBe(before.arrived);
   });
 
   it('códigos ajenos o inventados no pasan', async () => {

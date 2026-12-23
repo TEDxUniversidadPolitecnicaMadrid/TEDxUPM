@@ -66,6 +66,7 @@ Funciones de Vercel en `api/` (firma `fetch`), desplegadas con la web en el úni
 - `api/_access.ts`: dar y quitar acceso. Una fila activa de `invitations` es a la vez acceso y pase. `grantInvitation` y `grantPurchase(email, name, reference)`; el webhook del TPV solo tendrá que llamar a `grantPurchase` (repetible con la misma referencia) y a `revokePurchase`.
 - `api/passes.ts` (WP-06): `me` (mi pase), `scan`, `checkin`, `undo`, `search` (staff), `send`, `list.csv` y `badges` (admin). Correo y QR en `api/_passes.ts`.
 - `api/feed.ts` (WP-11, contrato en `src/data/feed.ts`): publicaciones, reacciones, comentarios, imágenes, personas mencionables y horario. El navegador lo consulta cada 10 s con la pestaña a la vista.
+- `api/screen.ts` (WP-14, contrato en `src/data/screen.ts`): `GET /api/screen`, solo staff. Llegadas y totales por escuela para las pantallas de la sala (`/{lang}/pantalla/`), que lo consultan cada 20 s.
 - `db/schema.sql`: tablas de Better Auth, `invitations`, `otp_sends` (tope de códigos por correo), `subscribers`, `profiles`, `purchases`, `posts`, `post_images`, `post_comments`, `post_reactions`, `feed_usage` y `feed_window`. Se aplica con `npm run db:migrate` (repetible).
 
 Defensas y datos personales: `docs/security/SECURITY_POLICY.md`.

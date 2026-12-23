@@ -1,5 +1,5 @@
 export type Locale = 'es' | 'en';
-const PAGES = ['partners', 'preview', 'login', 'cuenta', 'privacidad', 'boletin', 'directorio', 'entradas', 'condiciones', 'aviso-legal', 'escaner', 'feed', 'acreditaciones'] as const;
+const PAGES = ['partners', 'preview', 'login', 'cuenta', 'privacidad', 'boletin', 'directorio', 'entradas', 'condiciones', 'aviso-legal', 'escaner', 'feed', 'acreditaciones', 'pantalla'] as const;
 export type Page = 'home' | (typeof PAGES)[number];
 
 export const event = {
