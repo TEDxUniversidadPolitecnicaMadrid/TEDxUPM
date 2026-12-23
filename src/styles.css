@@ -391,13 +391,16 @@ html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 /* Móvil: cada invitación, un bloque, en vez de una tabla que se sale por la derecha. */
 @media(max-width:760px){.ac-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ac-table :is(table,tbody){display:block}.ac-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.ac-table td{padding:0;border:0;overflow-wrap:anywhere}.ac-table td:first-child{grid-column:1/-1;font-size:16px}.ac-table td:nth-child(3){grid-row:2;grid-column:2;text-align:right}.ac-table td:nth-child(2){grid-row:2}.ac-table td:nth-child(4){grid-row:3;grid-column:2;text-align:right}.ac-table td:nth-child(5){grid-row:3;grid-column:1}.ac-table td:last-child{grid-row:4;grid-column:1/-1;text-align:left}.ac-table td:last-child .ac-delete{margin-left:0}}
 
-/* Páginas con cuenta: una sola columna centrada. El directorio, más ancha por el mapa. */
-:is(.ac>.cs-sub,.sc-body,.fd-body){padding-inline:max(var(--g),calc((100% - 760px)/2))}
-.ac-split,.ac-split form{grid-template-columns:minmax(0,1fr)}.ac-split form{width:100%;max-width:none}.ac-split form>*{min-width:0}
+/* Mi cuenta: título arriba y contenido debajo, todo al margen izquierdo. Solo van en columnas los campos cortos (.ac-fields). */
+.ac-split,.ac-split form{grid-template-columns:minmax(0,1fr)}.ac-split form>*{min-width:0}
 .ac-split>div:not(.ac-table){display:grid;gap:14px;justify-items:start;min-width:0;width:100%}
+.ac-split .ac-fields{width:100%;gap:20px clamp(16px,2vw,32px)}.ac-fields>div{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;min-width:0}.ac-fields>button{justify-self:start}
+@media(min-width:900px){.ac-split .ac-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-fields>:is(.cs-sub-consent,p,fieldset,.ac-wide,button){grid-column:1/-1}
+.ac-split .ac-invite{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}.ac-split .ac-invite>button{grid-column:auto}}
+.ac-split .ac-intro{max-width:76ch}
 
 /* Directorio (/directorio). Lenguaje de /preview (.wf); de la cuenta (.ac) solo toma los campos. */
-.dir-content{display:grid;align-content:start;flex:1;gap:20px;padding:clamp(96px,8vw,116px) max(var(--g),calc((100% - 1040px)/2)) clamp(40px,5vw,72px)}
+.dir-content{display:grid;align-content:start;flex:1;gap:20px;padding:clamp(96px,8vw,116px) var(--g) clamp(40px,5vw,72px)}
 .dir-head{margin-bottom:clamp(8px,1.4vw,20px)}
 .dir-graph,.dir-results{margin-top:clamp(24px,4vw,56px);scroll-margin-top:80px}
 .dir-school-name{color:#b3b3b3}
@@ -415,7 +418,7 @@ html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 .dir-results{display:grid;gap:12px}
 .dir-graph summary{display:flex;align-items:center;gap:12px;width:fit-content;min-height:44px;list-style:none;cursor:pointer}.dir-graph summary::-webkit-details-marker{display:none}
 .dir-chevron{flex:none;width:22px;height:22px;margin-top:4px;fill:none;stroke:var(--red);stroke-width:2;transition:rotate .2s cubic-bezier(.23,1,.32,1)}.dir-graph[open]>summary .dir-chevron{rotate:180deg}.dir-connections .dir-chevron{width:16px;height:16px;margin:0}.dir-graph[open]>.dir-muted{margin-block:4px 12px}
-.dir-graph-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.dir-graph-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch;gap:clamp(16px,3vw,48px)}
 .dir-stage{position:relative;min-width:0;align-self:start}
 /* Un dedo mueve el mapa (scroll nativo) y dos lo amplían. En los bordes, el scroll sigue en la página. */
 .dir-frame{display:grid;overflow:auto;touch-action:pan-x pan-y;scrollbar-width:none;scroll-margin-top:84px;user-select:none;-webkit-user-select:none}.dir-frame::-webkit-scrollbar{display:none}
@@ -456,7 +459,7 @@ html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 /* Móvil: buscar arriba y los dos filtros juntos; tarjetas más bajas para recorrer listas largas. */
 @media(max-width:760px){.dir-zoom{position:static;grid-auto-flow:column;justify-content:end;margin-top:8px}.dir-filters{grid-template-columns:1fr 1fr}.dir-filters label:first-child{grid-column:1/-1}.dir-filters select{padding-inline:10px 34px;background-position-x:calc(100% - 10px);text-overflow:ellipsis}
 .dir-profile{gap:12px}.dir-profile h3{margin-bottom:2px;font-size:20px}.dir-profile p{font-size:14px;line-height:1.45}.dir-profile .dir-label{margin-top:6px}.dir-profile-head .dir-initials{flex-basis:44px;height:44px;font-size:13px}
-.dir-graph-layout{gap:0}.dir-selection{margin-top:12px}}
+.dir-graph-layout{grid-template-columns:minmax(0,1fr);gap:0}.dir-selection{margin-top:12px}}
 
 /* Política y avisos junto a los formularios. */
 /* Textos legales: una columna a todo el ancho de la página (decisión del equipo) */
@@ -471,8 +474,9 @@ html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 .ac-pass img{width:min(280px,100%);height:auto;background:#fff}
 .ac-pass[data-used] img{opacity:.35}
 .ac-pass figcaption{display:grid;gap:2px}.ac-pass strong{font-size:20px;font-weight:600}.ac-pass span{color:var(--muted)}
-/* Escáner y feed. Grises como los del directorio. */
+/* Escáner y feed: en escritorio, dos columnas (cámara y búsqueda; escribir y leer). Grises como los del directorio. */
 .sc-camera,.sc-find,.fd-side,.fd-posts{display:grid;align-content:start;gap:12px;min-width:0}
+@media(min-width:900px){.sc-body,.fd-body{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,4vw,64px)}.fd-body{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}:is(.sc-body,.fd-body)>h1{grid-column:1/-1}.fd-side{position:sticky;top:96px}}
 .sc,.fd{--card:color-mix(in srgb,var(--fg) 11%,var(--bg));--soft:#b3b3b3}
 .sc-stage{position:relative;display:grid;place-items:center;aspect-ratio:1;max-height:62svh;width:100%;overflow:hidden;background:var(--card)}
 .sc-stage:not([data-on]){aspect-ratio:auto;padding:48px 16px}
@@ -562,10 +566,10 @@ html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 .sn>footer{display:flex;justify-content:space-between;align-items:center;gap:calc(2*var(--u));min-height:calc(4*var(--u));padding:0 var(--pad) calc(1*var(--u));font-size:max(11px,calc(.8*var(--u)));color:#a6a6a6}
 .sn>footer nav{display:flex;opacity:0}.sn>footer:hover nav,.sn>footer nav:focus-within{opacity:1}.sn>footer a{display:inline-flex;align-items:center;min-height:44px;padding-inline:12px}.sn>footer a[aria-current]{color:var(--fg)}
 .sn-low{display:flex;justify-content:space-between;align-items:end;gap:calc(4*var(--u))}
-.sn-low>div:first-child{display:grid;gap:calc(1.4*var(--u))}.sn .sn-meta{display:flex;flex-wrap:wrap;gap:0 1em;font-size:calc(1.25*var(--u));letter-spacing:.08em}
+.sn-low>div:first-child{display:grid;gap:calc(1.4*var(--u))}.sn .wf-date{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6em;color:#fff;font-size:calc(2*var(--u));letter-spacing:-.04em;line-height:1.2}.sn .wf-date b{font-weight:500}
 .sn .wf-mark{flex-wrap:nowrap;font-size:calc(3.7*var(--u));white-space:nowrap}
 .sn-title{font-size:calc(4.6*var(--u));font-weight:500;letter-spacing:-.045em;line-height:1.02}
-.sn-arrivals{display:flex;align-items:baseline;gap:.5em}.sn-arrivals b{font-size:calc(19*var(--u));letter-spacing:-.06em;line-height:.78}
+.sn-arrivals{display:flex;align-items:baseline;gap:.5em}.sn-arrivals b{font-size:calc(11*var(--u));letter-spacing:-.06em;line-height:.78}
 .sn-count{display:flex;gap:calc(1.8*var(--u))}.sn-count>div{display:grid;gap:calc(.5*var(--u))}.sn-count b{font-size:calc(4.6*var(--u));line-height:.9;letter-spacing:-.045em}.sn-count span{font-size:calc(1.15*var(--u));color:#bdbdbd}
 .sn-x{fill:var(--red)}
 .sn-map svg{display:block;width:100%;height:100%}.sn-school{fill:#262626}.sn-dot{fill:var(--fg)}.sn-map text{fill:var(--fg);font-size:38px;font-weight:600;text-anchor:middle;letter-spacing:-.01em}.sn-map tspan{fill:#b3b3b3}

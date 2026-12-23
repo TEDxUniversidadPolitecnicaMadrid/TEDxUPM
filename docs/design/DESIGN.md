@@ -49,7 +49,7 @@ Regla de uso: sólido para la acción que envía algo; subrayado para todo lo qu
 
 ## Menú de las páginas con sesión
 
-Todas esas páginas van en una sola columna centrada: 760px (cuenta, En directo, escáner) o 1040px (directorio y acreditaciones).
+Títulos siempre al margen izquierdo, encima de su contenido; nunca centrados ni en una columna aparte. Dos columnas solo cuando las dos cosas se usan a la vez: mapa y ficha, escribir y leer, cámara y búsqueda, campos cortos de un formulario.
 
 Directorio, En directo y Mi cuenta, para todos; Escáner y Pantallas, para el equipo; Acreditaciones, solo administración. La lista está en `MENU` (`src/components/Site.tsx`) y sale sola en esas páginas; no en la web pública, el login ni la pantalla proyectada. La página actual va subrayada en rojo; en el menú móvil, en texto rojo. En móvil se cierra con Escape.
 

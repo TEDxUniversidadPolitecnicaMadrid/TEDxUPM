@@ -251,20 +251,24 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
       <p className="ac-intro">{p.dirIntro}</p>
     </div>
     {profile === undefined ? <p role="status">{msg?.text ?? p.loading}</p> : <div>
-      <form key={resets} onSubmit={save}>
+      <form key={resets} className="ac-fields" onSubmit={save}>
         <label className="cs-sub-consent"><input type="checkbox" role="switch" name="visible" defaultChecked={profile?.visible ?? false} {...bad('visible', 'ac-dir-hint')} />{p.visible}</label>
         <p id="ac-dir-hint" className="ac-intro">{p.visibleHint}</p>
-        <label htmlFor="ac-dir-school">{p.school}</label>
-        <select id="ac-dir-school" name="school" required value={school} onChange={e => setSchool(e.target.value)} {...bad('school')}>
-          <option value="" disabled>{p.choose}</option>
-          {(Object.keys(SCHOOLS) as School[]).map(k => <option key={k} value={k}>{SCHOOLS[k][locale]}</option>)}
-        </select>
-        {school === 'other' && <>
+        <div>
+          <label htmlFor="ac-dir-school">{p.school}</label>
+          <select id="ac-dir-school" name="school" required value={school} onChange={e => setSchool(e.target.value)} {...bad('school')}>
+            <option value="" disabled>{p.choose}</option>
+            {(Object.keys(SCHOOLS) as School[]).map(k => <option key={k} value={k}>{SCHOOLS[k][locale]}</option>)}
+          </select>
+        </div>
+        {school === 'other' && <div>
           <label htmlFor="ac-dir-affiliation">{p.affiliation}</label>
           <input id="ac-dir-affiliation" name="affiliation" type="text" required maxLength={100} defaultValue={profile?.affiliation ?? ''} {...bad('affiliation')} />
-        </>}
-        <label htmlFor="ac-dir-occupation">{p.occupation}</label>
-        <input id="ac-dir-occupation" name="occupation" type="text" required maxLength={100} defaultValue={profile?.occupation ?? ''} {...bad('occupation')} />
+        </div>}
+        <div>
+          <label htmlFor="ac-dir-occupation">{p.occupation}</label>
+          <input id="ac-dir-occupation" name="occupation" type="text" required maxLength={100} defaultValue={profile?.occupation ?? ''} {...bad('occupation')} />
+        </div>
         <fieldset {...bad('interests')}>
           <legend>{p.interests} <span aria-live="polite">({p.chosen(interests.length)})</span></legend>
           <div className="ac-checks">{(Object.keys(INTERESTS) as Interest[]).map(k =>
@@ -272,22 +276,28 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
               onChange={e => setInterests(e.currentTarget.checked ? [...interests, k] : interests.filter(i => i !== k))} />{INTERESTS[k][locale]}</label>)}
           </div>
         </fieldset>
-        <label htmlFor="ac-dir-company">{p.company}</label>
-        <input id="ac-dir-company" name="company" type="text" maxLength={100} autoComplete="organization" defaultValue={profile?.company ?? ''} {...bad('company')} />
-        <label htmlFor="ac-dir-bio">{p.bio}</label>
-        <textarea id="ac-dir-bio" name="bio" maxLength={500} rows={4} defaultValue={profile?.bio ?? ''} {...bad('bio')} />
-        <label htmlFor="ac-dir-role">{p.roleLabel}</label>
-        <select id="ac-dir-role" name="roleLabel" defaultValue={profile?.roleLabel ?? ''} {...bad('roleLabel')}>
-          <option value="">{p.noLabel}</option>
-          {roleLabelsFor(role).map(l => <option key={l} value={l}>{ROLE_LABELS[l][locale]}</option>)}
-        </select>
-        {role === 'speaker' && <>
+        <div>
+          <label htmlFor="ac-dir-company">{p.company}</label>
+          <input id="ac-dir-company" name="company" type="text" maxLength={100} autoComplete="organization" defaultValue={profile?.company ?? ''} {...bad('company')} />
+        </div>
+        <div>
+          <label htmlFor="ac-dir-role">{p.roleLabel}</label>
+          <select id="ac-dir-role" name="roleLabel" defaultValue={profile?.roleLabel ?? ''} {...bad('roleLabel')}>
+            <option value="">{p.noLabel}</option>
+            {roleLabelsFor(role).map(l => <option key={l} value={l}>{ROLE_LABELS[l][locale]}</option>)}
+          </select>
+        </div>
+        {role === 'speaker' && <div>
           <label htmlFor="ac-dir-talk">{p.talk}</label>
           <select id="ac-dir-talk" name="talkSlug" defaultValue={profile?.talkSlug ?? ''} {...bad('talkSlug')}>
             <option value="">{p.noTalk}</option>
             {speakers.map(s => <option key={s.slug} value={s.slug}>{s.name}</option>)}
           </select>
-        </>}
+        </div>}
+        <div className="ac-wide">
+          <label htmlFor="ac-dir-bio">{p.bio}</label>
+          <textarea id="ac-dir-bio" name="bio" maxLength={500} rows={4} defaultValue={profile?.bio ?? ''} {...bad('bio')} />
+        </div>
         <button type="submit">{p.save}</button>
       </form>
       <Status msg={msg} id="ac-dir-msg" />
@@ -347,18 +357,22 @@ function Invitations({ locale }: { locale: Locale }) {
     </div>
     </div>
     <div>
-    <form onSubmit={invite}>
-      <label htmlFor="ac-inv-email">{p.email}</label>
-      <input id="ac-inv-email" name="email" type="email" required maxLength={254} autoComplete="off" />
-      <label htmlFor="ac-inv-name">{p.optional}</label>
-      <input id="ac-inv-name" name="name" type="text" maxLength={100} autoComplete="off" />
-      <label htmlFor="ac-inv-role">{p.role}</label>
-      <div className="cs-sub-row">
+    <form className="ac-fields ac-invite" onSubmit={invite}>
+      <div>
+        <label htmlFor="ac-inv-email">{p.email}</label>
+        <input id="ac-inv-email" name="email" type="email" required maxLength={254} autoComplete="off" />
+      </div>
+      <div>
+        <label htmlFor="ac-inv-name">{p.optional}</label>
+        <input id="ac-inv-name" name="name" type="text" maxLength={100} autoComplete="off" />
+      </div>
+      <div>
+        <label htmlFor="ac-inv-role">{p.role}</label>
         <select id="ac-inv-role" name="role" required defaultValue="attendee">
           {ROLES.map(r => <option key={r} value={r}>{p.roles[r]}</option>)}
         </select>
-        <button type="submit">{p.invite}</button>
       </div>
+      <button type="submit">{p.invite}</button>
     </form>
     <Status msg={msg} />
     </div>

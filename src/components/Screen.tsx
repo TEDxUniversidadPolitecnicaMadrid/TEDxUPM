@@ -54,7 +54,7 @@ function Waiting({ locale }: { locale: Locale }) {
   }, []);
   return <section className="sn-low">
     <div>
-      <p className="cs-label sn-meta"><span>{p.meta[0]}</span> <span>{p.meta[1]}</span></p>
+      <p className="wf-date"><time dateTime={event.date}><span className="sr-only">{p.meta[0]}</span><b aria-hidden="true">26.02.2027</b></time><span>{p.meta[1]}</span></p>
       <h1 className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>Universidad Politécnica Madrid</span></h1>
     </div>
     {left.every(n => n === 0) ? <p className="sn-title">{p.welcome}</p>
