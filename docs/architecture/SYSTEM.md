@@ -16,7 +16,7 @@ index.html ──> src/main.tsx ──> App ──> ComingSoon(locale)
 
 1. `vite build` → `dist/` (cliente).
 2. `vite build --ssr src/entry-server.tsx --outDir .prerender` → función `render(path)`.
-3. `node scripts/prerender.mjs` → escribe `dist/es/index.html`, `dist/en/index.html` y `dist/index.html` (español) con el HTML ya renderizado, título, descripción, canonical, hreflang, Open Graph y `noindex`.
+3. `node scripts/prerender.mjs` → escribe `dist/es/index.html`, `dist/en/index.html` y `dist/index.html` (español) con el HTML ya renderizado, título, descripción, canonical, hreflang y Open Graph. También `robots.txt` y `sitemap.xml`. Todo lleva `noindex` salvo, en producción, las páginas de `PUBLIC` (hoy, solo la portada). La portada incluye los datos del evento para Google (schema.org).
 
 En el navegador, `main.tsx` hidrata el HTML existente (`hydrateRoot`).
 

@@ -18,7 +18,7 @@ npm run build      # dist/ con /es/ y /en/ prerenderizadas
 npm run preview
 ```
 
-`SITE_ORIGIN` cambia el origen de las URL canónicas. Las páginas llevan `noindex` mientras estemos en fase 1.
+`SITE_ORIGIN` cambia el origen de las URL canónicas. En producción, los buscadores solo ven la portada (`PUBLIC` en `scripts/prerender.mjs`); el resto y las previews llevan `noindex`.
 
 ## Dónde está cada cosa
 
