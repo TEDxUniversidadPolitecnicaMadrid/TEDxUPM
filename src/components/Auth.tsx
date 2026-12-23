@@ -4,7 +4,7 @@ import { roleLabelsFor } from '../../api/_directory';
 import { INTERESTS, ROLE_LABELS, SCHOOLS, type Interest, type ProfileInput, type School } from '../data/directory';
 import { event, href, type Locale } from '../data/event';
 import { speakers } from '../data/final';
-import { api, Status, type Msg } from './client';
+import { api, ask, Status, type Msg } from './client';
 import { SiteFooter, SiteHeader } from './Site';
 
 // Acceso con código por correo (/:lang/login/) y cuenta (/:lang/cuenta/). La página se prerenderiza vacía de datos:
@@ -24,7 +24,7 @@ const t = {
     pass: 'Tu pase', passHint: 'Enséñalo en la entrada, desde el móvil o impreso. Es personal y vale para una sola entrada.', passAlt: 'Código QR de tu pase', passUsed: 'Ya has entrado con este pase.',
     scanner: 'Control de entrada', feed: 'En directo',
     roles: { attendee: 'Asistente', speaker: 'Ponente', staff: 'Organización', admin: 'Administración' } as Record<Role, string>,
-    invites: 'Invitaciones', invite: 'Invitar', invited: 'Invitación guardada y pase enviado.', notEmailed: 'Invitación guardada, pero el pase no se ha podido enviar. Reenvíalo desde la tabla.', sentCol: 'Pase', passSent: 'Enviado', used: 'Ya ha entrado', unsent: 'Sin enviar', resend: 'Enviar pase', resent: 'Pase enviado.', resendAll: 'Enviar los pases pendientes', sentN: (n: number, left: number) => left ? `Enviados ${n}. Quedan ${left}: vuelve a intentarlo más tarde (hay un límite diario de correos).` : `Enviados ${n}. No queda ninguno pendiente.`, csv: 'Descargar la lista (CSV)', badges: 'Imprimir acreditaciones', bought: 'Compra', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
+    invites: 'Invitaciones', confirmRevoke: (who: string) => `¿Revocar la invitación de ${who}? Perderá el acceso y su pase dejará de valer.`, invite: 'Invitar', invited: 'Invitación guardada y pase enviado.', notEmailed: 'Invitación guardada, pero el pase no se ha podido enviar. Reenvíalo desde la tabla.', sentCol: 'Pase', passSent: 'Enviado', used: 'Ya ha entrado', unsent: 'Sin enviar', resend: 'Enviar pase', resent: 'Pase enviado.', resendAll: 'Enviar los pases pendientes', sentN: (n: number, left: number) => left ? `Enviados ${n}. Quedan ${left}: vuelve a intentarlo más tarde (hay un límite diario de correos).` : `Enviados ${n}. No queda ninguno pendiente.`, csv: 'Descargar la lista (CSV)', badges: 'Imprimir acreditaciones', bought: 'Compra', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
     active: 'Activa', inactive: 'Revocada', none: 'Todavía no hay invitaciones.', optional: 'Nombre (opcional)',
     errors: { SELF: 'No puedes cambiar tu propio rol ni revocarte.', INVALID_EMAIL: 'El correo no es válido.', INVALID_ROLE: 'Elige un rol.', INVALID_NAME: 'El nombre es demasiado largo.', ADMIN_ONLY: 'Solo la administración principal puede dar o quitar el rol de administración.', ADMIN_ENV: 'Esta persona es de la administración principal: su acceso no se revoca desde la web.' } as Record<string, string>,
     dir: 'Ficha del directorio', goDir: 'Ver el directorio',
@@ -57,7 +57,7 @@ const t = {
     pass: 'Your pass', passHint: 'Show it at the door, on your phone or printed. It is personal and valid for one entry.', passAlt: 'QR code of your pass', passUsed: 'You have already entered with this pass.',
     scanner: 'Check-in', feed: 'Live',
     roles: { attendee: 'Attendee', speaker: 'Speaker', staff: 'Staff', admin: 'Admin' } as Record<Role, string>,
-    invites: 'Invitations', invite: 'Invite', invited: 'Invitation saved and pass sent.', notEmailed: 'Invitation saved, but the pass could not be sent. Resend it from the table.', sentCol: 'Pass', passSent: 'Sent', used: 'Already in', unsent: 'Not sent', resend: 'Send pass', resent: 'Pass sent.', resendAll: 'Send pending passes', sentN: (n: number, left: number) => left ? `${n} sent. ${left} left: try again later (there is a daily email limit).` : `${n} sent. None left.`, csv: 'Download the list (CSV)', badges: 'Print badges', bought: 'Purchase', revoke: 'Revoke', revoked: 'Invitation revoked.', status: 'Status',
+    invites: 'Invitations', confirmRevoke: (who: string) => `Revoke the invitation for ${who}? They will lose access and their pass will stop working.`, invite: 'Invite', invited: 'Invitation saved and pass sent.', notEmailed: 'Invitation saved, but the pass could not be sent. Resend it from the table.', sentCol: 'Pass', passSent: 'Sent', used: 'Already in', unsent: 'Not sent', resend: 'Send pass', resent: 'Pass sent.', resendAll: 'Send pending passes', sentN: (n: number, left: number) => left ? `${n} sent. ${left} left: try again later (there is a daily email limit).` : `${n} sent. None left.`, csv: 'Download the list (CSV)', badges: 'Print badges', bought: 'Purchase', revoke: 'Revoke', revoked: 'Invitation revoked.', status: 'Status',
     active: 'Active', inactive: 'Revoked', none: 'No invitations yet.', optional: 'Name (optional)',
     errors: { SELF: 'You cannot change your own role or revoke yourself.', INVALID_EMAIL: 'The email is not valid.', INVALID_ROLE: 'Choose a role.', INVALID_NAME: 'The name is too long.', ADMIN_ONLY: 'Only the main admins can grant or remove the admin role.', ADMIN_ENV: 'This person is a main admin: their access cannot be revoked from the website.' } as Record<string, string>,
     dir: 'Directory profile', goDir: 'Open the directory',
@@ -151,7 +151,7 @@ export function Account({ locale }: { locale: Locale }) {
   };
   const signOut = async () => { await api('sign-out', 'POST', {}).catch(() => null); toLogin(); };
   const remove = async () => {
-    if (!confirm(p.confirmRemove)) return;
+    if (!await ask(p.confirmRemove, locale)) return;
     const r = await api('me', 'DELETE').catch(() => null);
     if (r?.ok) toLogin(); else setMsg({ text: p.error, error: true });
   };
@@ -197,9 +197,11 @@ function Pass({ locale }: { locale: Locale }) {
   const [pass, setPass] = useState<{ name: string; role: Role; status: string; qr: string } | null>(null);
   useEffect(() => { api('/api/passes/me').then(r => r.ok ? r.json() : null).then(d => setPass(d?.pass ?? null)).catch(() => {}); }, []);
   if (!pass) return null;
-  return <section className="cs-sub" aria-labelledby="ac-pass-title">
+  return <section className="cs-sub ac-split" aria-labelledby="ac-pass-title">
+    <div>
     <h2 id="ac-pass-title">{p.pass}</h2>
     <p className="ac-intro">{pass.status === 'used' ? p.passUsed : p.passHint}</p>
+    </div>
     <figure className="ac-pass" data-used={pass.status === 'used' || undefined}>
       <img src={`data:image/svg+xml,${encodeURIComponent(pass.qr)}`} alt={p.passAlt} width={280} height={280} />
       <figcaption><strong>{pass.name}</strong><span>{p.roles[pass.role]}</span></figcaption>
@@ -238,7 +240,7 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
     if (field) (document.getElementsByName(field)[0] as HTMLElement | undefined)?.focus();
   };
   const removeProfile = async () => {
-    if (!confirm(p.confirmRemoveProfile)) return;
+    if (!await ask(p.confirmRemoveProfile, locale)) return;
     const r = await api('/api/directory/me', 'DELETE').catch(() => null);
     if (!r?.ok) { setMsg({ text: p.error, error: true }); return; }
     setProfile(null); setSchool(''); setInterests([]); setInvalid(null); setResets(n => n + 1); setMsg({ text: p.removedProfile });
@@ -363,9 +365,9 @@ function Invitations({ locale }: { locale: Locale }) {
       <div className="ac-table"><table>
         <thead><tr><th scope="col">{p.email}</th><th scope="col">{p.name}</th><th scope="col">{p.role}</th><th scope="col">{p.status}</th><th scope="col">{p.sentCol}</th><th scope="col"><span className="sr-only">{p.revoke}</span></th></tr></thead>
         <tbody>{list.map(i => <tr key={i.email}>
-          <td>{i.email}</td><td>{i.name}</td><td>{p.roles[i.role]}{i.source === 'purchase' && ` · ${p.bought}`}</td><td>{i.revoked_at ? p.inactive : p.active}</td>
+          <td>{i.email}</td><td>{i.name}</td><td>{p.roles[i.role]}{i.source === 'purchase' && `, ${p.bought.toLowerCase()}`}</td><td>{i.revoked_at ? p.inactive : p.active}</td>
           <td>{!i.revoked_at && <>{i.checked_in_at ? p.used : i.pass_sent_at ? p.passSent : p.unsent} <button type="button" className="ac-link" disabled={sending} onClick={() => send(i.id)} aria-label={`${p.resend} ${i.email}`}>{p.resend}</button></>}</td>
-          <td>{!i.revoked_at && <button type="button" className="ac-link" onClick={() => change('DELETE', { email: i.email }, p.revoked)} aria-label={`${p.revoke} ${i.email}`}>{p.revoke}</button>}</td>
+          <td>{!i.revoked_at && <button type="button" className="ac-link" onClick={async () => { if (await ask(p.confirmRevoke(i.name || i.email), locale)) change('DELETE', { email: i.email }, p.revoked); }} aria-label={`${p.revoke} ${i.email}`}>{p.revoke}</button>}</td>
         </tr>)}</tbody>
       </table></div>}
   </section>;

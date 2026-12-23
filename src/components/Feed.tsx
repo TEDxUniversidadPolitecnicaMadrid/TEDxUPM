@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { href, type Locale } from '../data/event';
 import { MAX_IMAGE_BYTES, MAX_TEXT, REACTIONS, isMentioned, mentionQueryAt, mentionSegments, type Comment, type Feed as FeedData, type Mention, type Post } from '../data/feed';
-import { api, Status, type Msg } from './client';
+import { api, ask, Status, type Msg } from './client';
 import { initialsOf } from './DirectoryCard';
 import { SiteFooter, SiteHeader } from './Site';
 
@@ -147,7 +147,7 @@ function Thread({ post, open, locale, onChange }: { post: Post; open: boolean; l
     setBusy(false);
   };
   const remove = async (id: string) => {
-    if (!confirm(p.confirmComment)) return;
+    if (!await ask(p.confirmComment, locale)) return;
     const r = await api(`/api/feed/comments/${id}`, 'DELETE').catch(() => null);
     if (r?.ok) { await load(); onChange(); } else setMsg({ text: p.error, error: true });
   };
@@ -175,7 +175,7 @@ function PostCard({ post, open, locale, onChange, onRemove }: { post: Post; open
     if (r?.ok) { setMsg(null); onChange(); } else setMsg({ text: await errorOf(r, p), error: true });
   };
   const remove = async () => {
-    if (!confirm(p.confirm)) return;
+    if (!await ask(p.confirm, locale)) return;
     const r = await api(`/api/feed/${post.id}`, 'DELETE').catch(() => null);
     if (r?.ok) onRemove(post.id); else setMsg({ text: p.error, error: true });
   };
@@ -230,17 +230,21 @@ export function Feed({ locale }: { locale: Locale }) {
   };
   const date = (iso: string) => new Date(iso).toLocaleString(lang(locale), { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' });
 
-  return <main id="main" className="cs ac fd">
+  return <main id="main" className="cs ac wf dir fd">
     <SiteHeader locale={locale} page="feed" />
-    <div className="fd-body">
+    <div className="dir-content fd-body">
       <h1>{p.title}</h1>
       {typeof feed !== 'object' ? <><p role="status">{p[feed]}</p>{feed === 'login' && <a className="ac-link" href={href(locale, 'login')}>{p.loginLink}</a>}</> : <>
+        <div className="fd-side">
         {feed.open ? <Composer locale={locale} onPost={post => patch(posts => [post, ...posts.filter(x => x.id !== post.id)])} />
           : <p className="dir-muted">{Date.parse(feed.opensAt) > Date.now() ? p.opens(date(feed.opensAt)) : p.closed}</p>}
+        {admin && <Schedule feed={feed} locale={locale} onSave={load} />}
+        </div>
+        <div className="fd-posts">
         {feed.posts.length === 0 && <p>{feed.open ? p.empty : p.emptyClosed}</p>}
         {feed.posts.map(post => <PostCard key={post.id} post={post} open={feed.open} locale={locale} onChange={load} onRemove={id => patch(posts => posts.filter(x => x.id !== id))} />)}
         {feed.more && <button type="button" className="ac-link" onClick={more}>{p.more}</button>}
-        {admin && <Schedule feed={feed} locale={locale} onSave={load} />}
+        </div>
       </>}
     </div>
     <SiteFooter locale={locale} />
@@ -258,7 +262,7 @@ function Schedule({ feed, locale, onSave }: { feed: FeedData; locale: Locale; on
     const r = await api('/api/feed/window', 'PUT', { opensAt: iso('from'), closesAt: iso('to') }).catch(() => null);
     if (r?.ok) { setMsg({ text: p.saved }); onSave(); } else setMsg({ text: r?.status === 400 ? p.badWindow : p.error, error: true });
   };
-  return <details className="fd-schedule"><summary>{p.window}</summary>
+  return <details className="fd-schedule"><summary>{p.window}<svg className="dir-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" /></svg></summary>
     <form onSubmit={save}>
       <label>{p.from}<input type="datetime-local" name="from" required defaultValue={local(feed.opensAt)} /></label>
       <label>{p.to}<input type="datetime-local" name="to" required defaultValue={local(feed.closesAt)} /></label>

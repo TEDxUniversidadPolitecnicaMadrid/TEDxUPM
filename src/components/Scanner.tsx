@@ -106,28 +106,30 @@ export function Scanner({ locale }: { locale: Locale }) {
     const r = await post('search', { q }).catch(() => null);
     if (r?.ok) { setPeople((await r.json()).people); setNotice(''); } else failed(r?.status);
   };
-  const proceed = () => { setShown(null); if (people) search(query.current); };
+  const proceed = async () => { setShown(null); if (people) await search(query.current); };
   const undo = async ({ id, checkedInAt }: Person) => {
     const r = await post('undo', { id, checkedInAt }).catch(() => null);
-    if (!r?.ok) { if (r?.status === 409) proceed(); failed(r?.status); return; }
-    proceed(); setNotice(p.undone);
+    if (!r?.ok) { if (r?.status === 409) await proceed(); failed(r?.status); return; }
+    await proceed(); setNotice(p.undone); // después de buscar, que borra el aviso
   };
   const time = (iso: string) => new Date(iso).toLocaleTimeString(locale === 'es' ? 'es-ES' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
 
-  return <main id="main" className="cs ac sc">
+  return <main id="main" className="cs ac wf dir sc">
     <SiteHeader locale={locale} page="escaner" />
-    <div className="sc-body">
+    <div className="dir-content sc-body">
       <h1>{p.title}</h1>
       {access !== 'ok' ? <>
         <p role="status">{access === 'loading' ? p.loading : access === 'error' ? p.error : p.noAccess}</p>
         {access === 'login' && <a className="ac-link" href={href(locale, 'login')}>{p.login}</a>}
         {access === 'denied' && <a className="ac-link" href={href(locale, 'cuenta')}>{p.account}</a>}
       </> : <>
+        <div className="sc-camera">
         <div className="sc-stage" data-on={camera || undefined}>
           {camera ? <video ref={video} muted playsInline aria-label={p.aim} /> : <button type="button" className="sc-main" onClick={() => { setNotice(''); setCamera(true); }}>{p.start}</button>}
           {camera && !shown && <p className="sc-aim">{p.aim}</p>}
         </div>
         <p className="sc-notice" role="status">{notice}</p>
+        </div>
         {shown && <div className="sc-result" data-result={shown.result} role="alertdialog" aria-labelledby="sc-res" aria-describedby="sc-who">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON[shown.result]} /></svg>
           <h2 id="sc-res">{p.result[shown.result]}</h2>
@@ -141,15 +143,17 @@ export function Scanner({ locale }: { locale: Locale }) {
             {shown.person?.status === 'used' && <button type="button" className="sc-undo" onClick={() => undo(shown.person!)}>{p.undo}</button>}
           </div>
         </div>}
+        <div className="sc-find">
         <form className="sc-search" role="search" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); search(String(new FormData(e.currentTarget).get('q'))); }}>
           <label htmlFor="sc-q">{p.search}</label>
           <div><input id="sc-q" name="q" type="search" required minLength={2} maxLength={100} autoComplete="off" autoCapitalize="none" /><button type="submit">{p.find}</button></div>
         </form>
         {people && (people.length ? <ul className="sc-people" role="list">{people.map(x => <li key={x.id}>
-          <div><strong>{x.name || p.noName}</strong><span>{x.email}</span><span data-status={x.status}>{p.roles[x.role]} · {p.status[x.status]}{x.checkedInAt && x.status === 'used' && `, ${time(x.checkedInAt)}`}</span></div>
+          <div><strong>{x.name || p.noName}</strong><span>{x.email}</span><span data-status={x.status}>{p.roles[x.role]}, {p.status[x.status].toLowerCase()}{x.checkedInAt && x.status === 'used' && `, ${time(x.checkedInAt)}`}</span></div>
           {x.status === 'valid' && <button type="button" disabled={busy} onClick={() => mark('checkin', { id: x.id })}>{p.enter}</button>}
           {x.status === 'used' && <button type="button" className="ac-link" onClick={() => undo(x)}>{p.undo}</button>}
         </li>)}</ul> : <p>{p.none}</p>)}
+        </div>
       </>}
     </div>
   </main>;
