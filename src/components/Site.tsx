@@ -49,7 +49,7 @@ export function SiteHeader({ locale, page, nav, cta, langPath }: { locale: Local
     : nav?.map(([url, label]) => ({ url, label, current: false }));
   const onKeyDown = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
   return <header className={`cs-top${open ? ' is-open' : ''}`} onKeyDown={onKeyDown}>
-    <a href={href(locale, page === 'preview' ? 'preview' : 'home')} className="cs-brand" aria-label={event.name}><TedxMark /><span>Universidad<br />Politécnica Madrid</span></a>
+    <a href={href(locale, page === 'preview' ? 'preview' : 'home')} className="cs-brand"><TedxMark /><span className="sr-only">TEDx</span><span>Universidad <br />Politécnica Madrid</span></a>
     <div className="cs-tools">
       {links && <nav id="cs-menu" className="cs-nav" aria-label={account ? (locale === 'es' ? 'Tu cuenta' : 'Your account') : (locale === 'es' ? 'Secciones' : 'Sections')} onClick={() => setOpen(false)}>
         {links.map(l => <a key={l.url} href={l.url} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}

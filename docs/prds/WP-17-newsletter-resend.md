@@ -4,7 +4,7 @@ title: Newsletter y emails (Resend)
 status: in_progress
 size: S
 depends_on: []
-owner: null
+owner: hammad
 external: false
 tasks_done: 2
 tasks_total: 4
@@ -22,6 +22,7 @@ El formulario de novedades recoge el consentimiento y registra el alta como pend
 - [ ] **Límite por IP.** Configurar la regla de Vercel Firewall descrita en la política de seguridad.
 - [x] **Bajas.** Token firmado reproducible para enlaces futuros y borrado del registro al pulsar el botón de baja.
 - [ ] **Envío del boletín.** Definir el envío a los confirmados e incluir el enlace de baja en cada correo.
+  Propuesta: Broadcasts de Resend, con su editor y su propio cupo, para no gastar el del login y los pases (100 correos al día en el plan gratis). Haría falta sincronizar altas y bajas entre Neon y Resend, y contarlo en la política de privacidad.
 
 ## Por qué es raíz
 

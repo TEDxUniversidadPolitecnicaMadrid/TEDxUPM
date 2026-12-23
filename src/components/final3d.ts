@@ -16,6 +16,7 @@ import { makePalacio } from './palacio3d';
 import { setup, type Signs } from './props3d';
 
 export type { Signs };
+export { warm } from './materials3d';
 
 export type Explorable = 'hall' | 'aud';
 
