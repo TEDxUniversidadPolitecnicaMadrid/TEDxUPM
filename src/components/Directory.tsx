@@ -28,7 +28,7 @@ const t = {
     empty: 'No hay participantes que coincidan con la búsqueda.',
     emptyDirectory: 'Todavía no hay fichas en el directorio.',
     clear: 'Quitar filtros',
-    more: 'Ver más',
+    more: 'Ver más participantes',
     shown: (n: number, total: number) => `Se muestran ${n} de ${total}.`,
   },
   en: {
@@ -53,7 +53,7 @@ const t = {
     empty: 'No participants match your search.',
     emptyDirectory: 'There are no profiles in the directory yet.',
     clear: 'Clear filters',
-    more: 'Show more',
+    more: 'Show more participants',
     shown: (n: number, total: number) => `Showing ${n} of ${total}.`,
   },
 };

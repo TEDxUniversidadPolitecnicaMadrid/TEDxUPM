@@ -9,26 +9,26 @@ import { SiteFooter, SiteHeader } from './Site';
 const EVERY_MS = 10_000;
 const t = {
   es: {
-    title: 'En directo', loading: 'Cargando…', login: 'Entra en tu cuenta para ver el feed.', loginLink: 'Entrar', error: 'No se ha podido completar. Inténtalo de nuevo.',
+    title: 'En directo', loading: 'Cargando…', login: 'Entra en tu cuenta para ver las publicaciones.', loginLink: 'Entrar', error: 'No se ha podido completar. Inténtalo de nuevo.',
     write: 'Nueva publicación', placeholder: '¿Qué te está pareciendo? Menciona a alguien con @', image: 'Añadir imagen', removeImage: 'Quitar', publish: 'Publicar', sending: 'Publicando…',
     notice: 'Lo verán, con tu nombre, todas las personas con acceso al evento.', left: (n: number) => `Quedan ${n} caracteres`,
-    opens: (d: string) => `Se podrá publicar a partir del ${d}.`, closed: 'El feed está cerrado: ya no se puede publicar.', empty: 'Todavía no hay nada. Publica lo primero.', emptyClosed: 'Todavía no hay nada.',
+    opens: (d: string) => `Se podrá publicar a partir del ${d}.`, closed: 'Ya no se puede publicar.', empty: 'Todavía no hay nada. Publica lo primero.', emptyClosed: 'Todavía no hay nada.',
     now: 'ahora mismo', react: 'Reaccionar', comments: (n: number) => n === 1 ? '1 comentario' : `${n} comentarios`, comment: 'Comentar', addComment: 'Escribe un comentario', send: 'Enviar',
     remove: 'Borrar', confirm: '¿Borrar esta publicación? No se puede deshacer.', confirmComment: '¿Borrar este comentario?', more: 'Ver anteriores', photo: (n: string) => `Imagen publicada por ${n}`, people: 'Personas que puedes mencionar',
-    errors: { closed: 'El feed está cerrado.', name: 'Antes de publicar, escribe tu nombre en Mi cuenta.', text: `Escribe algo, con ${MAX_TEXT} caracteres como mucho.`, image: 'La imagen no vale: usa JPG, PNG o WebP.', wait: 'Vas muy rápido. Espera unos segundos.', images: 'No caben más imágenes por hoy. Puedes publicar sin imagen.' } as Record<string, string>,
+    errors: { closed: 'Ahora no se puede publicar.', name: 'Antes de publicar, escribe tu nombre en Mi cuenta.', text: `Escribe algo, con ${MAX_TEXT} caracteres como mucho.`, image: 'La imagen no vale. Usa JPG, PNG o WebP.', wait: 'Vas muy rápido. Espera unos segundos.', images: 'No caben más imágenes por hoy. Puedes publicar sin imagen.' } as Record<string, string>,
     roles: { speaker: 'Ponente', staff: 'Organización', admin: 'Organización' } as Record<string, string>,
-    window: 'Horario del feed', from: 'Abre', to: 'Cierra', save: 'Guardar', saved: 'Horario guardado.', badWindow: 'El cierre tiene que ser posterior a la apertura.',
+    window: 'Horario de publicación', from: 'Abre', to: 'Cierra', save: 'Guardar', saved: 'Horario guardado.', badWindow: 'El cierre tiene que ser posterior a la apertura.',
   },
   en: {
-    title: 'Live', loading: 'Loading…', login: 'Sign in to see the feed.', loginLink: 'Sign in', error: 'Something went wrong. Please try again.',
+    title: 'Live', loading: 'Loading…', login: 'Sign in to see the posts.', loginLink: 'Sign in', error: 'Something went wrong. Please try again.',
     write: 'New post', placeholder: 'How is it going? Mention someone with @', image: 'Add image', removeImage: 'Remove', publish: 'Post', sending: 'Posting…',
     notice: 'Everyone with access to the event will see it, with your name.', left: (n: number) => `${n} characters left`,
-    opens: (d: string) => `Posting opens on ${d}.`, closed: 'The feed is closed: posting is no longer possible.', empty: 'Nothing here yet. Write the first post.', emptyClosed: 'Nothing here yet.',
+    opens: (d: string) => `Posting opens on ${d}.`, closed: 'Posting is closed.', empty: 'Nothing here yet. Write the first post.', emptyClosed: 'Nothing here yet.',
     now: 'just now', react: 'React', comments: (n: number) => n === 1 ? '1 comment' : `${n} comments`, comment: 'Comment', addComment: 'Write a comment', send: 'Send',
     remove: 'Delete', confirm: 'Delete this post? This cannot be undone.', confirmComment: 'Delete this comment?', more: 'See older posts', photo: (n: string) => `Image posted by ${n}`, people: 'People you can mention',
-    errors: { closed: 'The feed is closed.', name: 'Before posting, add your name in My account.', text: `Write something, ${MAX_TEXT} characters at most.`, image: 'That image does not work: use JPG, PNG or WebP.', wait: 'Too fast. Wait a few seconds.', images: 'No more images fit today. You can post without one.' } as Record<string, string>,
+    errors: { closed: 'Posting is not open right now.', name: 'Before posting, add your name in My account.', text: `Write something, ${MAX_TEXT} characters at most.`, image: 'That image does not work. Use JPG, PNG or WebP.', wait: 'Too fast. Wait a few seconds.', images: 'No more images fit today. You can post without one.' } as Record<string, string>,
     roles: { speaker: 'Speaker', staff: 'Organising team', admin: 'Organising team' } as Record<string, string>,
-    window: 'Feed schedule', from: 'Opens', to: 'Closes', save: 'Save', saved: 'Schedule saved.', badWindow: 'The closing time must be after the opening time.',
+    window: 'Posting hours', from: 'Opens', to: 'Closes', save: 'Save', saved: 'Schedule saved.', badWindow: 'The closing time must be after the opening time.',
   },
 };
 type Copy = (typeof t)['es'];
@@ -122,7 +122,7 @@ function Composer({ locale, onPost }: { locale: Locale; onPost: (post: Post) => 
     {image && <div className="fd-preview"><img src={`data:image/jpeg;base64,${image.base64}`} alt="" /><button type="button" className="ac-link" onClick={clear}>{p.removeImage}</button></div>}
     <div className="fd-tools">
       <label className="ac-link fd-file">{p.image}<input ref={file} type="file" accept="image/*" className="sr-only" onChange={e => attach(e.target.files?.[0])} /></label>
-      <span className="dir-muted" aria-label={p.left(MAX_TEXT - text.length)}>{MAX_TEXT - text.length}</span>
+      {text.length > MAX_TEXT - 100 && <span className="dir-muted">{p.left(MAX_TEXT - text.length)}</span>}
       <button type="submit" className="fd-solid" disabled={busy}>{busy ? p.sending : p.publish}</button>
     </div>
     <p className="dir-muted fd-small">{p.notice}</p>
