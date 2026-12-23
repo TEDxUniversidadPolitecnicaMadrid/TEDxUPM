@@ -20,7 +20,7 @@ export function DirectoryCard({ person, me, locale }: { person: PublicProfile; m
   const shared = me && me.id !== person.id ? person.interests.filter(interest => me.interests.includes(interest)) : [];
   const isMe = person.id === me?.id;
   const talk = speakers.find(speaker => speaker.slug === person.talkSlug);
-  return <article className="dir-profile">
+  return <article className="dir-profile" id={talk && `charla-${talk.slug}`} tabIndex={talk && -1}>
     <div className="dir-profile-head">
       <div>
         <h3>{person.name}{isMe && <span className="sr-only"> ({p.you})</span>}</h3>

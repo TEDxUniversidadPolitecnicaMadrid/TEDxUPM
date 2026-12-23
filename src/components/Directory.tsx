@@ -124,6 +124,13 @@ export function Directory({ locale }: { locale: Locale }) {
     return () => controller.abort();
   }, []);
 
+  // Desde la página de una charla se llega con #charla-<slug>: la ficha aparece después de cargar, quizá más allá de la primera tanda.
+  useEffect(() => {
+    if (!Array.isArray(state) || !location.hash.startsWith('#charla-')) return;
+    const card = document.getElementById(location.hash.slice(1));
+    if (card) card.focus(); else if (limit < state.length) setLimit(state.length);
+  }, [state, limit]);
+
   return <main id="main" className="cs ac wf dir">
     <SiteHeader locale={locale} page="directorio" nav={matches.length > 0 ? [['#buscar', p.search], ['#mapa', p.map], ['#participantes', p.results]] : undefined} />
     <div className="dir-content">

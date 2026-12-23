@@ -1,12 +1,12 @@
 ---
 id: WP-11
 title: Feed en directo
-status: skeleton
+status: done
 size: M
 depends_on: [WP-10]
 owner: null
 external: false
-tasks_done: 0
+tasks_done: 6
 tasks_total: 6
 issue: null
 subtitle: Imágenes, reacciones, comentarios, menciones
@@ -29,4 +29,4 @@ Necesita sesión, roles y la ventana del evento.
 
 ## Estado
 
-Esqueleto sin especificar. Pasa por la fase "fill" antes de construir.
+Construido en `api/feed.ts` y `/es/feed/`. Se consulta cada 10 s en vez de tiempo real y muestra iniciales en vez de avatar (no hay avatares en la ficha).

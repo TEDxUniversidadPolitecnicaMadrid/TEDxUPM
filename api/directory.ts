@@ -1,7 +1,8 @@
 // Directorio de participantes (WP-07). Contrato en src/data/directory.ts. Misma sesión, base y respuestas que /api/auth.
 // vercel.json reescribe /api/directory/* a esta función. Nunca se devuelven ni se registran correos.
 import type { RoleLabel } from '../src/data/directory.js';
-import { currentUser, query, reply } from './auth.js';
+import { query } from './_db.js';
+import { currentUser, reply } from './auth.js';
 import { clean, hasContact, profileError, roleLabelsFor } from './_directory.js';
 import { resolveRole, type Role } from './_roles.js';
 
@@ -38,23 +39,27 @@ async function me(request: Request, user: { id: string; name: string; role: Role
   return rows ? reply(200, { profile: rows[0] }) : reply(400, { error: 'talkSlug' });
 }
 
-// Recíproco: solo ve el directorio quien aparece en él.
-async function list(userId: string) {
+// Recíproco: solo ve el directorio quien aparece en él; si no aparece, null. Lo usan también las menciones del feed.
+export async function visiblePeople(userId: string) {
   const [self] = await query<{ visible: boolean }>('select visible from profiles where user_id = $1', [userId]);
-  if (!self?.visible) return reply(403, { error: 'NOT_VISIBLE' });
+  if (!self?.visible) return null;
   // El rol se recalcula como en el login: quien ha perdido el acceso ya no puede entrar a retirarse, así que deja de aparecer.
   // El correo solo se lee para esa comprobación y se quita antes de responder.
-  const rows = await query<{ email: string; access: Role | null; roleLabel: RoleLabel | null; talkSlug: string | null }>(
+  const rows = await query<{ id: string; name: string; email: string; access: Role | null; roleLabel: RoleLabel | null; talkSlug: string | null }>(
     `select u.email, i.role as access, u.id, u.name, ${FIELDS}
     from profiles p join "user" u on u.id = p.user_id left join invitations i on i.email = u.email and i.revoked_at is null
     where p.visible and btrim(u.name) <> '' order by u.name`);
-  const people = rows.flatMap(({ email, access, ...person }) => {
+  return rows.flatMap(({ email, access, ...person }) => {
     const role = resolveRole(email, process.env.ADMIN_EMAILS, access);
     // Si el rol cambió desde que guardó la ficha, no se muestra lo que ya no le corresponde.
     return role ? [{ ...person, roleLabel: person.roleLabel && roleLabelsFor(role).includes(person.roleLabel) ? person.roleLabel : null,
       talkSlug: role === 'speaker' ? person.talkSlug : null }] : [];
   });
-  return reply(200, { me: userId, people }); // me: su propia ficha, que ya va en la lista
+}
+
+async function list(userId: string) {
+  const people = await visiblePeople(userId);
+  return people ? reply(200, { me: userId, people }) : reply(403, { error: 'NOT_VISIBLE' }); // me: su propia ficha, que ya va en la lista
 }
 
 export default {

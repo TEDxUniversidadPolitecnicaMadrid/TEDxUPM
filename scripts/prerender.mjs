@@ -17,6 +17,9 @@ pages['entradas/'] = { title: { es: 'Entradas', en: 'Tickets' }, es: 'Precios de
 pages['condiciones/'] = { title: { es: 'Condiciones de contratación', en: 'Terms of sale' }, es: 'Condiciones de contratación de las entradas.', en: 'Terms of sale for tickets.' };
 pages['aviso-legal/'] = { title: { es: 'Aviso legal', en: 'Legal notice' }, es: 'Titular y datos legales de la web.', en: 'Website owner and legal details.' };
 pages['directorio/'] = { title: { es: 'Directorio de participantes', en: 'Participant directory' }, es: 'Directorio de participantes por escuela e intereses.', en: 'Participant directory by school and interests.' };
+pages['escaner/'] = { title: { es: 'Control de entrada', en: 'Check-in' }, es: 'Control de entrada, solo para la organización.', en: 'Check-in, for the organising team only.' };
+pages['acreditaciones/'] = { title: { es: 'Acreditaciones', en: 'Badges' }, es: 'Acreditaciones para imprimir, solo para administración.', en: 'Badges to print, for admins only.' };
+pages['feed/'] = { title: { es: 'En directo', en: 'Live' }, es: 'Publicaciones de las personas que asisten al evento.', en: 'Posts from the people at the event.' };
 pages['preview/'] = { title: '26.02.2027', es: 'Un día de charlas en la Escuela de Industriales de la UPM (ETSII, Madrid). 26 de febrero de 2027.', en: 'A day of talks at the UPM School of Industrial Engineering (ETSII, Madrid). 26 February 2027.' };
 for (const s of speakers) if (s.slug) pages[`preview/ponentes/${s.slug}/`] = { title: s.name, es: `${s.name}, ponente de TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.`, en: `${s.name}, speaker at TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.` };
 const html = (locale, page) => {

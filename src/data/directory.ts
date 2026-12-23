@@ -71,6 +71,9 @@ export type ProfileInput = {
 // Lo único que devuelve el directorio de cada persona (nunca correo, rol de permisos ni ids de sesión).
 export type PublicProfile = Omit<ProfileInput, 'visible'> & { id: string; name: string };
 
+// Acreditación para imprimir (WP-08): GET /api/passes/badges, solo admin. `qr` es un SVG.
+export type Badge = { id: string; name: string; school: string; label: RoleLabel; qr: string };
+
 // API (api/directory.ts, misma cookie de sesión que /api/auth):
 //   GET /api/directory/me  → 200 { profile: ProfileInput | null } · 401 sin sesión
 //   PUT /api/directory/me  ← ProfileInput → 200 { profile } · 400 { error } · 401

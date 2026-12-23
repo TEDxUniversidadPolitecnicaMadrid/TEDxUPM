@@ -63,11 +63,29 @@ Antes de lanzar cualquier formulario real:
 - Aviso de finalidad, base (consentimiento), quién lo ve y conservación junto al formulario, en «Mi cuenta».
 - **Purga**: en marzo de 2027 (un mes después del evento) se borran todas las fichas con `delete from profiles`. Queda pendiente de hacer a mano; apuntarlo en el calendario del equipo.
 
-## Pagos y entradas (futuro, WP-05/06)
+## Pases y control de entrada (`api/passes.ts`, WP-06)
 
+- El QR es un token aleatorio de 128 bits sin datos personales. La entrada se marca con un único `update … where checked_in_at is null`: dos escáneres a la vez no dejan pasar dos veces.
+- `scan`, `checkin`, `undo` y `search`: staff o admin. `send` y `list.csv`: solo admin. El rol se recalcula en cada petición; `Origin` del mismo host; `no-store`.
+- El CSV lleva correos: se descarga la víspera, no se comparte por chat y se borra después. Las celdas que empiezan por `= + - @` se neutralizan.
+- En la búsqueda, el staff ve el correo enmascarado; queda registrado cuántos resultados salieron, nunca lo buscado.
+- Deshacer exige la hora de la entrada que se ve: una pantalla antigua no borra otra posterior.
+- Las acreditaciones (`/{lang}/acreditaciones/`, solo admin) usan el mismo QR y la escuela solo de quien tiene la ficha visible.
+- La cámara solo está permitida en `/{lang}/escaner/`. La imagen se analiza en el móvil y no se envía.
+
+## Feed (`api/feed.ts`, WP-11)
+
+- Leer y escribir exige acceso. Se publica solo dentro del horario y con ritmo limitado (publicación 10 s, comentario 3 s; 20 imágenes por persona y día, 200 MB en total), contado aparte (`feed_usage`): borrar no devuelve cupo. Cada persona borra lo suyo; un admin, todo.
+- Texto siempre como texto, nunca como HTML. Imágenes: solo JPEG, máx. 2 MB, sin metadatos (se quitan en el servidor), servidas con `nosniff` y solo con sesión.
+- El nombre lo elige cada persona; la etiqueta de ponente u organización la calcula el servidor y un admin ve además el correo. Quien pierde el acceso deja de salir.
+- Solo se puede mencionar a quien aparece en el directorio y a quien publica podría ver.
+- **Purga** en marzo de 2027, junto con el directorio: `delete from "user"` (arrastra fichas, sesiones y feed) y `delete from invitations`. De `purchases` se conserva lo que exija la ley. A mano; apuntarlo en el calendario.
+
+## Pagos (futuro, WP-05)
+
+- El webhook llama a `grantPurchase` y `revokePurchase` (`api/_access.ts`), que aguantan avisos repetidos y desordenados. Si `grantPurchase` devuelve `blocked`, un admin había quitado el acceso: hay que devolver el dinero.
 - Nunca procesar tarjetas en nuestro código: pasarela externa (Stripe, Luma…).
 - Webhooks verificados por firma e idempotentes.
-- QR firmados y de un solo uso, para que no se puedan falsificar.
 - Mínimo privilegio en las claves de API; claves de prueba fuera de producción.
 
 ## Incidentes

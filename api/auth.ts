@@ -4,18 +4,14 @@
 import { createHmac } from 'node:crypto';
 import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins/email-otp';
-import { Pool } from '@neondatabase/serverless';
 import { Resend } from 'resend';
 import { event } from '../src/data/event.js';
-import { hasContact } from './_directory.js';
+import { deleteAccount, grantInvitation, invitationOf, revokeAccess } from './_access.js';
+import { pool, query } from './_db.js';
+import { fits, hasContact } from './_directory.js';
+import { sendPass } from './_passes.js';
 import { canManageRoles, invitationError, isEmail, normalizeEmail, resolveRole, type Role } from './_roles.js';
 
-// ponytail: un Pool global por instancia; si Neon se queda sin conexiones, cerrar el pool por petición o usar attachDatabasePool.
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const query = async <T>(text: string, params: unknown[] = []) => (await pool.query(text, params)).rows as T[];
-
-const invitationOf = async (email: string) =>
-  (await query<{ role: Role; name: string | null }>('select role, name from invitations where email = $1 and revoked_at is null', [email]))[0] ?? null;
 // Se calcula en cada petición: si alguien sale de ADMIN_EMAILS o se le revoca la invitación, pierde el acceso al momento.
 const roleOf = async (email: string) => resolveRole(email, process.env.ADMIN_EMAILS, (await invitationOf(normalizeEmail(email)))?.role ?? null);
 
@@ -89,7 +85,7 @@ const otpSendsToday = async (email: string) => (await query<{ count: number }>(
 export const reply = (status: number, body: object = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
-async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+export async function readJson(request: Request): Promise<Record<string, unknown> | null> {
   const raw = await request.text();
   if (raw.length > 2048) return null;
   try { const data = JSON.parse(raw); return data && typeof data === 'object' ? data : null; } catch { return null; }
@@ -110,13 +106,12 @@ async function me(request: Request) {
   if (request.method === 'GET') return reply(200, user);
   if (request.method === 'PATCH') {
     const data = await readJson(request), name = typeof data?.name === 'string' ? data.name.trim() : null;
-    if (name === null || name.length > 100 || hasContact(name)) return reply(400);
+    if (name === null || !fits(name, 100) || hasContact(name)) return reply(400);
     await query('update "user" set name = $1, "updatedAt" = now() where id = $2', [name, user.id]);
     return reply(200, { ...user, name });
   }
   if (request.method === 'DELETE') {
-    // Borrado de cuenta (RGPD) en una sola sentencia: su invitación, que guarda el correo, y el usuario; sesiones y cuentas caen en cascada.
-    await query('with i as (delete from invitations where email = $1) delete from "user" where id = $2', [normalizeEmail(user.email), user.id]);
+    await deleteAccount(normalizeEmail(user.email), user.id);
     return reply(200);
   }
   return reply(405);
@@ -126,7 +121,7 @@ async function invitations(request: Request) {
   const user = await currentUser(request);
   if (!user) return reply(401);
   if (user.role !== 'admin') return reply(403);
-  if (request.method === 'GET') return reply(200, { invitations: await query('select email, role, name, created_at, revoked_at from invitations order by created_at desc') });
+  if (request.method === 'GET') return reply(200, { invitations: await query('select id, email, role, name, source, created_at, revoked_at, pass_sent_at, checked_in_at from invitations order by created_at desc') });
   if (request.method !== 'POST' && request.method !== 'DELETE') return reply(405);
   const data = await readJson(request);
   if (!data) return reply(400);
@@ -141,18 +136,13 @@ async function invitations(request: Request) {
     return reply(403, { error: 'ADMIN_ONLY' });
   }
   if (action === 'invite') {
-    // Invitar de nuevo reactiva la invitación y cambia el rol.
-    await query(`insert into invitations (email, role, name) values ($1, $2, $3)
-      on conflict (email) do update set role = excluded.role, name = excluded.name, revoked_at = null, created_at = now()`,
-    [input.email, input.role, typeof input.name === 'string' ? input.name.trim() : null]);
+    const { id, sent } = await grantInvitation(input.email, input.role as Role, typeof input.name === 'string' ? input.name.trim() : null);
     console.log('invitation.invite', { by: user.id, role: current, newRole: input.role });
-    return reply(200);
+    // El acceso ya está dado: si el correo falla, se avisa y se reenvía desde la tabla.
+    return reply(200, { emailed: sent || await sendPass(id) === 'sent' });
   }
-  // Revocar y cerrar sus sesiones en la misma sentencia: pierde el acceso ya, no en su próxima visita a /me.
-  const [target] = await query<{ id: string }>(`with r as (update invitations set revoked_at = now() where email = $1 and revoked_at is null),
-    u as (select id from "user" where email = $1), s as (delete from session where "userId" in (select id from u))
-    select id from u`, [input.email]);
-  console.log('invitation.revoke', { by: user.id, user: target?.id ?? null, role: current });
+  const target = await revokeAccess(input.email);
+  console.log('invitation.revoke', { by: user.id, user: target, role: current });
   return reply(200);
 }
 

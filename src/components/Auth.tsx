@@ -4,6 +4,7 @@ import { roleLabelsFor } from '../../api/_directory';
 import { INTERESTS, ROLE_LABELS, SCHOOLS, type Interest, type ProfileInput, type School } from '../data/directory';
 import { event, href, type Locale } from '../data/event';
 import { speakers } from '../data/final';
+import { api, Status, type Msg } from './client';
 import { SiteFooter, SiteHeader } from './Site';
 
 // Acceso con código por correo (/:lang/login/) y cuenta (/:lang/cuenta/). La página se prerenderiza vacía de datos:
@@ -11,7 +12,7 @@ import { SiteFooter, SiteHeader } from './Site';
 const t = {
   es: {
     loginTitle: 'Entra en tu cuenta',
-    loginIntro: 'Solo para personas invitadas. Te enviaremos un código a tu correo.',
+    loginIntro: 'Para personas invitadas o con entrada. Te enviaremos un código a tu correo.',
     email: 'Correo electrónico', send: 'Enviar código', code: 'Código de 8 cifras', enter: 'Entrar', other: 'Usar otro correo',
     sent: 'Si tu correo tiene acceso, te hemos enviado un código. Caduca en 10 minutos.',
     wrong: 'El código no es correcto.', expired: 'El código ha caducado o has agotado los intentos. Pide otro.',
@@ -19,9 +20,11 @@ const t = {
     privacy: 'Política de privacidad', privacyLink: 'Leer la política completa',
     privacyText: `${event.name} usa tu correo y, si consta, tu nombre para darte acceso a tu cuenta. La sesión registra tu IP y los datos de tu navegador. Usamos la IP para limitar intentos. Puedes ejercer tus derechos en ${event.email}.`,
     account: 'Cuenta', loading: 'Cargando…', role: 'Rol', name: 'Nombre', save: 'Guardar', saved: 'Guardado.', badName: 'El nombre no puede llevar enlaces, correos ni teléfonos.',
-    signOut: 'Cerrar sesión', remove: 'Borrar mi cuenta', confirmRemove: '¿Borrar tu cuenta y tus datos? No se puede deshacer.',
+    signOut: 'Cerrar sesión', remove: 'Borrar mi cuenta', confirmRemove: '¿Borrar tu cuenta y tus datos? No se puede deshacer. Si te invitaron, perderás tu pase; si compraste la entrada, seguirá siendo válida.',
+    pass: 'Tu pase', passHint: 'Enséñalo en la entrada, desde el móvil o impreso. Es personal y vale para una sola entrada.', passAlt: 'Código QR de tu pase', passUsed: 'Ya has entrado con este pase.',
+    scanner: 'Control de entrada', feed: 'En directo',
     roles: { attendee: 'Asistente', speaker: 'Ponente', staff: 'Organización', admin: 'Administración' } as Record<Role, string>,
-    invites: 'Invitaciones', invite: 'Invitar', invited: 'Invitación guardada.', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
+    invites: 'Invitaciones', invite: 'Invitar', invited: 'Invitación guardada y pase enviado.', notEmailed: 'Invitación guardada, pero el pase no se ha podido enviar. Reenvíalo desde la tabla.', sentCol: 'Pase', passSent: 'Enviado', used: 'Ya ha entrado', unsent: 'Sin enviar', resend: 'Enviar pase', resent: 'Pase enviado.', resendAll: 'Enviar los pases pendientes', sentN: (n: number, left: number) => left ? `Enviados ${n}. Quedan ${left}: vuelve a intentarlo más tarde (hay un límite diario de correos).` : `Enviados ${n}. No queda ninguno pendiente.`, csv: 'Descargar la lista (CSV)', badges: 'Imprimir acreditaciones', bought: 'Compra', revoke: 'Revocar', revoked: 'Invitación revocada.', status: 'Estado',
     active: 'Activa', inactive: 'Revocada', none: 'Todavía no hay invitaciones.', optional: 'Nombre (opcional)',
     errors: { SELF: 'No puedes cambiar tu propio rol ni revocarte.', INVALID_EMAIL: 'El correo no es válido.', INVALID_ROLE: 'Elige un rol.', INVALID_NAME: 'El nombre es demasiado largo.', ADMIN_ONLY: 'Solo la administración principal puede dar o quitar el rol de administración.', ADMIN_ENV: 'Esta persona es de la administración principal: su acceso no se revoca desde la web.' } as Record<string, string>,
     dir: 'Ficha del directorio', goDir: 'Ver el directorio',
@@ -42,7 +45,7 @@ const t = {
   },
   en: {
     loginTitle: 'Sign in to your account',
-    loginIntro: 'For invited people only. We will email you a code.',
+    loginIntro: 'For people who are invited or have a ticket. We will email you a code.',
     email: 'Email', send: 'Send code', code: '8-digit code', enter: 'Sign in', other: 'Use another email',
     sent: 'If your email has access, we have sent you a code. It expires in 10 minutes.',
     wrong: 'The code is not correct.', expired: 'The code has expired or you have used all attempts. Ask for a new one.',
@@ -50,9 +53,11 @@ const t = {
     privacy: 'Privacy policy', privacyLink: 'Read the full policy',
     privacyText: `${event.name} uses your email address and your name, if available, to give you access to your account. Your session records your IP address and browser details. We use your IP address to limit sign-in attempts. You can exercise your rights at ${event.email}.`,
     account: 'Account', loading: 'Loading…', role: 'Role', name: 'Name', save: 'Save', saved: 'Saved.', badName: 'The name cannot include links, emails or phone numbers.',
-    signOut: 'Sign out', remove: 'Delete my account', confirmRemove: 'Delete your account and your data? This cannot be undone.',
+    signOut: 'Sign out', remove: 'Delete my account', confirmRemove: 'Delete your account and your data? This cannot be undone. If you were invited, you will lose your pass; if you bought a ticket, it stays valid.',
+    pass: 'Your pass', passHint: 'Show it at the door, on your phone or printed. It is personal and valid for one entry.', passAlt: 'QR code of your pass', passUsed: 'You have already entered with this pass.',
+    scanner: 'Check-in', feed: 'Live',
     roles: { attendee: 'Attendee', speaker: 'Speaker', staff: 'Staff', admin: 'Admin' } as Record<Role, string>,
-    invites: 'Invitations', invite: 'Invite', invited: 'Invitation saved.', revoke: 'Revoke', revoked: 'Invitation revoked.', status: 'Status',
+    invites: 'Invitations', invite: 'Invite', invited: 'Invitation saved and pass sent.', notEmailed: 'Invitation saved, but the pass could not be sent. Resend it from the table.', sentCol: 'Pass', passSent: 'Sent', used: 'Already in', unsent: 'Not sent', resend: 'Send pass', resent: 'Pass sent.', resendAll: 'Send pending passes', sentN: (n: number, left: number) => left ? `${n} sent. ${left} left: try again later (there is a daily email limit).` : `${n} sent. None left.`, csv: 'Download the list (CSV)', badges: 'Print badges', bought: 'Purchase', revoke: 'Revoke', revoked: 'Invitation revoked.', status: 'Status',
     active: 'Active', inactive: 'Revoked', none: 'No invitations yet.', optional: 'Name (optional)',
     errors: { SELF: 'You cannot change your own role or revoke yourself.', INVALID_EMAIL: 'The email is not valid.', INVALID_ROLE: 'Choose a role.', INVALID_NAME: 'The name is too long.', ADMIN_ONLY: 'Only the main admins can grant or remove the admin role.', ADMIN_ENV: 'This person is a main admin: their access cannot be revoked from the website.' } as Record<string, string>,
     dir: 'Directory profile', goDir: 'Open the directory',
@@ -73,18 +78,10 @@ const t = {
   },
 };
 
-// Mismo origen: la cookie de sesión (httpOnly) viaja sola. Rutas relativas a /api/auth/, o absolutas (/api/directory/me).
-const api = (path: string, method = 'GET', body?: object) =>
-  fetch(path.startsWith('/') ? path : `/api/auth/${path}`, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body && JSON.stringify(body) });
-
-// Región de estado siempre presente para que los lectores de pantalla anuncien cada cambio.
-const Status = ({ msg, id }: { msg: { text: string; error?: boolean } | null; id?: string }) =>
-  <p id={id} className="ac-msg" role="status" data-error={msg?.error || undefined}>{msg?.text}</p>;
-
 export function Login({ locale }: { locale: Locale }) {
   const p = t[locale];
   const [email, setEmail] = useState<string | null>(null); // null: paso del correo; con valor: paso del código
-  const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  const [msg, setMsg] = useState<Msg>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { api('me').then(r => { if (r.ok) location.replace(href(locale, 'cuenta')); }).catch(() => {}); }, [locale]);
@@ -140,7 +137,7 @@ type User = { email: string; name: string; role: Role };
 export function Account({ locale }: { locale: Locale }) {
   const p = t[locale];
   const [user, setUser] = useState<User | null>(null);
-  const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  const [msg, setMsg] = useState<Msg>(null);
   const toLogin = () => location.replace(href(locale, 'login'));
 
   useEffect(() => {
@@ -180,15 +177,34 @@ export function Account({ locale }: { locale: Locale }) {
         </form>
         <Status msg={msg} />
         <div className="ac-actions">
+          <a className="ac-link" href={href(locale, 'feed')}>{p.feed}</a>
+          {(user.role === 'staff' || user.role === 'admin') && <a className="ac-link" href={href(locale, 'escaner')}>{p.scanner}</a>}
           <button type="button" className="ac-link" onClick={signOut}>{p.signOut}</button>
           <button type="button" className="ac-delete" onClick={remove}>{p.remove}</button>
         </div>
       </div>}
     </section>
+    {user && <Pass locale={locale} />}
     {user && <DirectoryProfile locale={locale} role={user.role} />}
     {user?.role === 'admin' && <Invitations locale={locale} />}
     <SiteFooter locale={locale} />
   </main>;
+}
+
+// Pase con QR (WP-06). Quien es admin solo por ADMIN_EMAILS no tiene pase hasta que otra persona le invite: no se muestra nada.
+function Pass({ locale }: { locale: Locale }) {
+  const p = t[locale];
+  const [pass, setPass] = useState<{ name: string; role: Role; status: string; qr: string } | null>(null);
+  useEffect(() => { api('/api/passes/me').then(r => r.ok ? r.json() : null).then(d => setPass(d?.pass ?? null)).catch(() => {}); }, []);
+  if (!pass) return null;
+  return <section className="cs-sub" aria-labelledby="ac-pass-title">
+    <h2 id="ac-pass-title">{p.pass}</h2>
+    <p className="ac-intro">{pass.status === 'used' ? p.passUsed : p.passHint}</p>
+    <figure className="ac-pass" data-used={pass.status === 'used' || undefined}>
+      <img src={`data:image/svg+xml,${encodeURIComponent(pass.qr)}`} alt={p.passAlt} width={280} height={280} />
+      <figcaption><strong>{pass.name}</strong><span>{p.roles[pass.role]}</span></figcaption>
+    </figure>
+  </section>;
 }
 
 // Ficha del directorio (WP-07). Los name de los campos son los del contrato: la API devuelve en `error` el campo que falla.
@@ -199,7 +215,7 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
   const [interests, setInterests] = useState<Interest[]>([]);
   const [invalid, setInvalid] = useState<string | null>(null);
   const [resets, setResets] = useState(0); // al borrar la ficha, el formulario vuelve a empezar vacío
-  const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  const [msg, setMsg] = useState<Msg>(null);
   useEffect(() => {
     api('/api/directory/me').then(r => r.ok ? r.json() : Promise.reject()).then(d => { setProfile(d.profile); setSchool(d.profile?.school ?? ''); setInterests(d.profile?.interests ?? []); })
       .catch(() => setMsg({ text: p.error, error: true }));
@@ -283,19 +299,20 @@ function DirectoryProfile({ locale, role }: { locale: Locale; role: Role }) {
   </section>;
 }
 
-type Invitation = { email: string; role: Role; name: string | null; revoked_at: string | null };
+type Invitation = { id: string; email: string; role: Role; name: string | null; source: 'invitation' | 'purchase'; revoked_at: string | null; pass_sent_at: string | null; checked_in_at: string | null };
 
 function Invitations({ locale }: { locale: Locale }) {
   const p = t[locale];
   const [list, setList] = useState<Invitation[]>([]);
-  const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  const [msg, setMsg] = useState<Msg>(null);
   const load = () => api('invitations').then(r => r.json()).then(d => setList(d.invitations)).catch(() => setMsg({ text: p.error, error: true }));
   useEffect(() => { load(); }, []);
 
   const change = async (method: 'POST' | 'DELETE', body: object, ok: string) => {
     const r = await api('invitations', method, body).catch(() => null);
     const error = r && !r.ok ? (await r.json().catch(() => ({}))).error : null;
-    setMsg(r?.ok ? { text: ok } : { text: p.errors[error] ?? p.error, error: true });
+    const emailed = r?.ok && method === 'POST' ? (await r.json().catch(() => ({}))).emailed : true;
+    setMsg(r?.ok ? (emailed ? { text: ok } : { text: p.notEmailed, error: true }) : { text: p.errors[error] ?? p.error, error: true });
     if (r?.ok) load();
     return !!r?.ok;
   };
@@ -303,6 +320,20 @@ function Invitations({ locale }: { locale: Locale }) {
     e.preventDefault();
     const form = e.currentTarget, f = new FormData(form);
     if (await change('POST', { email: f.get('email'), role: f.get('role'), name: f.get('name') }, p.invited)) form.reset();
+  };
+
+  const [sending, setSending] = useState(false);
+  const send = async (id?: string) => {
+    setSending(true);
+    // Sin id, por lotes hasta que no quede ninguno o uno falle (p. ej. por el límite diario de Resend).
+    let total = 0, d: { sent: number; left: number } | null;
+    do {
+      d = await api('/api/passes/send', 'POST', { id }).then(r => r.ok ? r.json() : null).catch(() => null);
+      total += d?.sent ?? 0;
+      if (!id && d) setMsg({ text: p.sentN(total, d.left), error: !d.sent && d.left > 0 });
+    } while (!id && d?.sent && d.left);
+    if (!d || (id && !d.sent)) setMsg({ text: p.error, error: true }); else if (id) setMsg({ text: p.resent });
+    setSending(false); load();
   };
 
   return <section className="cs-sub ac-split ac-admin" aria-labelledby="ac-inv-title">
@@ -322,12 +353,18 @@ function Invitations({ locale }: { locale: Locale }) {
       </div>
     </form>
     <Status msg={msg} />
+    <div className="ac-actions">
+      {list.some(i => !i.revoked_at && !i.pass_sent_at) && <button type="button" className="ac-link" disabled={sending} onClick={() => send()}>{p.resendAll}</button>}
+      <a className="ac-link" href="/api/passes/list.csv" download>{p.csv}</a>
+      <a className="ac-link" href={href(locale, 'acreditaciones')}>{p.badges}</a>
+    </div>
     </div>
     {list.length === 0 ? <p className="ac-intro">{p.none}</p> :
       <div className="ac-table"><table>
-        <thead><tr><th scope="col">{p.email}</th><th scope="col">{p.name}</th><th scope="col">{p.role}</th><th scope="col">{p.status}</th><th scope="col"><span className="sr-only">{p.revoke}</span></th></tr></thead>
+        <thead><tr><th scope="col">{p.email}</th><th scope="col">{p.name}</th><th scope="col">{p.role}</th><th scope="col">{p.status}</th><th scope="col">{p.sentCol}</th><th scope="col"><span className="sr-only">{p.revoke}</span></th></tr></thead>
         <tbody>{list.map(i => <tr key={i.email}>
-          <td>{i.email}</td><td>{i.name}</td><td>{p.roles[i.role]}</td><td>{i.revoked_at ? p.inactive : p.active}</td>
+          <td>{i.email}</td><td>{i.name}</td><td>{p.roles[i.role]}{i.source === 'purchase' && ` · ${p.bought}`}</td><td>{i.revoked_at ? p.inactive : p.active}</td>
+          <td>{!i.revoked_at && <>{i.checked_in_at ? p.used : i.pass_sent_at ? p.passSent : p.unsent} <button type="button" className="ac-link" disabled={sending} onClick={() => send(i.id)} aria-label={`${p.resend} ${i.email}`}>{p.resend}</button></>}</td>
           <td>{!i.revoked_at && <button type="button" className="ac-link" onClick={() => change('DELETE', { email: i.email }, p.revoked)} aria-label={`${p.revoke} ${i.email}`}>{p.revoke}</button>}</td>
         </tr>)}</tbody>
       </table></div>}

@@ -2,6 +2,18 @@
 
 Registro breve. Una entrada por decisión: fecha, qué, por qué, consecuencia. Las nuevas van arriba.
 
+## 2026-12-22 · Pases, feed y base de desarrollo (WP-06, WP-07, WP-11)
+- **Base aparte**: recurso Neon `tedx-dev` para preview y local. Las ramas que aún no lleven `api/_db.ts` siguen usando la real en sus previews.
+- **Acceso = pase**: una fila activa de `invitations` da acceso, directorio y QR, venga de una invitación o de una compra. No hay tabla `tickets`. Reactivar a alguien genera un QR nuevo; cambiar el rol, no.
+- **Quien es admin solo por `ADMIN_EMAILS` no tiene pase**: hay que invitarle también. Crear la fila sola le dejaría acceso al salir de la variable.
+- **Deshacer una entrada lo puede hacer el staff**, no solo admin como decía el diseño de noviembre: en la puerta no se puede esperar a otra persona. CSV y envío de pases, solo admin.
+- **Escáner solo con conexión**. Sin red avisa y se usa el CSV descargado la víspera.
+- **Borrar la cuenta** anula una invitación, pero conserva una entrada comprada.
+- **Si un admin quita el acceso, comprar no lo devuelve**; tras una devolución, sí.
+- **Acreditaciones (WP-08)**: A6, cuatro por folio, impresas desde el navegador sin librería de PDF. La escuela sale solo si la ficha es visible.
+- **Feed como el de HackSpain** en publicaciones con imagen, reacciones, comentarios y menciones. Fuera: pestañas de GitHub y equipos. Consulta cada 10 s en vez de tiempo real, e imágenes en Postgres (máx. 2 MB) para no añadir otro servicio. Se muestran iniciales: no hay avatares.
+- **Conservación**: pases, entradas y feed se borran a mano un mes después del evento, como el directorio. Pendiente de confirmar por el equipo.
+
 ## 2026-12-22 · Entradas, condiciones y aviso legal para el alta del TPV
 El banco pide ver un servicio con precio, el aviso legal con nombre y DNI del autónomo y las condiciones de contratación. Se crean `/{lang}/entradas/` (general 25 €, miembros de la UPM 15 €, IVA incluido, sin venta abierta; una sola modalidad de jornada completa, sin turno de tarde), `/{lang}/condiciones/` y `/{lang}/aviso-legal/`. El pie enlaza solo el aviso legal; entradas y condiciones se enlazarán al abrir la venta. La de entradas usa el lenguaje de `/preview` (`.wf`), pero no enlaza a ella mientras siga sin publicarse. El repositorio es público, así que nombre, DNI y domicilio del titular van en variables de Vercel (`VITE_LEGAL_NAME`, `VITE_LEGAL_NIF`, `VITE_LEGAL_ADDRESS`), que se publican en el HTML al compilar. Pendiente del equipo antes de `main`: titular, política de devoluciones, cómo se acredita ser miembro de la UPM y entidad del TPV.
 
