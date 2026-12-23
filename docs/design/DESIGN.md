@@ -51,6 +51,10 @@ Regla de uso: sólido para la acción que envía algo; subrayado para todo lo qu
 
 Directorio, En directo y Mi cuenta, para todos; Escáner y Pantallas, para el equipo; Acreditaciones, solo administración. La lista está en `MENU` (`src/components/Site.tsx`) y sale sola en esas páginas; no en la web pública, el login ni la pantalla proyectada. La página actual va subrayada en rojo; en el menú móvil, en texto rojo. En móvil se cierra con Escape.
 
+## Imagen al compartir un enlace
+
+`public/img/enlace.jpg` (1200 × 630), una para toda la web: negro, X maciza que se sale por los bordes, la máquina de la ETSII delante, dibujada en blanco con formas planas (no la foto: recortada y aclarada parecía una radiografía), fecha grande y nombre completo. Sin texto traducible, para que valga en ES y EN.
+
 ## Movimiento
 
 - X: trazo que recorre la figura en bucle (`cs-run`, 9s) y brillo suave (`cs-glow`).
