@@ -14,8 +14,6 @@ const t = {
     hidden: 'Para ver las fichas de otras personas, activa la tuya en Mi cuenta. Puedes ocultarla cuando quieras.',
     accountLink: 'Mi cuenta',
     edit: 'Editar mi ficha',
-    search: 'Buscar',
-    map: 'Mapa',
     name: 'Buscar por nombre',
     error: 'No se ha podido cargar el directorio. Vuelve a cargar la página para intentarlo de nuevo.',
     school: 'Escuela',
@@ -39,8 +37,6 @@ const t = {
     hidden: 'To see other people’s profiles, make yours visible in My account. You can hide it at any time.',
     accountLink: 'My account',
     edit: 'Edit my profile',
-    search: 'Search',
-    map: 'Map',
     name: 'Search by name',
     error: 'The directory could not be loaded. Reload the page to try again.',
     school: 'School',
@@ -132,13 +128,13 @@ export function Directory({ locale }: { locale: Locale }) {
   }, [state, limit]);
 
   return <main id="main" className="cs ac wf dir">
-    <SiteHeader locale={locale} page="directorio" nav={matches.length > 0 ? [['#buscar', p.search], ['#mapa', p.map], ['#participantes', p.results]] : undefined} />
+    <SiteHeader locale={locale} page="directorio" />
     <div className="dir-content">
       <div className="dir-head">
         <h1>{p.title}</h1>
         {Array.isArray(state) && <a className="wf-line" href={href(locale, 'cuenta')}>{p.edit}</a>}
       </div>
-      {Array.isArray(state) && state.length > 0 && <div id="buscar" className="dir-filters">
+      {Array.isArray(state) && state.length > 0 && <div className="dir-filters">
         <label>
           {p.name}
           <input type="search" autoComplete="off" value={name} onChange={filter(setName)} />
@@ -166,7 +162,7 @@ export function Directory({ locale }: { locale: Locale }) {
       {state === 'hidden' && <a className="wf-line" href={href(locale, 'cuenta')}>{p.accountLink}</a>}
       {matches.length > 0 && <>
         <DirectoryGraph locale={locale} people={matches} me={me} />
-        <section id="participantes" className="dir-results" aria-labelledby="dir-results-title">
+        <section className="dir-results" aria-labelledby="dir-results-title">
           <header className="wf-head"><h2 id="dir-results-title">{p.results}</h2>{me && <p>{p.order}</p>}</header>
           <ul className="dir-profiles" role="list">
             {matches.slice(0, limit).map(person => <li key={person.id} data-affine={me && person !== me && sharedInterests(me, person).length > 0 || undefined}><DirectoryCard person={person} me={me} locale={locale} /></li>)}
