@@ -35,6 +35,12 @@ const schema = locale => JSON.stringify({ '@context': 'https://schema.org', '@gr
     location: { '@type': 'Place', name: event.venue, address: { '@type': 'PostalAddress', streetAddress: event.address.split(' · ')[0], postalCode: '28006', addressLocality: 'Madrid', addressCountry: 'ES' } },
     organizer: { '@type': 'Organization', name: event.name, alternateName: ALIAS, url: `${origin}/`, sameAs: [event.instagram, event.linkedin, event.officialUrl] } },
 ] });
+// Imagen al compartir un enlace (WhatsApp, LinkedIn…): la misma en todas las páginas e idiomas. Si cambia, usa otro nombre de archivo: las redes guardan la anterior.
+const card = alt => `<meta property="og:image" content="${origin}/img/enlace.jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="${alt}" /><meta name="twitter:card" content="summary_large_image" />`;
+const image = {
+  es: card('TEDxUniversidad Politécnica Madrid, 26.02.2027, ETSII, Madrid. Dibujo de la máquina de vapor de la escuela delante de una X roja.'),
+  en: card('TEDxUniversidad Politécnica Madrid, 26.02.2027, ETSII, Madrid. Drawing of the school’s steam engine in front of a red X.'),
+};
 const html = (locale, page) => {
   const title = typeof pages[page].title === 'string' ? pages[page].title : pages[page].title[locale];
   return template
@@ -42,7 +48,7 @@ const html = (locale, page) => {
     .replace(/<title>.*?<\/title>/, `<title>TEDxUniversidad Politécnica Madrid · ${title}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${pages[page][locale]}" />`)
     .replace('<!--app-html-->', render(`/${locale}/${page}`))
-    .replace('</head>', `<link rel="canonical" href="${origin}/${locale}/${page}" /><link rel="alternate" hreflang="es" href="${origin}/es/${page}" /><link rel="alternate" hreflang="en" href="${origin}/en/${page}" /><link rel="alternate" hreflang="x-default" href="${origin}/es/${page}" />${listed(page) ? '' : '<meta name="robots" content="noindex,nofollow" />'}${page ? '' : `<script type="application/ld+json">${schema(locale)}</script>`}<meta property="og:title" content="TEDxUniversidad Politécnica Madrid · ${title}" /><meta property="og:description" content="${pages[page][locale]}" /><meta property="og:type" content="website" /><meta property="og:url" content="${origin}/${locale}/${page}" /></head>`);
+    .replace('</head>', `<link rel="canonical" href="${origin}/${locale}/${page}" /><link rel="alternate" hreflang="es" href="${origin}/es/${page}" /><link rel="alternate" hreflang="en" href="${origin}/en/${page}" /><link rel="alternate" hreflang="x-default" href="${origin}/es/${page}" />${listed(page) ? '' : '<meta name="robots" content="noindex,nofollow" />'}${page ? '' : `<script type="application/ld+json">${schema(locale)}</script>`}<meta property="og:title" content="TEDxUniversidad Politécnica Madrid · ${title}" /><meta property="og:description" content="${pages[page][locale]}" /><meta property="og:type" content="website" /><meta property="og:url" content="${origin}/${locale}/${page}" />${image[locale]}</head>`);
 };
 
 for (const locale of ['es', 'en']) {
