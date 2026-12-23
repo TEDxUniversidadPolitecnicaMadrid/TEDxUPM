@@ -26,7 +26,10 @@ El tema sigue al sistema; el botón lo fija (`data-theme` en `<html>`). Todo col
 Inter (`@fontsource/inter`, pesos 400, 500, 600, 700; no cargues otros sin añadirlos en `main.tsx`).
 - Números del contador: 400, grandes (`clamp(46px, 7.5vw, 96px)`), cifras tabulares.
 - Etiquetas: mayúsculas, 600–700, `letter-spacing` 0.12–0.24em, 11–14px.
-- Titulares (`h2`): 600, `letter-spacing` negativo. La etiqueta «Próximamente» del `h1` sigue el estilo de etiqueta (700).
+- Títulos de las páginas interiores: iguales en todas, peso 500. Página (`h1`): `clamp(30px, 4.2vw, 64px)`, como los de sección de la portada; sección (`h2`): `clamp(22px, 2vw, 30px)`. Una sola regla en `styles.css`; no se repite por página. Excepciones: la portada (`/preview`), los apartados de textos legales y los títulos dentro de tarjetas.
+- Texto de las páginas interiores: 12 (etiquetas en mayúsculas), 13 (botones), 14 (datos secundarios), 16 (lectura y campos) y 18 a 24 (nombres). Sin tamaños intermedios.
+- Campos: borde `--edge` (3:1 sobre negro). Error sobre tarjeta: `#ff4d63`.
+- Titulares (`h2`) de la coming soon: 600, `letter-spacing` negativo. La etiqueta «Próximamente» del `h1` sigue el estilo de etiqueta (700).
 - Texto corrido: 16px, 400, `--muted`, máximo ~46 caracteres por línea en bloques. Excepción: los textos legales (`.ac-policy`) van en una columna a todo el ancho.
 
 ## Botones (decisión del equipo, 28/11/2026)
@@ -48,7 +51,9 @@ Regla de uso: sólido para la acción que envía algo; subrayado para todo lo qu
 
 - X: trazo que recorre la figura en bucle (`cs-run`, 9s) y brillo suave (`cs-glow`).
 - Bloques inferiores: aparecen ligados al scroll (`animation-timeline: view()`), terminan cuando el elemento entra entero.
-- Botones: ver «Botones».
+- Botones: ver «Botones». Al pulsar encogen un poco (`scale(.97)`, 160 ms), porque en el móvil no hay hover.
+- Páginas con cuenta: menos de 300 ms, solo `transform` y `opacity`, curva `cubic-bezier(.23,1,.32,1)`. Con teclado, sin animación. Los `:hover`, dentro de `@media (hover:hover) and (pointer:fine)`.
+- Mapa del directorio: el viaje a una escuela o persona se anima 250 ms; la rueda, el pellizco y el teclado van al instante.
 - Siempre: respeta `prefers-reduced-motion` (todo se desactiva) y no bloquees el scroll ni retrases el contenido.
 
 ## Accesibilidad (mínimos)

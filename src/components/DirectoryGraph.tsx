@@ -6,24 +6,22 @@ import { DirectoryCard, initialsOf, schoolOf } from './DirectoryCard';
 const t = {
   es: {
     title: 'Mapa por escuela',
-    hint: 'Selecciona a alguien para ver con quién comparte intereses. Vuelve a pulsar para quitar la selección.',
+    hint: 'Selecciona a alguien para ver con quién comparte intereses.',
     you: 'Tú',
     nobody: 'No hay nadie seleccionado.',
     more: (n: number) => `Ver ${n} más`,
     enter: 'Pulsa una escuela para acercarte.',
-    pan: 'Arrastra para moverte y usa los botones o dos dedos para acercarte.',
     zoomIn: 'Acercar', zoomOut: 'Alejar', all: 'Ver todo el mapa', findMe: 'Ir a tu ficha',
     connections: 'Intereses en común',
     none: 'No comparte intereses con las personas de esta vista.',
   },
   en: {
     title: 'Map by school',
-    hint: 'Select someone to see who shares their interests. Select them again to clear it.',
+    hint: 'Select someone to see who shares their interests.',
     you: 'You',
     nobody: 'Nobody is selected.',
     more: (n: number) => `Show ${n} more`,
     enter: 'Select a school to zoom in.',
-    pan: 'Drag to move around, and use the buttons or two fingers to zoom.',
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', all: 'See the whole map', findMe: 'Go to your profile',
     connections: 'Shared interests',
     none: 'They share no interests with anyone in this view.',
@@ -124,24 +122,43 @@ export function DirectoryGraph({ locale, people, me }: { locale: Locale; people:
   const far = scale < .7; // tan lejos que los círculos no se leen ni se pulsan bien
   // Punto del dibujo (x, y) que debe quedar en un punto de la pantalla (cx, cy) tras cambiar el zoom.
   const anchor = useRef<{ x: number; y: number; cx: number; cy: number } | null>(null);
+  // El viaje a una escuela o persona se anima para no perder el sitio. Solo si se pide con ratón o dedo: el teclado, la rueda y el pellizco van al instante.
+  const pointer = useRef(false), glide = useRef<DOMRect | null>(null), motion = useRef<Animation | null>(null);
+  const depart = () => {
+    glide.current = pointer.current && !matchMedia('(prefers-reduced-motion: reduce)').matches ? svg.current!.getBoundingClientRect() : null;
+    motion.current?.cancel(); // lo que sigue mide el mapa en su sitio, no a medio camino
+  };
   const settle = () => {
-    const a = anchor.current;
-    if (!a || !frame.current || !svg.current) return;
-    const box = svg.current.getBoundingClientRect();
-    frame.current.scrollLeft += box.left + a.x * scale - a.cx;
-    frame.current.scrollTop += box.top + a.y * scale - a.cy;
-    anchor.current = null;
+    if (!frame.current || !svg.current) return;
+    const a = anchor.current, from = glide.current;
+    anchor.current = glide.current = null;
+    if (a) {
+      const box = svg.current.getBoundingClientRect();
+      frame.current.scrollLeft += box.left + a.x * scale - a.cx;
+      frame.current.scrollTop += box.top + a.y * scale - a.cy;
+    }
+    if (!from) return;
+    const to = svg.current.getBoundingClientRect();
+    motion.current = svg.current.animate(
+      [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transform: 'none' }],
+      { duration: 250, easing: 'cubic-bezier(.77,0,.175,1)' });
   };
   const middle = () => {
     const box = frame.current!.getBoundingClientRect();
     return { cx: box.left + box.width / 2, cy: box.top + box.height / 2 };
   };
   const zoomTo = (next: number, at = middle()) => {
+    motion.current?.cancel();
     const box = svg.current!.getBoundingClientRect();
     anchor.current = { x: (at.cx - box.left) / scale, y: (at.cy - box.top) / scale, ...at };
     setZoom(Math.min(2.5, Math.max(Math.min(fit, 1), next)));
   };
+  const stepZoom = (by: number) => {
+    depart();
+    zoomTo(scale * by);
+  };
   const centerOn = (point: Point) => {
+    depart();
     anchor.current = { x: point.x - left, y: point.y - top, ...middle() };
     if (far) setZoom(1); else settle();
   };
@@ -196,12 +213,13 @@ export function DirectoryGraph({ locale, people, me }: { locale: Locale; people:
   const icon = (d: string) => <svg viewBox="0 0 16 16" aria-hidden="true"><path d={d} /></svg>;
 
   return <details id="mapa" className="dir-graph" open={!narrow}
+    onPointerDownCapture={() => { pointer.current = true; }} onKeyDownCapture={() => { pointer.current = false; }}
     onKeyDown={e => { if (e.key === 'Escape') setSelectedId(null); }}>
     <summary>
       <h2>{p.title}</h2>
       <svg className="dir-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" /></svg>
     </summary>
-    <p id="dir-graph-hint" className="dir-muted">{p.hint} {fit < .7 && `${p.enter} `}{p.pan}</p>
+    <p id="dir-graph-hint" className="dir-muted">{p.hint}{fit < .7 && ` ${p.enter}`}</p>
     <div className="dir-graph-layout">
       <div className="dir-stage">
       <div ref={frame} className="dir-frame" style={{ height: Math.min(height, (bottom - top) * initial) }}
@@ -252,9 +270,9 @@ export function DirectoryGraph({ locale, people, me }: { locale: Locale; people:
       </svg>
       </div>
       <div className="dir-zoom">
-        <button type="button" aria-label={p.zoomIn} title={p.zoomIn} disabled={scale >= 2.5} onClick={() => far && selected ? centerOn(selected) : zoomTo(scale * 1.5)}>{icon('M8 3v10M3 8h10')}</button>
-        <button type="button" aria-label={p.zoomOut} title={p.zoomOut} disabled={scale <= Math.min(fit, 1)} onClick={() => zoomTo(scale / 1.5)}>{icon('M3 8h10')}</button>
-        <button type="button" aria-label={p.all} title={p.all} disabled={zoom === null} onClick={() => setZoom(null)}>{icon('M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10')}</button>
+        <button type="button" aria-label={p.zoomIn} title={p.zoomIn} disabled={scale >= 2.5} onClick={() => far && selected ? centerOn(selected) : stepZoom(1.5)}>{icon('M8 3v10M3 8h10')}</button>
+        <button type="button" aria-label={p.zoomOut} title={p.zoomOut} disabled={scale <= Math.min(fit, 1)} onClick={() => stepZoom(1 / 1.5)}>{icon('M3 8h10')}</button>
+        <button type="button" aria-label={p.all} title={p.all} disabled={zoom === null} onClick={() => { depart(); setZoom(null); }}>{icon('M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10')}</button>
         {me && people.includes(me) && <button type="button" aria-label={p.findMe} title={p.findMe} onClick={() => show(me.id)}>{p.you}</button>}
       </div>
       </div>
