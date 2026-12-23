@@ -2,11 +2,14 @@ import { localeOf, pageOf, slugOf } from './data/event';
 import { Account, Login } from './components/Auth';
 import { ComingSoon } from './components/ComingSoon';
 import { Directory } from './components/Directory';
+import { Badges } from './components/Badges';
+import { Feed } from './components/Feed';
 import { FinalHome } from './components/FinalHome';
 import { Legal } from './components/Legal';
 import { Newsletter } from './components/Newsletter';
 import { Privacy } from './components/Privacy';
 import { Partners } from './components/Partners';
+import { Scanner } from './components/Scanner';
 import { SpeakerPage } from './components/SpeakerPage';
 import { Tickets } from './components/Tickets';
 
@@ -21,6 +24,9 @@ export function App({ initialPath }: { initialPath: string }) {
   if (page === 'condiciones' || page === 'aviso-legal') return <Legal locale={locale} page={page} />;
   if (page === 'cuenta') return <Account locale={locale} />;
   if (page === 'directorio') return <Directory locale={locale} />;
+  if (page === 'escaner') return <Scanner locale={locale} />;
+  if (page === 'acreditaciones') return <Badges locale={locale} />;
+  if (page === 'feed') return <Feed locale={locale} />;
   if (page === 'partners') return <Partners locale={locale} />;
   if (page === 'preview') return slug ? <SpeakerPage locale={locale} slug={slug} /> : <FinalHome locale={locale} />;
   return <ComingSoon locale={locale} />;

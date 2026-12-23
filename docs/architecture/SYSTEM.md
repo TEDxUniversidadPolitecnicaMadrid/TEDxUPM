@@ -35,6 +35,10 @@ En el navegador, `main.tsx` hidrata el HTML existente (`hydrateRoot`).
 | `/es/condiciones/`, `/es/aviso-legal/` (y en `/en/`) | Condiciones de contratación y aviso legal. Titular en `VITE_LEGAL_*` (Vercel) |
 | `/es/directorio/`, `/en/directorio/` | Directorio de participantes: lista filtrable por escuela e interés y mapa por escuela. Solo con sesión y ficha visible (`GET /api/directory`) |
 
+| `/es/escaner/`, `/en/escaner/` | Control de entrada para el staff: cámara, búsqueda manual y deshacer. Única ruta con permiso de cámara (`vercel.json`) |
+| `/es/acreditaciones/`, `/en/acreditaciones/` | Acreditaciones para imprimir (A6, cuatro por A4). Solo admin |
+| `/es/feed/`, `/en/feed/` | Feed en directo. Solo con sesión; se publica dentro del horario que fija un admin al pie de la página |
+
 El idioma sale del primer segmento de la URL (`localeOf` en `src/data/event.ts`); la página, del segundo (`pageOf`), y el ponente, del cuarto (`slugOf`). El 3D de `/preview` (`src/components/final3d.ts`) se carga solo en el navegador, como `hall3d.ts`. Las medidas del hall y del montaje salen del plano oficial y están en `src/data/venue.ts`; las alturas son estimadas. El exterior (Palacio de las Artes y la Industria) está en `src/components/palacio3d.ts`: planta del Catastro y la ortofoto PNOA, alturas estimadas con fotos. El mobiliario del montaje está en `src/components/props3d.ts` y las texturas y la luz, en `src/components/materials3d.ts` (`REAL_COLOR` cambia de grises a los colores reales del hall). El selector ES/EN son enlaces normales (recarga completa).
 
 ## Estado en el cliente
@@ -48,7 +52,7 @@ Vercel (`vercel.json`: framework vite, `cleanUrls`, `trailingSlash`, cabeceras d
 
 ## Dependencias
 
-Producción: `react`, `react-dom`, `@fontsource/inter` (pesos 400–700), `three` (3D de `/preview`); backend: `better-auth`, `@neondatabase/serverless`, `resend`. Desarrollo: `vite`, `@vitejs/plugin-react`, `tailwindcss` + `@tailwindcss/vite`, `typescript`, `vitest`, tipos.
+Producción: `react`, `react-dom`, `@fontsource/inter` (pesos 400–700), `three` (3D de `/preview`); backend: `better-auth`, `@neondatabase/serverless`, `resend`, `qrcode` (genera el QR del pase en el servidor), `jsqr` (lo lee en el móvil; Safari de iOS no trae lector propio, y solo se carga en el escáner). Desarrollo: `vite`, `@vitejs/plugin-react`, `tailwindcss` + `@tailwindcss/vite`, `typescript`, `vitest`, tipos.
 
 ## Backend (`api/`)
 
@@ -58,20 +62,26 @@ Funciones de Vercel en `api/` (firma `fetch`), desplegadas con la web en el úni
 - `api/_roles.ts`: roles `attendee | speaker | staff | admin`. `ADMIN_EMAILS` manda sobre la invitación activa; sin ninguna de las dos, no hay acceso. Pruebas en `api/_roles.test.ts`.
 - `api/subscribe.ts`: alta en el boletín (tabla `subscribers`).
 - `api/directory.ts`: directorio (WP-07, contrato en `src/data/directory.ts`). `GET/PUT/DELETE /api/directory/me` (ficha propia) y `GET /api/directory` (fichas visibles, solo para quien también es visible). Validación en `api/_directory.ts` (pruebas en `api/_directory.test.ts`). `vercel.json` reescribe `/api/directory/*` a esta función.
-- `db/schema.sql`: tablas de Better Auth, `invitations`, `otp_sends` (tope de códigos por correo), `subscribers` y `profiles`. Se aplica con `npm run db:migrate` (repetible).
+- `api/_db.ts`: única conexión. Producción usa `DATABASE_URL`; preview y local, solo `DEV_DATABASE_URL` (recurso `tedx-dev` de Neon). Si falta, falla en vez de caer en la real.
+- `api/_access.ts`: dar y quitar acceso. Una fila activa de `invitations` es a la vez acceso y pase. `grantInvitation` y `grantPurchase(email, name, reference)`; el webhook del TPV solo tendrá que llamar a `grantPurchase` (repetible con la misma referencia) y a `revokePurchase`.
+- `api/passes.ts` (WP-06): `me` (mi pase), `scan`, `checkin`, `undo`, `search` (staff), `send`, `list.csv` y `badges` (admin). Correo y QR en `api/_passes.ts`.
+- `api/feed.ts` (WP-11, contrato en `src/data/feed.ts`): publicaciones, reacciones, comentarios, imágenes, personas mencionables y horario. El navegador lo consulta cada 10 s con la pestaña a la vista.
+- `db/schema.sql`: tablas de Better Auth, `invitations`, `otp_sends` (tope de códigos por correo), `subscribers`, `profiles`, `purchases`, `posts`, `post_images`, `post_comments`, `post_reactions`, `feed_usage` y `feed_window`. Se aplica con `npm run db:migrate` (repetible).
 
 Defensas y datos personales: `docs/security/SECURITY_POLICY.md`.
 
 ### Cómo se ejecuta
 
 ```
-npm test                                          # vitest (roles y ficha del directorio)
-vercel env run -e production -- npm run db:migrate  # aplicar el esquema
+npm test                                          # vitest sin base (salta la integración)
+vercel env run -e preview -- npm test              # todo, contra la base de desarrollo
+npm run db:migrate -- --dev                       # esquema en la base de desarrollo (con DEV_DATABASE_URL)
+vercel env run -e production -- npm run db:migrate -- --prod  # esquema en la base real
 vercel deploy                                     # preview para probar las funciones
 ```
 
-Variables (solo nombres; los valores viven en Vercel, nunca en el repo): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `SENDER_EMAIL`, `ADMIN_EMAILS`.
+Variables (solo nombres; los valores viven en Vercel, nunca en el repo): `DATABASE_URL`, `DEV_DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `SENDER_EMAIL`, `ADMIN_EMAILS`.
 
 ## Lo que vendrá (no existe)
 
-Pagos y entradas (WP-05, proveedor sin decidir), QR y check-in, directorio de asistentes, feed, acreditaciones, doble confirmación del boletín (WP-17): ver `docs/prds/`.
+Pagos (WP-05): ver `docs/prds/`.

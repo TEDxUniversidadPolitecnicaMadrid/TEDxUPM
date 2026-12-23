@@ -17,7 +17,7 @@ export function schoolOf(person: PublicProfile, locale: Locale) {
 
 export function DirectoryCard({ person, locale }: { person: PublicProfile; locale: Locale }) {
   const talk = speakers.find(speaker => speaker.slug === person.talkSlug);
-  return <article className="dir-profile">
+  return <article className="dir-profile" id={talk && `charla-${talk.slug}`} tabIndex={talk && -1}>
     <div className="dir-profile-head">
       <span className="dir-initials" aria-hidden="true">{initialsOf(person.name)}</span>
       <div>

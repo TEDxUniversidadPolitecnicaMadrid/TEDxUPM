@@ -87,6 +87,11 @@ export function Directory({ locale }: { locale: Locale }) {
     return () => controller.abort();
   }, []);
 
+  // Desde la página de una charla se llega con #charla-<slug>: la ficha aparece después de cargar, así que el salto se hace aquí.
+  useEffect(() => {
+    if (Array.isArray(state) && location.hash.startsWith('#charla-')) document.getElementById(location.hash.slice(1))?.focus();
+  }, [state]);
+
   return <main id="main" className="cs ac dir">
     <SiteHeader locale={locale} page="directorio" />
     <div className="dir-content">

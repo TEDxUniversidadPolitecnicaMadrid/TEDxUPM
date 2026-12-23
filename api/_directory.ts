@@ -10,7 +10,7 @@ export const clean = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim
 const CONTROL = /(?!\u200d)[\p{Cc}\p{Cf}]/u;
 // Campo opcional: ausente o texto de como mucho `max` caracteres (sin contar espacios de los extremos), sin controles.
 // Con `multiline` (la bio) se admite el salto de línea \n.
-const fits = (v: unknown, max: number, multiline = false) =>
+export const fits = (v: unknown, max: number, multiline = false) =>
   v == null || (typeof v === 'string' && v.trim().length <= max && !CONTROL.test(multiline ? v.replaceAll('\n', '') : v));
 // hasOwn y no `in`: 'constructor' o 'toString' no son escuelas.
 const listed = (list: object, v: unknown) => typeof v === 'string' && Object.hasOwn(list, v);
