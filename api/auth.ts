@@ -8,7 +8,7 @@ import { Resend } from 'resend';
 import { event } from '../src/data/event.js';
 import { deleteAccount, grantInvitation, invitationOf, revokeAccess } from './_access.js';
 import { pool, query } from './_db.js';
-import { fits } from './_directory.js';
+import { fits, hasContact } from './_directory.js';
 import { sendPass } from './_passes.js';
 import { canManageRoles, invitationError, isEmail, normalizeEmail, resolveRole, type Role } from './_roles.js';
 
@@ -106,7 +106,7 @@ async function me(request: Request) {
   if (request.method === 'GET') return reply(200, user);
   if (request.method === 'PATCH') {
     const data = await readJson(request), name = typeof data?.name === 'string' ? data.name.trim() : null;
-    if (name === null || !fits(name, 100)) return reply(400);
+    if (name === null || !fits(name, 100) || hasContact(name)) return reply(400);
     await query('update "user" set name = $1, "updatedAt" = now() where id = $2', [name, user.id]);
     return reply(200, { ...user, name });
   }

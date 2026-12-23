@@ -3,7 +3,7 @@
 import type { RoleLabel } from '../src/data/directory.js';
 import { query } from './_db.js';
 import { currentUser, reply } from './auth.js';
-import { clean, profileError, roleLabelsFor } from './_directory.js';
+import { clean, hasContact, profileError, roleLabelsFor } from './_directory.js';
 import { resolveRole, type Role } from './_roles.js';
 
 // Campos de la ficha con los nombres del contrato. Ninguno existe en "user" ni en invitations: no hace falta prefijo.
@@ -25,7 +25,7 @@ async function me(request: Request, user: { id: string; name: string; role: Role
   try { data = JSON.parse(raw); } catch { return reply(400); }
   if (!data || typeof data !== 'object') return reply(400);
   const d = data as Record<string, unknown>;
-  const error = profileError(d, user.role) ?? (d.visible === true && !user.name.trim() ? 'name' : null); // sin nombre no se aparece
+  const error = profileError(d, user.role) ?? (d.visible === true && (!user.name.trim() || hasContact(user.name)) ? 'name' : null); // sin un nombre válido no se aparece
   if (error) return reply(400, { error });
   const rows = await query(`insert into profiles (user_id, visible, school, affiliation, occupation, interests, company, bio, role_label, talk_slug)
     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
@@ -59,7 +59,7 @@ export async function visiblePeople(userId: string) {
 
 async function list(userId: string) {
   const people = await visiblePeople(userId);
-  return people ? reply(200, { people }) : reply(403, { error: 'NOT_VISIBLE' });
+  return people ? reply(200, { me: userId, people }) : reply(403, { error: 'NOT_VISIBLE' }); // me: su propia ficha, que ya va en la lista
 }
 
 export default {

@@ -20,7 +20,7 @@ export const SCHOOLS = {
   etsit: { es: 'ETSI Telecomunicación', en: 'Telecommunication Engineering (ETSIT)' },
   etsist: { es: 'ETSI Sistemas de Telecomunicación', en: 'Telecommunication Systems (ETSIST)' },
   etsitgc: { es: 'ETSI Topografía, Geodesia y Cartografía', en: 'Surveying, Geodesy and Cartography (ETSITGC)' },
-  inef: { es: 'INEF · Ciencias de la Actividad Física y del Deporte', en: 'Sport Sciences (INEF)' },
+  inef: { es: 'INEF, Ciencias de la Actividad Física y del Deporte', en: 'Sport Sciences (INEF)' },
   other: { es: 'Otra afiliación', en: 'Other affiliation' },
 } satisfies Record<string, Record<Locale, string>>;
 
@@ -77,4 +77,4 @@ export type Badge = { id: string; name: string; school: string; label: RoleLabel
 // API (api/directory.ts, misma cookie de sesión que /api/auth):
 //   GET /api/directory/me  → 200 { profile: ProfileInput | null } · 401 sin sesión
 //   PUT /api/directory/me  ← ProfileInput → 200 { profile } · 400 { error } · 401
-//   GET /api/directory     → 200 { people: PublicProfile[] } · 403 { error: 'NOT_VISIBLE' } si quien pide no está visible · 401
+//   GET /api/directory     → 200 { me: string (id propio), people: PublicProfile[] } · 403 { error: 'NOT_VISIBLE' } si quien pide no está visible · 401
