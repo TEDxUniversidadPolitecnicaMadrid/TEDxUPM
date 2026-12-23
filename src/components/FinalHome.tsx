@@ -13,21 +13,21 @@ const NAME: [string, string] = ['Universidad', 'Politécnica Madrid'];
 const t = {
   es: {
     nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar' }, cta: 'Avisadme de las novedades',
-    meta: ['26 de febrero de 2027', 'ETSII, Madrid'], what: 'La UPM tiene mucho que contar.', toSpeakers: 'Ver ponentes',
+    meta: ['26 de febrero de 2027', 'ETSII, Madrid'], what: 'La UPM tiene mucho que contar', toSpeakers: 'Ver ponentes',
     step: { title: 'Las charlas siguen en la Sala de la Máquina', body: 'Habla con los ponentes, conoce a otros asistentes y aprende de las empresas y los clubes de la UPM en sus stands. Todo alrededor de una máquina de vapor de 1832.', explore: 'Recorrer la sala en 3D' },
-    speakers: { title: 'Ellos ya tienen algo que contar', body: 'Son los primeros ponentes. Más por confirmar.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer en 3D', tba: 'Por anunciar' },
+    speakers: { title: 'Ellos ya tienen algo que contar', body: 'Más por confirmar', more: 'Avisadme del siguiente', explore: 'Recorrer el salón en 3D', tba: 'Por anunciar' },
     program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
-    where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
+    where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Abrir en el mapa' },
     explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · WASD o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', pad: { up: 'Avanzar', left: 'Girar a la izquierda', down: 'Retroceder', right: 'Girar a la derecha' }, close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
     signs: { activities: [['Clubes UPM'], ['Simuladores'], ['Robótica y', 'experiencias']], catering: 'Catering' } satisfies Signs,
   },
   en: {
     nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there' }, cta: 'Keep me posted',
-    meta: ['26 February 2027', 'ETSII, Madrid'], what: 'UPM has a lot to say.', toSpeakers: 'See the speakers',
+    meta: ['26 February 2027', 'ETSII, Madrid'], what: 'UPM has a lot to say', toSpeakers: 'See the speakers',
     step: { title: 'The talks carry on in the Machine Hall', body: 'Talk to the speakers, meet other attendees and learn from companies and UPM clubs at their stands. All around an 1832 steam engine.', explore: 'Explore the hall in 3D' },
-    speakers: { title: 'They already have something to say', body: 'These are the first speakers. More to be confirmed.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore in 3D', tba: 'To be announced' },
+    speakers: { title: 'They already have something to say', body: 'More to be confirmed', more: 'Tell me about the next one', explore: 'Explore the auditorium in 3D', tba: 'To be announced' },
     program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
-    where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
+    where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Open in maps' },
     explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · WASD or arrow keys to move', touch: 'Drag to look around · arrows to move', pad: { up: 'Move forward', left: 'Turn left', down: 'Move back', right: 'Turn right' }, close: 'Close', error: 'Your browser cannot show the 3D view.' },
     signs: { activities: [['UPM clubs'], ['Simulators'], ['Robotics and', 'experiences']], catering: 'Catering' } satisfies Signs,
   },
@@ -36,7 +36,7 @@ const t = {
 
 export function FinalHome({ locale }: { locale: Locale }) {
   const p = t[locale];
-  const intro = useRef<HTMLElement>(null), heroCanvas = useRef<HTMLCanvasElement>(null), audCanvas = useRef<HTMLCanvasElement>(null), etsiiCanvas = useRef<HTMLCanvasElement>(null);
+  const intro = useRef<HTMLElement>(null), heroCanvas = useRef<HTMLCanvasElement>(null), etsiiCanvas = useRef<HTMLCanvasElement>(null);
   const [step, setStep] = useState<0 | 1 | -1>(0);
   const [explore, setExplore] = useState<Explorable | null>(null);
 
@@ -47,15 +47,14 @@ export function FinalHome({ locale }: { locale: Locale }) {
   // 3D solo en el navegador; si falla (sin WebGL), queda el texto sobre negro.
   useEffect(() => {
     let off: (() => void)[] = [], cancelled = false;
-    import('./final3d').then(async ({ calm, mountHero, mountWindow, warm }) => {
-      await warm('tiles', 'granite', 'plaster', 'wood'); if (cancelled) return;
-      if (heroCanvas.current && intro.current) off.push(mountHero(heroCanvas.current, intro.current, setStep));
-      // Las otras salas, de una en una y sin estorbar al scroll: construirlas todas al abrir congelaba la página.
-      for (const [canvas, which] of [[audCanvas.current, 'aud'], [etsiiCanvas.current, 'etsii']] as const) {
-        if (!canvas) continue;
-        await calm(canvas); await warm(...(which === 'aud' ? ['fabric', 'carpet'] as const : ['brick', 'roof'] as const)); if (cancelled) return;
-        off.push(mountWindow(canvas, which, NAME));
-      }
+    import('./final3d').then(async ({ calm, mountHero, mountWindow }) => {
+      if (cancelled) return;
+      const keep = (f: () => void) => { if (cancelled) f(); else off.push(f); }; // si la página se cerró mientras se montaba, se libera al momento
+      if (heroCanvas.current && intro.current) keep(await mountHero(heroCanvas.current, intro.current, setStep));
+      // La ETSII, después y sin estorbar al scroll: construirla al abrir congelaba la página.
+      if (!etsiiCanvas.current) return;
+      await calm(etsiiCanvas.current); if (cancelled || !etsiiCanvas.current) return;
+      keep(await mountWindow(etsiiCanvas.current));
     }).catch(() => {});
     return () => { cancelled = true; off.forEach(f => f()); off = []; };
   }, []);
@@ -64,12 +63,17 @@ export function FinalHome({ locale }: { locale: Locale }) {
   useEffect(() => {
     const top = document.querySelector<HTMLElement>('.wf .cs-top'), links = [...document.querySelectorAll<HTMLAnchorElement>('.wf .cs-nav a[href^="#"]')];
     const secs = ['ponentes', 'programa', 'lugar'].map(id => document.getElementById(id)!);
+    const touch = matchMedia('(hover: none)').matches, cards = [...document.querySelectorAll('.wf-speakers .wf-card')];
     let lastY = scrollY;
     const onScroll = () => {
       const y = scrollY, past = y > (intro.current?.offsetHeight ?? 0) - innerHeight;
       top?.classList.toggle('is-solid', past);
       top?.classList.toggle('is-hidden', past && y > lastY + 4); if (y < lastY - 4) top?.classList.remove('is-hidden'); lastY = y;
       const mid = innerHeight / 2, cur = secs.find(el => { const b = el.getBoundingClientRect(); return b.top <= mid && b.bottom > mid; });
+      if (touch) { // sin ratón, la X se enciende al pasar por el centro de la pantalla: una cada vez, en orden
+        const b = cards[0].closest('ul')!.getBoundingClientRect(), on = Math.floor((mid - b.top) / b.height * cards.length);
+        cards.forEach((c, i) => c.classList.toggle('on', i === on));
+      }
       links.forEach(a => { if (cur && a.hash === '#' + cur.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
@@ -85,7 +89,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
         <div className="wf-shade" />
         <div className={`wf-step${step === 0 ? ' on' : ''}`} inert={step !== 0}>
           <div className="wf-stack">
-            <p className="cs-label wf-meta"><span>{p.meta[0]}</span> <span>{p.meta[1]}</span></p>
+            <p className="wf-date"><time dateTime={event.date}><span className="sr-only">{p.meta[0]}</span><b aria-hidden="true">26.02.2027</b></time><span>{p.meta[1]}</span></p>
             <h1 id="wf-title" className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>{NAME.join(' ')}</span></h1>
             <p>{p.what}</p>
           </div>
@@ -99,36 +103,32 @@ export function FinalHome({ locale }: { locale: Locale }) {
     </section>
 
     <section id="ponentes" className="wf-sec" aria-labelledby="wf-sp-title">
-      <div className="wf-split">
-        <div className="wf-copy"><h2 id="wf-sp-title">{p.speakers.title}</h2><p>{p.speakers.body}</p><a className="wf-line" href="#novedades">{p.speakers.more}</a></div>
-        <div className="wf-window">
-          <canvas ref={audCanvas} aria-hidden="true" />
-          <div className="wf-over"><p>{p.speakers.aud}</p><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore}</button></div>
-        </div>
-      </div>
+      <div className="wf-head"><h2 id="wf-sp-title">{p.speakers.title}</h2></div>
       <ul className="wf-speakers">
         {speakers.map((s, i) => <li key={s.slug || i}><SpeakerCard s={s} locale={locale} tba={p.speakers.tba} /></li>)}
+        <li><a className="wf-card wf-next" href="#novedades"><div className="wf-photo"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={X} /></svg></div><h3>{p.speakers.body}</h3><p>{p.speakers.more}</p></a></li>
       </ul>
     </section>
 
     <section id="programa" className="wf-sec" aria-labelledby="wf-pr-title">
-      <header className="wf-head"><div><h2 id="wf-pr-title">{p.program.title} <i className="wf-tag">{p.program.draft}</i></h2></div></header>
-      <ul className="wf-program">
-        {program.map(s => <li key={s.time + s.place} className={s.sub ? 'talk' : s.end ? 'end' : 'aside'}>
-          <time>{s.time}</time>
-          <div><b>{s.title[locale]}</b>{s.sub && <span>{s.sub[locale]}</span>}</div>
-          <small>{places[s.place][locale]}</small>
-        </li>)}
-      </ul>
+      <header className="wf-head"><div><h2 id="wf-pr-title">{p.program.title} <i className="wf-tag">{p.program.draft}</i></h2></div><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore}</button></header>
+      <ol className="wf-day">
+        {program.map((s, i) => {
+          const [from, to] = s.time.split(' – '), at = (h: string) => (+h.slice(0, 2) * 60 + +h.slice(3) - 540) / 15, start = at(from), len = at(to) - start, next = program[i + 1];
+          const low = !!s.sub || s.end || (len < 2 && next && !next.sub); // charlas debajo de la barra; pausas encima, salvo si no caben seguidas
+          return <li key={s.time} className={s.sub ? 'talk' : s.end ? 'end' : len < 2 ? 'short' : undefined} style={{ '--at': start + 1, '--len': len, '--room': len < 2 ? 5 : len, '--row': low ? 3 : 1, '--align': low ? 'start' : 'end' } as React.CSSProperties}>
+            <div><time>{from}</time>{s.sub && <span>{s.sub[locale]}</span>}<b>{s.title[locale]}</b><small>{places[s.place][locale]}</small></div>
+          </li>;
+        })}
+      </ol>
     </section>
 
     <section id="lugar" className="wf-sec" aria-labelledby="wf-wh-title">
       <div className="wf-split">
-        <div className="wf-window"><canvas ref={etsiiCanvas} aria-hidden="true" /><div className="wf-over"><p>{p.where.model}</p></div></div>
+        <div className="wf-window"><canvas ref={etsiiCanvas} aria-hidden="true" /></div>
         <div className="wf-copy">
           <h2 id="wf-wh-title">{p.where.title}</h2>
-          <address>{event.address.replace(' · Madrid', '')} · 28006 Madrid</address>
-          <a className="wf-line" href={event.directions} target="_blank" rel="noreferrer">{p.where.cta} <span aria-hidden="true"><Arrow /></span></a>
+          <address><a className="wf-addr" href={event.directions} target="_blank" rel="noreferrer"><span className="sr-only">{p.where.cta}: </span>{event.address.replace(' · Madrid', '')} · 28006 Madrid <span aria-hidden="true"><Arrow /></span></a></address>
         </div>
       </div>
     </section>
@@ -139,7 +139,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
   </main>;
 }
 
-// Tarjeta de ponente: la X roja detrás de la persona. Con ponente, toda la tarjeta enlaza a su página.
+// Tarjeta de ponente: la X roja detrás de la persona, sin recuadro. Con ponente, toda la tarjeta enlaza a su página.
 export function SpeakerCard({ s, locale, tba }: { s: Speaker; locale: Locale; tba: string }) {
   const inner = <>
     <div className="wf-photo">
@@ -161,7 +161,8 @@ function Explore({ which, locale, onClose }: { which: Explorable; locale: Locale
   useEffect(() => {
     dialog.current?.showModal();
     let cancelled = false;
-    import('./final3d').then(({ mountExplore }) => {
+    import('./final3d').then(async ({ mountExplore, warm }) => {
+      await warm('tiles', 'granite', 'plaster', 'wood', 'fabric', 'carpet');
       if (!cancelled && stage.current) api.current = mountExplore(stage.current, which, NAME, t[locale].signs);
     }).catch(() => setError(true));
     return () => { cancelled = true; api.current?.dispose(); api.current = null; };

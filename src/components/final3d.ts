@@ -10,8 +10,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import artwork from '../assets/wordmark.json';
 import { columnRects, COLUMNS, DOORS, HALL, MACHINE, type Rect } from '../data/venue';
-import { buildMachine } from './hall3d';
-import { across, bake, bent, cyl, glass, group, light, mesh, picture, pipe, plain, rbox, prepare, RED, slab, surface, turned, type V3 } from './materials3d';
+import { buildMachine } from './maquina3d';
+import { across, bake, bent, cyl, glass, group, light, mesh, pause, picture, pipe, plain, rbox, prepare, RED, slab, small, surface, turned, type V3 } from './materials3d';
 import { makePalacio } from './palacio3d';
 import { setup, type Signs } from './props3d';
 
@@ -21,7 +21,6 @@ export { warm } from './materials3d';
 export type Explorable = 'hall' | 'aud';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = () => matchMedia('(max-width: 720px)').matches;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
 const range = (p: number, a: number, b: number) => ease(clamp01((p - a) / (b - a)));
@@ -100,10 +99,10 @@ function sign(lines: string[], w: number, h: number, align: CanvasTextAlign = 'c
 function makeHall(event?: { signs: Signs; name: [string, string] }): Hall {
   const { w: W, d: L } = HALL, FLOOR1 = 5.5, TOP = 10.5, iw = 19, il = 12.4, gx = (W - iw) / 2, gz = (L - il) / 2; // iw × il: hueco central, entre columnas
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0); scene.fog = new THREE.Fog(0, 16, 46);
-  const k = event ? 1 : .55; // la portada, más oscura: manda la X
-  const shade = (hex: number) => new THREE.Color(hex).multiplyScalar(k).getHex();
-  const tiles = surface('tiles', shade(0xb5745a), { roughness: event ? .38 : .75 }), granite = surface('granite', shade(0x8b8e90), { roughness: .55 }), cream = surface('plaster', shade(0xe6dcc6)), ochre = surface('plaster', shade(0xd8c69c)), stone = surface('granite', shade(0xcfc4b0), { roughness: .7 });
-  const steel = plain(0x3c4643, { roughness: .45, metalness: .6 }), wood = surface('wood', shade(0x8a5a34), { roughness: .45 }), brass = plain(0xb49a5e, { roughness: .3, metalness: .9 }), black = plain(0x141414, { roughness: .5 }), pane = glass(), tube = light(event ? 2.2 : .1), sky = light(event ? 1.7 : .55);
+  // La portada es la misma sala en volúmenes lisos y oscuros, para que mande la X; el recorrido (`event`) lleva los materiales reales.
+  const skin = (kind: Parameters<typeof surface>[0], color: number, grey: number, o: THREE.MeshStandardMaterialParameters = {}) => event ? surface(kind, color, o) : new THREE.MeshStandardMaterial({ color: grey, roughness: 1, side: THREE.DoubleSide });
+  const tiles = skin('tiles', 0xb5745a, 0x3c3c3c, { roughness: .38 }), granite = skin('granite', 0x8b8e90, 0x5a5a5a, { roughness: .55 }), cream = skin('plaster', 0xe6dcc6, 0x8c8c8c), ochre = skin('plaster', 0xd8c69c, 0x626262), stone = skin('granite', 0xcfc4b0, 0x8c8c8c, { roughness: .7 });
+  const steel = plain(0x3c4643, { roughness: .45, metalness: .6 }), wood = skin('wood', 0x8a5a34, 0, { roughness: .45 }), brass = plain(0xb49a5e, { roughness: .3, metalness: .9 }), black = plain(0x141414, { roughness: .5 }), pane = glass(), tube = light(event ? 2.2 : .1), sky = light(event ? 1.7 : .55);
   const A = new THREE.Group(), add = (...o: THREE.Object3D[]) => A.add(...o);
   add(slab(W, .1, L, tiles, 0, -.05, 0));
 
@@ -153,18 +152,21 @@ function makeHall(event?: { signs: Signs; name: [string, string] }): Hall {
   const face = picture(.46, .46, (c, w) => { c.fillStyle = '#f2f0ea'; c.fillRect(0, 0, w, w); c.translate(w / 2, w / 2); c.fillStyle = '#111'; for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.fillRect(-9, -w * .45, 18, 80); } c.fillRect(-14, -w * .3, 28, w * .33); c.rotate(2); c.fillRect(-9, -w * .4, 18, w * .43); }); face.geometry = new THREE.CircleGeometry(.23, 40); face.position.set(-6.4, 3.4, -L / 2 + .09); add(cyl(.27, .27, .08, wood, -6.4, 3.4, -L / 2 + .04, 40).rotateX(Math.PI / 2), face);
   for (const [x, w] of [[-8.6, 1.8], [6.2, 2.2], [9.6, 1.8]]) { const b = picture(w, 1, (c, q, h) => { c.fillStyle = '#8f8a7d'; c.fillRect(0, 0, q, h); for (let i = 0; i < 9; i++) { c.fillStyle = i % 4 === 2 ? '#d8d5cf' : '#f3f1ec'; const X = q * (.05 + (i % 5) * .19), Y = h * (i < 5 ? .08 : .54); c.fillRect(X, Y, q * .14, h * .37); c.fillStyle = '#77736b'; for (let j = 0; j < 7; j++) c.fillRect(X + 10, Y + 14 + j * h * .045, q * (.06 + (j * i % 5) * .012), 4); } }); b.position.set(x, 2.45, -L / 2 + .075); add(rbox(w + .1, 1.1, .06, wood, x, 2.45, -L / 2 + .04), b); }
   for (const z of [-3.6, 6.8]) for (let i = 0; i < 14; i++) add(rbox(.12, .72, .05, cream, W / 2 - .16, .5, z + i * .06, .02));
-  const red = new THREE.MeshStandardMaterial({ color: event ? RED : 0x222222, roughness: .3 }); for (const [x, z, ry] of [[-W / 2 + .3, 7.4, 0], [W / 2 - .3, .6, 0]]) add(group(x, .9, z, ry, turned([[0, 0], [.075, 0], [.08, .03], [.08, .42], [.05, .5], [.02, .52], [0, .52]], red, 0, 0, 0), cyl(.02, .02, .07, black, 0, .54, 0), bent([[0, .55, 0], [.1, .5, 0], [.1, .15, 0]], .012, black)));
+  const red = new THREE.MeshStandardMaterial({ color: RED, roughness: .3 }); for (const [x, z, ry] of [[-W / 2 + .3, 7.4, 0], [W / 2 - .3, .6, 0]]) add(group(x, .9, z, ry, turned([[0, 0], [.075, 0], [.08, .03], [.08, .42], [.05, .5], [.02, .52], [0, .52]], red, 0, 0, 0), cyl(.02, .02, .07, black, 0, .54, 0), bent([[0, .55, 0], [.1, .5, 0], [.1, .15, 0]], .012, black)));
 
   // Bóveda rebajada: cercha de celosía en cada eje de columnas, correas, lucernario central acristalado y lunetos laterales.
   const R = iw / 2 + .25, RISE = 4.2, Y0 = TOP + 1.2, P = (a: number, q: number, z: number): V3 => [Math.cos(a) * q, Y0 + Math.sin(a) * q * RISE / R, z], ZL = L - .1;
   const shell = (a: number, len: number, m: THREE.Material, q = R + .12) => { const o = mesh(new THREE.CylinderGeometry(q, q, ZL, 40, 1, true, Math.PI / 2 + a, len).rotateX(Math.PI / 2), m); o.scale.y = RISE / R; o.position.y = Y0; add(o); };
-  const plaster = surface('plaster', shade(0xe2dccb), { side: THREE.DoubleSide }), skyIn = sky; skyIn.side = THREE.DoubleSide; shell(0, .85, plaster); shell(.85, Math.PI - 1.7, skyIn); shell(Math.PI - .85, .85, plaster);
+  const plaster = skin('plaster', 0xe2dccb, 0x626262, { side: THREE.DoubleSide }), skyIn = sky; skyIn.side = THREE.DoubleSide; shell(0, .85, plaster); shell(.85, Math.PI - 1.7, skyIn); shell(Math.PI - .85, .85, plaster);
   for (const z of [-L / 2 + .3, -6.2, -2.05, 2.05, 6.2, L / 2 - .3]) { const N = 28; for (let i = 0; i < N; i++) { const a = Math.PI * i / N, b = Math.PI * (i + 1) / N; add(pipe(P(a, R, z), P(b, R, z), .05, steel, 8), pipe(P(a, R - .5, z), P(b, R - .5, z), .05, steel, 8), pipe(P(a, i % 2 ? R : R - .5, z), P(b, i % 2 ? R - .5 : R, z), .022, steel, 6)); } if (Math.abs(z) < 9) for (const s of [-1, 1]) add(rbox(.24, 1.5, .24, steel, s * (iw / 2), TOP + .95, z, .02), pipe([s * iw / 2, TOP + .5, z], P(s > 0 ? .35 : Math.PI - .35, R - .5, z), .04, steel)); }
   for (let i = 0; i <= 12; i++) { const a = .85 + (Math.PI - 1.7) * i / 12; add(pipe(P(a, R + .02, -ZL / 2), P(a, R + .02, ZL / 2), i % 12 ? .025 : .07, steel, 6)); } for (let i = 1; i < 30; i++) { const z = -ZL / 2 + ZL * i / 30; for (let j = 0; j < 10; j++) add(pipe(P(.85 + (Math.PI - 1.7) * j / 10, R + .03, z), P(.85 + (Math.PI - 1.7) * (j + 1) / 10, R + .03, z), .014, steel, 5)); }
   for (const s of [-1, 1]) { const end = mesh(new THREE.CircleGeometry(R + .1, 40, 0, Math.PI), plaster, 0, Y0, s * L / 2); end.scale.y = RISE / R; add(end, slab((W - iw) / 2, .15, L, cream, s * (W / 2 + iw / 2) / 2, Y0 + 1.1, 0)); for (const z of [-4.12, 0, 4.12]) { add(mesh(new THREE.TorusGeometry(1.7, .07, 8, 28, Math.PI).rotateY(Math.PI / 2), steel, s * (iw / 2 + .1), TOP + .5, z), mesh(new THREE.CircleGeometry(1.68, 28, 0, Math.PI).rotateY(Math.PI / 2), pane, s * (iw / 2 + .1), TOP + .5, z)); } }
   for (const x of [-3.5, 3.5]) for (const z of [-3, 3]) add(pipe([x, 12.6, z], [x, 15.2, z], .012, black, 6), turned([[.05, .3], [.09, .25], [.28, 0], [.26, 0], [.07, .24]], steel, x, 12.3, z), turned([[0, 0], [.1, .02], [.12, .1], [0, .2]], tube, x, 12.32, z));
 
-  if (!event) A.traverse(o => { const m = o instanceof THREE.Mesh && o.material; if (m instanceof THREE.MeshStandardMaterial && m.map && !m.userData.metres) m.color.setScalar(.25); }); // carteles, apagados en la portada
+  if (!event) { // sin carpintería, barandillas, cristales ni carteles
+    const drop = new Set<THREE.Material>([steel, wood, brass, black, pane, tube, red]), out: THREE.Object3D[] = [];
+    A.traverse(o => { if (o instanceof THREE.Mesh && (drop.has(o.material) || o.material.map)) out.push(o); }); out.forEach(o => o.removeFromParent());
+  }
   scene.add(bake(A));
   const blocks: Rect[] = [MACHINE, ...columnRects, ...(event ? setup(scene, event.signs, event.name, letters) : [])];
   // El sol entra por el lucernario; el resto de la luz indirecta la pone la propia sala (`selfLight`).
@@ -172,18 +174,22 @@ function makeHall(event?: { signs: Signs; name: [string, string] }): Hall {
   const sun = new THREE.DirectionalLight(0xffffff, event ? 1.5 : 1.05); sun.position.set(4, 13.6, 3); sun.target.position.set(0, 0, 0); sun.castShadow = true; sun.shadow.mapSize.set(small() ? 1024 : 4096, small() ? 1024 : 4096); sun.shadow.radius = 5; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 14, bottom: -14, near: 2.6 }); scene.add(sun);
   if (event) for (const [x, y, z, v] of [[-11.7, 4.6, -4, 9], [-11.7, 4.6, 3, 9], [11.7, 4.6, -4, 9], [11.7, 4.6, 4, 9], [0, 4.6, 8.3, 9], [0, 4.6, -8.3, 9]]) { const l = new THREE.PointLight(0xffffff, v, 11, 1.6); l.position.set(x, y, z); scene.add(l); }
-  else { const glow = new THREE.PointLight(RED, small() ? 4 : 9, 9, 2); glow.position.set(0, .5, 2.4); scene.add(glow); }
+  else { const glow = new THREE.PointLight(RED, small() ? 20 : 42, 6.5, 1.6); glow.position.set(0, 1.1, 2.8); scene.add(glow); }
 
-  // La máquina (de hall3d.ts) con la bancada negra; la bancada es común a la X y a la máquina y nunca cambia.
+  // La máquina (de maquina3d.ts) con la bancada negra; la bancada es común a la X y a la máquina y nunca cambia.
   const MS = .64, { group: M } = buildMachine(0x141414); // bancada de 8 m, como en el plano
   if (event) M.traverse(o => { const m = o instanceof THREE.Mesh && o.material as THREE.MeshStandardMaterial; if (m && m.color.getHex() === RED) { m.color.setHex(0xa3001b); m.metalness = .55; m.roughness = .36; } }); // hierro pintado
   M.scale.setScalar(MS); M.position.x = -MS; scene.add(M); M.updateMatrixWorld(true);
+  if (!event) { // de un solo color y siempre en rojo TED: la luz solo lo oscurece, nunca lo vira a naranja
+    const top = new THREE.Color(RED), paint = new THREE.MeshStandardMaterial({ color: 0x9c001b, emissive: RED, emissiveIntensity: .2, roughness: 1, toneMapped: false }), foot = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 1 });
+    paint.onBeforeCompile = sh => { sh.uniforms.top = { value: top }; sh.fragmentShader = 'uniform vec3 top;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = top * min(1., gl_FragColor.r / top.r);'); };
+    M.children.forEach((o, i) => { (o as THREE.Mesh).material = i < 3 ? foot : paint; });
+  }
   const base = M.children.slice(0, 3), body = M.children.slice(3);
-  const bodyMeshes: THREE.Mesh[] = []; body.forEach(o => o.traverse(m => { if (m instanceof THREE.Mesh) bodyMeshes.push(m); }));
   
   // La X de pie sobre la bancada, en sus 5 piezas (4 brazos y el rombo central).
   const BASE_TOP = .8 * MS, XS = 4.2;
-  const xMat = new THREE.MeshStandardMaterial({ color: RED, emissive: RED, emissiveIntensity: .3, roughness: .45, metalness: .35 });
+  const xMat = [RED, 0x9c001b].map(color => new THREE.MeshBasicMaterial({ color, toneMapped: false })); // frente y canto, sin brillos
   const X = new THREE.Group(); X.position.set(0, BASE_TOP + .46 * XS, 0); X.scale.setScalar(XS); scene.add(X);
   const extrude = (pts: [number, number][]) => { const g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth: .12, bevelEnabled: false }); g.translate(0, 0, -.06); return g; };
   const PIECES: [number, number][][] = [[[4, 4], [32, 4], [50, 34], [34, 50]], [[68, 4], [96, 4], [66, 50], [50, 34]], [[66, 50], [96, 96], [68, 96], [50, 66]], [[34, 50], [50, 66], [32, 96], [4, 96]], [[50, 34], [66, 50], [50, 66], [34, 50]]];
@@ -290,9 +296,6 @@ function makeAud(name: [string, string]) {
   return { scene, target: new THREE.Vector3(0, 1.7, sz), bounds, start: [new THREE.Vector3(0, ground(7) + 1.65, 7), new THREE.Vector3(0, 1.8, sz)] as [THREE.Vector3, THREE.Vector3] };
 }
 
-/** X roja maciza, de 1 m, centrada. */
-function redX() { const g = new THREE.ExtrudeGeometry(shapeOf(X_PTS), { depth: .09, bevelEnabled: false }); g.center(); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb00018, emissive: RED, emissiveIntensity: .12, roughness: .8, envMapIntensity: 0 })); }
-
 /** Espera a un momento tranquilo para construir una sala: sin scroll, o cuando ya está cerca. En móvil, solo si está cerca (memoria). */
 export function calm(el: Element) {
   return new Promise<void>(done => {
@@ -310,25 +313,26 @@ const inViewOf = (el: HTMLElement) => { const b = el.getBoundingClientRect(); re
 
 // Bucle que solo dibuja mientras el elemento está en pantalla.
 function loop(el: Element, frame: (dt: number) => void) {
-  let visible = false, last = performance.now(), id = 0;
-  const io = new IntersectionObserver(e => { visible = e[0].isIntersecting; }); io.observe(el);
-  const tick = (now: number) => { const dt = Math.min((now - last) / 1000, .1); last = now; if (visible && !document.querySelector('dialog[open]')) frame(dt); // con el recorrido abierto, la página de detrás no gasta
+  let last = 0, id = 0;
+  const tick = (now: number) => { const dt = Math.min((now - last) / 1000, .1); last = now; if (!document.querySelector('dialog[open]')) frame(dt); // con el recorrido abierto, la página de detrás no gasta
     id = requestAnimationFrame(tick); };
-  id = requestAnimationFrame(tick);
+  const io = new IntersectionObserver(e => { cancelAnimationFrame(id); if (e[e.length - 1].isIntersecting) id = requestAnimationFrame(tick); }); io.observe(el);
   return () => { cancelAnimationFrame(id); io.disconnect(); };
 }
 
 // Portada: sala fijada mientras se hace scroll; la X se transforma (0–72 %) y el plano final se queda quieto un tramo.
-export function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, onStep: (step: 0 | 1 | -1) => void) {
-  const r = renderer(canvas), cam = new THREE.PerspectiveCamera(50, 1, .1, 120), hall = makeHall(), target = new THREE.Vector3(0, 2.4, 0);
+export async function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, onStep: (step: 0 | 1 | -1) => void) {
+  const r = renderer(canvas), cam = new THREE.PerspectiveCamera(50, 1, .1, 120); await pause();
+  const hall = makeHall(), target = new THREE.Vector3(0, 2.4, 0);
   // En vertical la máquina no cabe a lo ancho: el campo de visión se abre a medida que se monta (alejar la cámara
   // la sacaría de la sala, detrás de la pared) y el encuadre sube un poco para dejar el texto debajo.
   let tall = false, fov = 50;
+  await pause();
   let ready = false, dirty = true; const redraw = () => { dirty = true; };
   freeze(r); prepare(r, hall.scene, cam, [0, 5, 6], .3).then(() => { ready = dirty = true; }, () => {}); document.fonts.ready.then(redraw);
   const resize = () => {
     fit(r, cam, canvas, 50); fov = cam.fov; tall = canvas.clientHeight > canvas.clientWidth;
-    if (tall) cam.setViewOffset(canvas.clientWidth, canvas.clientHeight, 0, canvas.clientHeight * .1, canvas.clientWidth, canvas.clientHeight); else cam.clearViewOffset();
+    cam.setViewOffset(canvas.clientWidth, canvas.clientHeight, 0, canvas.clientHeight * .1, canvas.clientWidth, canvas.clientHeight);
     dirty = true;
   };
   addEventListener('resize', resize); resize();
@@ -344,7 +348,7 @@ export function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, onSte
     const step = (still() ? progressOf(section) : p) < .4 ? 0 : 1; if (step !== lastStep) { lastStep = step; onStep(step); }
     if (!ready || (p === drawn && !dirty)) return; // nada ha cambiado: no se gasta GPU
     drawn = p; dirty = false;
-    drift(cam, target, 9.9 - .3 * c, 2.2 + 1.2 * c, p, -.05, .3); // sin salir de los 20,6 m de fondo de la sala
+    drift(cam, target, 9.9 - .3 * c, 2.2 + 1.2 * c, p, -.05, .34); // sin salir de los 20,6 m de fondo de la sala
     if (tall) { cam.fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * (1 + .5 * c)) * 180 / Math.PI; cam.updateProjectionMatrix(); }
     hall.morph(clamp01(p / .72));
     r.render(hall.scene, cam);
@@ -352,15 +356,13 @@ export function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, onSte
   return () => { stop(); removeEventListener('resize', resize); r.dispose(); };
 }
 
-// Ventanas a media anchura (salón de actos, ETSII): misma deriva, según cuánto se ve la ventana.
-export function mountWindow(canvas: HTMLCanvasElement, which: 'aud' | 'etsii', name: [string, string]) {
-  const r = renderer(canvas), cam = new THREE.PerspectiveCamera(which === 'aud' ? 50 : 32, 1, .1, 1500);
-  const w = which === 'aud' ? makeAud(name) : makePalacio(r, redX(), !small());
+// La ETSII a media anchura: misma deriva, según cuánto se ve la ventana.
+export async function mountWindow(canvas: HTMLCanvasElement) {
+  const r = renderer(canvas), cam = new THREE.PerspectiveCamera(32, 1, .1, 1500), w = await makePalacio(r, !small());
   let ready = false, dirty = true, drawn = -1;
-  freeze(r); prepare(r, w.scene, cam, which === 'aud' ? [0, 6, -2] : undefined, 1.3).then(() => { ready = dirty = true; }, () => {}); document.fonts.ready.then(() => { dirty = true; });
-  const [radius, height] = which === 'aud' ? [13.8, 6] : [140, 30];
-  const resize = () => { fit(r, cam, canvas, which === 'aud' ? 50 : 32); dirty = true; }; addEventListener('resize', resize); resize();
-  const stop = loop(canvas, () => { const p = still() ? .5 : inViewOf(canvas); if (!ready || (p === drawn && !dirty)) return; drawn = p; dirty = false; drift(cam, w.target, radius, height, p, ...(which === 'aud' ? [-.3, .3] as const : [.2, .7] as const)); r.render(w.scene, cam); });
+  freeze(r); prepare(r, w.scene, cam, undefined, 1.3).then(() => { ready = dirty = true; }, () => {});
+  const resize = () => { fit(r, cam, canvas, 32); dirty = true; }; addEventListener('resize', resize); resize();
+  const stop = loop(canvas, () => { const p = still() ? .5 : inViewOf(canvas); if (!ready || (p === drawn && !dirty)) return; drawn = p; dirty = false; drift(cam, w.target, 140, 30, p, .2, .7); r.render(w.scene, cam); });
   return () => { stop(); removeEventListener('resize', resize); r.dispose(); };
 }
 

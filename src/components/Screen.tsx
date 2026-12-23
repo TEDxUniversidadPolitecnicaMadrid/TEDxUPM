@@ -39,7 +39,7 @@ function Room() {
   useEffect(() => {
     let off = () => {}, gone = false;
     // Sin WebGL queda el resplandor rojo sobre negro.
-    import('./final3d').then(({ mountHero }) => { if (!gone) off = mountHero(canvas.current!, scroll.current!, () => {}); }).catch(() => {});
+    import('./final3d').then(async ({ mountHero }) => { if (gone) return; off = await mountHero(canvas.current!, scroll.current!, () => {}); if (gone) off(); }).catch(() => {});
     return () => { gone = true; off(); };
   }, []);
   return <div className="sn-room" aria-hidden="true"><canvas ref={canvas} /><div className="wf-shade" /><div ref={scroll} className="sn-scroll" /></div>;

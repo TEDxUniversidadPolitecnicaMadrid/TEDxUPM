@@ -64,6 +64,15 @@ Directorio, En directo y Mi cuenta, para todos; Escáner y Pantallas, para el eq
 - Mapa del directorio: el viaje a una escuela o persona se anima 250 ms; la rueda, el pellizco y el teclado van al instante.
 - Siempre: respeta `prefers-reduced-motion` (todo se desactiva) y no bloquees el scroll ni retrases el contenido.
 
+## `/preview`: 3D liso
+
+Un solo momento 3D fuerte, la portada: la X que se convierte en la máquina. Sala y ETSII en volúmenes mates, sin texturas; los materiales reales, solo en los recorridos. La X y la máquina, siempre en rojo TED (`#EB0028`): la luz lo oscurece, nunca lo vira a naranja. La forma de la máquina sale de la foto de la real (`maquina3d.ts`); no se cambia a ojo.
+
+- Fecha de la portada: pequeña, blanca, «26.02.2027».
+- Ponentes: máximo 5 por fila; X gris detrás, roja al señalar. En táctil, se enciende al pasar por el centro de la pantalla, de una en una.
+- Programa: línea del día, horizontal en escritorio y vertical por debajo de 1240px.
+- Sin punto final en frases sueltas (lemas, rótulos).
+
 ## Pantallas de la sala (`/pantalla`, `.sn`)
 
 Mismo lenguaje que `/preview`, para leer de lejos: la sala en 3D, la X maciza, el resplandor rojo y los textos abajo. Todo se mide con `--u` (1 % del ancho en 16:9). La sala se monta una vez; al pasar de la espera a las llegadas, la X se convierte en la máquina. El mapa y las publicaciones van sobre negro. El rojo, solo en la X, la marca, la máquina y las etiquetas.
