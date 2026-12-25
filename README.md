@@ -1,4 +1,4 @@
-# TEDxUniversidad Politecnica Madrid · web
+# TEDxUniversidad Politécnica Madrid · web
 
 Web del evento (26 de febrero de 2027, ETSII, Madrid). Hoy publica una página «coming soon» en español e inglés, con boletín y login (backend en `api/`, ver [`docs/architecture/SYSTEM.md`](docs/architecture/SYSTEM.md)).
 
@@ -18,7 +18,7 @@ npm run build      # dist/ con /es/ y /en/ prerenderizadas
 npm run preview
 ```
 
-`SITE_ORIGIN` cambia el origen de las URL canónicas. Las páginas llevan `noindex` mientras estemos en fase 1.
+`SITE_ORIGIN` cambia el origen de las URL canónicas. En producción, los buscadores solo ven la portada (`PUBLIC` en `scripts/prerender.mjs`); el resto y las previews llevan `noindex`.
 
 ## Dónde está cada cosa
 

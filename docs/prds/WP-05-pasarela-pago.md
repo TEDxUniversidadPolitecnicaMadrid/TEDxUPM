@@ -40,7 +40,7 @@ El webhook crea usuarios con su rol, y la elegibilidad del login lee las entrada
 
 - Pase con QR y check-in → WP-06
 - Perfil del asistente → WP-07
-- Lista de espera y cancelaciones → WP-16
+- Lista de espera y cancelaciones → WP-16 (cerrado por ahora)
 
 ## Estado
 

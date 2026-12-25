@@ -56,18 +56,42 @@ Antes de lanzar cualquier formulario real:
 ## Directorio (`api/directory.ts`, WP-07)
 
 - Opt-in y recíproco: `visible` empieza en false; solo quien es visible ve a los demás (si no, 403 `NOT_VISIBLE`). Se sale desde «Mi cuenta».
-- Solo devuelve los campos de `PublicProfile` (nombre, escuela, ocupación, intereses y opcionales). Nunca correo ni rol de permisos. Quien pierde el acceso deja de aparecer.
+- Solo devuelve los campos de `PublicProfile` (nombre, escuela, ocupación, intereses y opcionales) y, en `me`, el id de quien pregunta para marcar su ficha. Nunca correo ni rol de permisos. Quien pierde el acceso deja de aparecer.
 - Listas cerradas y longitudes comprobadas en la API y, las longitudes, también en la base. Charla solo para ponentes y de `speakers`. PUT con `Origin` del mismo host y cuerpo ≤ 4 KB. `cache-control: no-store`. Sin datos personales en logs.
 - Borrar la cuenta borra la ficha (`on delete cascade`). «Borrar mi ficha» (`DELETE /api/directory/me`) la borra sola.
-- Sin texto libre que suplante funciones: la etiqueta visible es de lista cerrada y según el rol (`roleLabelsFor`); cada charla, en una sola ficha (índice único). Sin caracteres de control ni de formato (la bio admite saltos de línea).
+- Sin texto libre que suplante funciones: la etiqueta visible es de lista cerrada y según el rol (`roleLabelsFor`); cada charla, en una sola ficha (índice único). Sin caracteres de control ni de formato (la bio admite saltos de línea). Nombre, ocupación, empresa, afiliación y bio no admiten enlaces, correos ni teléfonos (`hasContact`): caza lo evidente, no sustituye a la moderación.
 - Aviso de finalidad, base (consentimiento), quién lo ve y conservación junto al formulario, en «Mi cuenta».
 - **Purga**: en marzo de 2027 (un mes después del evento) se borran todas las fichas con `delete from profiles`. Queda pendiente de hacer a mano; apuntarlo en el calendario del equipo.
 
-## Pagos y entradas (futuro, WP-05/06)
+## Pases y control de entrada (`api/passes.ts`, WP-06)
 
+- El QR es un token aleatorio de 128 bits sin datos personales. La entrada se marca con un único `update … where checked_in_at is null`: dos escáneres a la vez no dejan pasar dos veces.
+- `scan`, `checkin`, `undo` y `search`: staff o admin. `send` y `list.csv`: solo admin. El rol se recalcula en cada petición; `Origin` del mismo host; `no-store`.
+- El CSV lleva correos: se descarga la víspera, no se comparte por chat y se borra después. Las celdas que empiezan por `= + - @` se neutralizan.
+- En la búsqueda, el staff ve el correo enmascarado; queda registrado cuántos resultados salieron, nunca lo buscado.
+- Deshacer exige la hora de la entrada que se ve: una pantalla antigua no borra otra posterior.
+- Las acreditaciones (`/{lang}/acreditaciones/`, solo admin) usan el mismo QR y la escuela solo de quien tiene la ficha visible.
+- La cámara solo está permitida en `/{lang}/escaner/`. La imagen se analiza en el móvil y no se envía.
+
+## Feed (`api/feed.ts`, WP-11)
+
+- Leer y escribir exige acceso. Se publica solo dentro del horario y con ritmo limitado (publicación 10 s, comentario 3 s; 20 imágenes por persona y día, 200 MB en total), contado aparte (`feed_usage`): borrar no devuelve cupo. Cada persona borra lo suyo; un admin, todo.
+- Texto siempre como texto, nunca como HTML. Imágenes: solo JPEG, máx. 2 MB, sin metadatos (se quitan en el servidor), servidas con `nosniff` y solo con sesión.
+- El nombre lo elige cada persona; la etiqueta de ponente u organización la calcula el servidor y un admin ve además el correo. Quien pierde el acceso deja de salir.
+- Solo se puede mencionar a quien aparece en el directorio y a quien publica podría ver.
+- **Purga** en marzo de 2027, junto con el directorio: `delete from "user"` (arrastra fichas, sesiones y feed) y `delete from invitations`. De `purchases` se conserva lo que exija la ley. A mano; apuntarlo en el calendario.
+
+## Pantallas de la sala (`api/screen.ts`, WP-14)
+
+- Solo staff o admin. Lo que devuelve se proyecta en público: totales, nunca nombres ni correos. Por escuela solo cuentan las fichas visibles de quien tiene acceso.
+- Ninguna publicación sale sin aprobación previa. Hasta que exista, `posts` va vacío.
+- El ordenador de la pantalla tiene una sesión abierta: usar una cuenta de staff, no de administración, y no dejarlo sin vigilar.
+
+## Pagos (futuro, WP-05)
+
+- El webhook llama a `grantPurchase` y `revokePurchase` (`api/_access.ts`), que aguantan avisos repetidos y desordenados. Si `grantPurchase` devuelve `blocked`, un admin había quitado el acceso: hay que devolver el dinero.
 - Nunca procesar tarjetas en nuestro código: pasarela externa (Stripe, Luma…).
 - Webhooks verificados por firma e idempotentes.
-- QR firmados y de un solo uso, para que no se puedan falsificar.
 - Mínimo privilegio en las claves de API; claves de prueba fuera de producción.
 
 ## Incidentes

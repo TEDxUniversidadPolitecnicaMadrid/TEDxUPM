@@ -1,12 +1,12 @@
 ---
 id: WP-08
 title: Acreditaciones automatizadas
-status: skeleton
+status: done
 size: M
 depends_on: [WP-06, WP-07]
 owner: null
 external: false
-tasks_done: 0
+tasks_done: 4
 tasks_total: 4
 issue: null
 subtitle: Nombre, rol, escuela y QR
@@ -28,4 +28,4 @@ Necesita el QR del pase (WP-06) y la escuela del perfil (WP-07).
 
 ## Estado
 
-Esqueleto sin especificar. Pasa por la fase "fill" antes de construir.
+Diseño aprobado por Hammad el 2026-12-23 y construido: `GET /api/passes/badges` y `/es/acreditaciones/`. Falta una prueba en papel.
