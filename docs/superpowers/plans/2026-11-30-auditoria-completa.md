@@ -10,7 +10,7 @@
 
 ## Decisiones que necesita el equipo (bloquean P1)
 - [ ] **D1 Ponentes:** ¿José Manuel Arguijo, Álvaro Marín Malumbres y Claudia Rebollo están confirmados y han dado permiso escrito para foto y LinkedIn? (`src/data/final.ts:9-18` dice «pendientes de permiso… no se publica hasta tenerlo», pero está en `main` y `/img/ponentes/*.webp` es público).
-- [ ] **D2 Nombre oficial:** «Politecnica» (CLAUDE.md, app) o «Politécnica» (web de Abril). Fijarlo una vez en `src/data/event.ts` y en `CLAUDE.md`.
+- [x] **D2 Nombre oficial:** «Politécnica», con tilde (decidido el 2026-12-22). Ya está así en `src/data/event.ts` y en `CLAUDE.md`.
 - [ ] **D3 Historial:** ¿reescribir historial para quitar nombres sin confirmar y BBVA ya públicos? (requiere acuerdo del equipo; si no, solo se quitan hacia delante).
 
 ## P1 · antes de seguir publicando

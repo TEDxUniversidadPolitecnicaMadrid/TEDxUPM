@@ -5,10 +5,11 @@ export type Role = (typeof ROLES)[number];
 export const normalizeEmail = (email: unknown) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
 export const isEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
+export const adminEmails = (env: string | undefined) => (env ?? '').split(',').map(normalizeEmail).filter(Boolean);
+
 // ADMIN_EMAILS (separados por comas) manda sobre la invitación; sin ninguna de las dos, no hay acceso (null).
 export function resolveRole(email: string, adminEmailsEnv: string | undefined, invitationRole: Role | null): Role | null {
-  const admins = (adminEmailsEnv ?? '').split(',').map(normalizeEmail).filter(Boolean);
-  return admins.includes(normalizeEmail(email)) ? 'admin' : invitationRole;
+  return adminEmails(adminEmailsEnv).includes(normalizeEmail(email)) ? 'admin' : invitationRole;
 }
 
 // Errores al invitar o revocar. Nadie se cambia el rol ni se revoca a sí mismo. A quien está en ADMIN_EMAILS no se le

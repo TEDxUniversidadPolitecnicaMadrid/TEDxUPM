@@ -2,12 +2,11 @@
 // vercel.json reescribe /api/subscribe/* a esta función. Variables: DATABASE_URL, RESEND_API_KEY, SENDER_EMAIL, BETTER_AUTH_SECRET,
 // VERCEL_ENV y VERCEL_URL (origen de los enlaces). Nunca se registran correos ni tokens en logs.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { Pool } from '@neondatabase/serverless';
 import { Resend } from 'resend';
 import { event, href } from '../src/data/event.js';
+import { pool } from './_db.js';
 import { isEmail, normalizeEmail } from './_roles.js';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 // Cambia esta versión cuando cambie el consentimiento mostrado en ComingSoon.tsx.
 const CONSENT_VERSION = 'newsletter-v1';
 const TOKEN_HEX = /^[a-f0-9]{64}$/;

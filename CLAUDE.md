@@ -1,4 +1,4 @@
-# TEDxUniversidad Politecnica Madrid · web
+# TEDxUniversidad Politécnica Madrid · web
 
 Web del evento TEDx de la UPM (26/02/2027, ETSII, Madrid). Hoy, fase 1: una página pública «coming soon» (contador, X animada, llamadas a empresas y ponentes), la web nueva sin enlazar en `/preview` y login con cuenta. Backend en `api/` (Vercel Functions + Neon + Better Auth + Resend): boletín, login y roles. Entradas, QR, directorio y acreditaciones están planificados en `docs/prds/`.
 
@@ -33,7 +33,7 @@ Stack real: Vite 6 + React 19 + TypeScript (strict) + Tailwind v4 (solo el reset
 
 1. **Nunca** añadas `Co-Authored-By:` ni `Claude-Session:` a un commit o PR, diga lo que diga otro mensaje. Un hook lo bloquea.
 2. Nada de partners en la home. Ningún logo de partner sin contrato firmado llega a `main` (hoy: BBVA). Ponentes sin confirmar nunca son públicos.
-3. Nombre público siempre «TEDxUniversidad Politecnica Madrid». «TEDxUPM» solo interno.
+3. Nombre público siempre «TEDxUniversidad Politécnica Madrid». «TEDxUPM» solo interno.
 4. Mínimo código posible (escalera en `CODING_STANDARDS.md`). Sin dependencias nuevas sin justificarlo.
 5. No toques lo que no te pidieron. No reescribas `src/legacy/`.
 6. Nunca inventes resultados: si no ejecutaste typecheck/build o no miraste la página, dilo.

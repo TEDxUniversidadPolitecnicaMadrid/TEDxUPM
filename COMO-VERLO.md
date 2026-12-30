@@ -44,6 +44,6 @@ Abre http://127.0.0.1:5173/es/ (o `/en/`).
 ## Antes de llevar algo a `main`
 
 - **BBVA no ha firmado.** Según `docs/prds/WP-01-logo-bbva.md`, su logo no puede llegar a producción. La rama `rediseno-cartel` lo tiene en `/partners/`.
-- **Nombre del evento.** En la web pública va siempre "TEDxUniversidad Politecnica Madrid". El "TEDxUPM" grande del pie hay que confirmarlo con TED.
+- **Nombre del evento.** En la web pública va siempre "TEDxUniversidad Politécnica Madrid". El "TEDxUPM" grande del pie hay que confirmarlo con TED.
 - **Formularios.** Siguen siendo de demostración: no guardan ni envían nada.
 - **Selector A/B/C.** Hay que quitarlo cuando se elija portada.

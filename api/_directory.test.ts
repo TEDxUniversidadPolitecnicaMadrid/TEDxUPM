@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { speakers } from '../src/data/final.js';
-import { clean, profileError } from './_directory.js';
+import { clean, hasContact, profileError } from './_directory.js';
 import type { Role } from './_roles.js';
 
 const ok = { visible: true, school: 'etsii', affiliation: null, occupation: 'Estudiante', interests: ['ai', 'energy'], company: null, bio: null, roleLabel: null, talkSlug: null };
@@ -12,6 +12,13 @@ describe('clean', () => {
     expect(clean('   ')).toBeNull();
     expect(clean(42)).toBeNull();
   });
+});
+
+describe('hasContact', () => {
+  it.each(['https://x.y', 'www.ejemplo.org', 'mira ejemplo.com', 'EJEMPLO.ES', 't.me/ana', 'bit.ly/3xY', 'ana@upm.es', 'ana.perez+x@alumnos.upm.es',
+    '600123456', '600 12 34 56', '+34 600-123-456', '(+34) 600.123.456', '６００１２３４５６', '600\u00a0123\u00a0456'])('bloquea «%s»', v => expect(hasContact(v)).toBe(true));
+  it.each(['Estudiante de 3.º de Industriales', '3.er/4.º curso', 'Node.js/React y ASP.NET', 'Vivo en Madrid.Es mi ciudad', 'Acme S.L. (I+D)', 'De 2019 a 2023, 240 ECTS', '2019-2023',
+    'Me gusta la IA.Me apunto a todo', 'Hola\nmundo', '', null, 7])('deja pasar «%s»', v => expect(hasContact(v)).toBe(false));
 });
 
 describe('profileError', () => {
@@ -52,6 +59,12 @@ describe('profileError', () => {
     expect(err({ bio: 'Ingeniera \u{1F469}\u200d\u{1F52C}' })).toBeNull(); // emoji compuesto con ZWJ
     expect(err({ bio: 'Hola\r\nmundo' })).toBe('bio');
     expect(err({ bio: 'Hola​mundo' })).toBe('bio');
+  });
+  it('sin enlaces, correos ni teléfonos en ningún campo de texto', () => {
+    expect(err({ bio: 'Escríbeme a ana@upm.es' })).toBe('bio');
+    expect(err({ company: 'ejemplo.com' })).toBe('company');
+    expect(err({ occupation: '600 123 456' })).toBe('occupation');
+    expect(err({ school: 'other', affiliation: 'www.ejemplo.org' })).toBe('affiliation');
   });
   it('etiqueta visible de la lista y según el rol', () => {
     expect(err({ roleLabel: 'attendee' })).toBeNull();

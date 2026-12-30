@@ -18,6 +18,28 @@ create table if not exists invitations (
   revoked_at timestamptz
 );
 
+-- La invitación es también el pase: `pass_token` es lo que lleva el QR (122 bits aleatorios). Una compra (WP-05) crea la misma fila con
+-- source = 'purchase'. Solo una devolución (revoked_by = 'refund') se deshace volviendo a comprar; lo que revoca un admin, no. Reglas en api/_access.ts y api/passes.ts.
+alter table invitations
+  add column if not exists id uuid not null unique default gen_random_uuid(),
+  add column if not exists source text not null default 'invitation' check (source in ('invitation', 'purchase')),
+  add column if not exists revoked_by text check (revoked_by in ('admin', 'refund')),
+  add column if not exists pass_token text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  add column if not exists pass_sent_at timestamptz,
+  add column if not exists pass_failed_at timestamptz,
+  add column if not exists checked_in_at timestamptz,
+  add column if not exists checked_in_by text;
+
+-- Registro de cobros y devoluciones, uno por referencia de la pasarela. Los avisos pueden llegar repetidos o al revés: por eso una
+-- devolución puede existir antes que su cobro (sin correo todavía).
+create table if not exists purchases (
+  reference text primary key,
+  email text check (email = lower(trim(email))),
+  paid_at timestamptz,
+  refunded_at timestamptz
+);
+create index if not exists purchases_email_idx on purchases (email);
+
 -- Códigos de acceso pedidos en la ventana de un día, solo de correos con acceso (tope en api/auth.ts). Correo como HMAC-SHA256, nunca en claro.
 create table if not exists otp_sends (
   email_hash text primary key,
@@ -59,3 +81,51 @@ create table if not exists profiles (
 );
 -- Una charla solo puede estar enlazada a una ficha (los null no cuentan).
 create unique index if not exists profiles_talk_slug_key on profiles (talk_slug);
+
+-- Feed en directo (WP-11). Borrar la cuenta borra sus publicaciones, comentarios y reacciones (cascade).
+create table if not exists posts (
+  id bigint generated always as identity primary key,
+  user_id text not null references "user" ("id") on delete cascade,
+  text text not null check (char_length(text) <= 500),
+  mentions jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+create index if not exists posts_user_idx on posts (user_id, created_at desc);
+-- ponytail: imágenes en Postgres (reducidas en el navegador, ≤ 2 MB). Si el feed crece por encima de unas 1.000 fotos, pasarlas a Vercel Blob.
+create table if not exists post_images (
+  id uuid primary key default gen_random_uuid(),
+  post_id bigint not null unique references posts (id) on delete cascade,
+  type text not null check (type in ('image/jpeg', 'image/png', 'image/webp')),
+  data bytea not null check (octet_length(data) <= 2097152)
+);
+create table if not exists post_comments (
+  id bigint generated always as identity primary key,
+  post_id bigint not null references posts (id) on delete cascade,
+  user_id text not null references "user" ("id") on delete cascade,
+  text text not null check (char_length(text) between 1 and 500),
+  mentions jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+create index if not exists post_comments_post_idx on post_comments (post_id, id);
+create index if not exists post_comments_user_idx on post_comments (user_id, created_at desc);
+create table if not exists post_reactions (
+  post_id bigint not null references posts (id) on delete cascade,
+  user_id text not null references "user" ("id") on delete cascade,
+  emoji text not null check (char_length(emoji) <= 8),
+  primary key (post_id, user_id, emoji)
+);
+-- Ritmo y tope diario por persona. Aparte de posts para que borrar lo publicado no devuelva cupo.
+create table if not exists feed_usage (
+  user_id text primary key references "user" ("id") on delete cascade,
+  post_at timestamptz,
+  comment_at timestamptz,
+  day date not null default current_date,
+  images integer not null default 0
+);
+-- Cuándo se puede publicar en el feed. Una sola fila; la cambia un admin desde el propio feed.
+create table if not exists feed_window (
+  id boolean primary key default true check (id),
+  opens_at timestamptz not null,
+  closes_at timestamptz not null check (closes_at > opens_at)
+);
+insert into feed_window (opens_at, closes_at) values ('2027-02-26 08:00+01', '2027-02-26 23:00+01') on conflict do nothing;

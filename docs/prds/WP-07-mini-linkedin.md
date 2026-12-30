@@ -1,12 +1,12 @@
 ---
 id: WP-07
 title: Directorio y grafo por escuela
-status: skeleton
+status: done
 size: L
-depends_on: [WP-05]
+depends_on: [WP-10]
 owner: null
 external: false
-tasks_done: 0
+tasks_done: 7
 tasks_total: 7
 issue: null
 subtitle: Opt-in · escuela UPM + intereses
@@ -38,9 +38,9 @@ La participación es voluntaria y recíproca. La opción de aparecer en el direc
 
 El [borrador de backend (histórico, pensado para Convex)](../superpowers/specs/2026-11-28-backend-design.md#perfil-directorio-y-grafo) recoge el diseño inicial del perfil y del grafo.
 
-## Por qué depende de WP-05
+## Por qué depende de WP-10
 
-Los perfiles son de quienes tienen entrada o invitación.
+Los perfiles son de quienes tienen acceso, por invitación o por compra (`grantPurchase`, que llamará WP-05).
 
 ## Fuera de alcance
 
@@ -50,4 +50,4 @@ Los perfiles son de quienes tienen entrada o invitación.
 
 ## Estado
 
-El planteamiento del directorio y su primera versión están recogidos arriba. Queda detallar las tareas de implementación en la fase «fill».
+Construido: ficha, lista con filtros, mapa por escuela, enlace en los dos sentidos entre charla y ficha, y acceso para quien compra (activado hoy por invitación).

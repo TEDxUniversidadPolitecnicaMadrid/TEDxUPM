@@ -9,7 +9,7 @@ external: false
 tasks_done: 0
 tasks_total: 4
 issue: null
-subtitle: Aplazado · liberar plazas
+subtitle: Cerrado por ahora · liberar plazas
 ---
 
 # WP-16 — Asistencia y lista de espera
@@ -24,4 +24,4 @@ Opera sobre entradas y aforo.
 
 ## Estado
 
-Esqueleto. Aplazado.
+Cerrado por ahora sin construir (2026-12-22). Se puede reabrir.
