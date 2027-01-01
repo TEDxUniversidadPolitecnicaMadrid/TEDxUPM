@@ -25,14 +25,6 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
 const range = (p: number, a: number, b: number) => ease(clamp01((p - a) / (b - a)));
 
-const mat = (color: number, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: .85, ...o });
-function box(w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) {
-  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-  o.position.set(x, y, z); o.castShadow = o.receiveShadow = true;
-  return o;
-}
-// La X de la identidad: mismos vértices que el SVG de la coming soon.
-const X_PTS: [number, number][] = [[4, 4], [32, 4], [50, 34], [68, 4], [96, 4], [66, 50], [96, 96], [68, 96], [50, 66], [32, 96], [4, 96], [34, 50]];
 function shapeOf(pts: [number, number][]) {
   const s = new THREE.Shape();
   pts.forEach(([x, y], i) => (i ? s.lineTo(...xy(x, y)) : s.moveTo(...xy(x, y))));
